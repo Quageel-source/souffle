@@ -18,9 +18,11 @@ The file is not signed, so Windows may show a warning the first time you start i
 
 - **Threads**: pages opened from the same page stay together and can be folded.
 - **Firewall**: ads, trackers, local network access and unusual ports are refused, site by site or in strict mode.
-- **Public blocking lists**: EasyList, EasyPrivacy and Liste FR, refreshed every four days.
+- **Public blocking lists**: EasyList, EasyPrivacy and Liste FR, refreshed every four days. Ad networks, ad addresses and the frames they leave behind are all handled.
+- **Side by side**: two pages in the same window, with a handle to share the space.
 - **Permissions**: camera, microphone, location, notifications and others are asked for in Souffle's own panel, once or for good, and can be reviewed at any time.
-- **Passwords**: a single vault encrypted by Windows. It offers to keep new logins and can be filled from a CSV export.
+- **Passwords**: a single vault encrypted by Windows. It offers to keep new logins, creates strong passwords, points out weak or reused ones, and can be filled from a CSV export.
+- **Backup**: settings, favorites and passwords in one file, encrypted with a passphrase (AES-256-GCM, PBKDF2 with 600,000 rounds).
 - **Translation**: pages are translated on your PC, by the engine and models Firefox uses. The text of pages is sent to no one.
 - **Favorites**: folders, sorting, and import and export in the format every browser reads.
 - **Extensions**: off by default; unpacked, zip or crx extensions can be added.
@@ -36,7 +38,8 @@ The file is not signed, so Windows may show a warning the first time you start i
 
 ## Limits
 
-- The blocking lists are applied by domain. Rules that hide elements inside a page or target a precise file are ignored, so some ads remain.
+- Rules that inject scripts into pages or read their text are ignored, so ads served by the site itself, such as those inside YouTube videos, can remain.
+- Passwords are checked on your PC only: Souffle does not look them up in lists of leaked passwords.
 - Extensions cannot be installed from the Chrome Web Store and have no toolbar icon. Their own requests may not go through Souffle's firewall.
 - Translating uses a few hundred megabytes of memory while it runs, then gives them back.
 

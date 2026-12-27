@@ -7,15 +7,17 @@ use serde_json::{json, Value}; use std::path::PathBuf;
 pub struct Demande { args: ICoreWebView2PermissionRequestedEventArgs, def: Option<ICoreWebView2Deferral> }
 impl Demande { fn rend(&mut self, oui: bool) { if let Some(d) = self.def.take() { unsafe { let _ = self.args.SetState(if oui { COREWEBVIEW2_PERMISSION_STATE_ALLOW } else { COREWEBVIEW2_PERMISSION_STATE_DENY }); let _ = d.Complete(); } } } }
 impl Drop for Demande { fn drop(&mut self) { self.rend(false) } }
-pub enum Quoi { Droit(&'static str, Demande), Garde(Secret, bool) }
+pub enum Quoi { Droit(&'static str, Demande), Garde(Secret, bool), Neuf(usize) }
 pub struct Question { pub n: u64, pub tab: u64, pub site: String, pub q: Quoi, pub t: Instant }
 /// What a site may ask for: internal name, kind, question, short name, icon.
 pub const DROITS: [(&str, COREWEBVIEW2_PERMISSION_KIND, &str, &str, &str); 9] = [("camera", COREWEBVIEW2_PERMISSION_KIND_CAMERA, "veut utiliser ta caméra", "Caméra", "photo"), ("micro", COREWEBVIEW2_PERMISSION_KIND_MICROPHONE, "veut utiliser ton micro", "Micro", "son"), ("lieu", COREWEBVIEW2_PERMISSION_KIND_GEOLOCATION, "veut connaître ta position", "Position", "globe"), ("notifs", COREWEBVIEW2_PERMISSION_KIND_NOTIFICATIONS, "veut t’envoyer des notifications", "Notifications", "cloche"), ("presse", COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ, "veut lire ton presse-papiers", "Presse-papiers", "feuille"), ("charge", COREWEBVIEW2_PERMISSION_KIND_MULTIPLE_AUTOMATIC_DOWNLOADS, "veut télécharger plusieurs fichiers", "Téléchargements multiples", "down"), ("capteurs", COREWEBVIEW2_PERMISSION_KIND_OTHER_SENSORS, "veut lire les capteurs de mouvement", "Capteurs", "ram"), ("polices", COREWEBVIEW2_PERMISSION_KIND_LOCAL_FONTS, "veut voir la liste de tes polices", "Polices installées", "read"), ("ecrans", COREWEBVIEW2_PERMISSION_KIND_WINDOW_MANAGEMENT, "veut placer des fenêtres sur tes écrans", "Écrans", "dup")];
 pub fn droit(q: &str) -> &'static (&'static str, COREWEBVIEW2_PERMISSION_KIND, &'static str, &'static str, &'static str) { DROITS.iter().find(|d| d.0 == q).unwrap_or(&DROITS[0]) }
 
-pub enum Ev { Lien(String), Listes(bool), Droit(u64, String, COREWEBVIEW2_PERMISSION_KIND, Demande), Secret(u64, String), Langue(u64, Option<(i64, String)>), Modeles(usize), Ne(u64, HWND, Option<ICoreWebView2Controller>), Mot(String), Blocs(u64, Option<Vec<usize>>), Textes(u64, Option<Vec<String>>), Posee(u64, bool), Ext(Vec<ICoreWebView2BrowserExtension>, ICoreWebView2Profile7), ExtMise(String, Option<String>) }
+pub enum Ev { Page(u64), Monde(u64, i64), Foyer(u64), Lien(String), Listes(bool), Droit(u64, String, COREWEBVIEW2_PERMISSION_KIND, Demande), Secret(u64, String), Langue(u64, Option<(i64, String)>), Modeles(usize), Ne(u64, HWND, Option<ICoreWebView2Controller>), Mot(String), Blocs(u64, Option<Vec<usize>>), Textes(u64, Option<Vec<String>>), Posee(u64, bool), Ext(Vec<ICoreWebView2BrowserExtension>, ICoreWebView2Profile7), ExtMise(String, Option<String>) }
 pub struct Trad { n: u64, pub tab: u64, ctx: i64, de: String, vers: String, attend: bool, vue: Option<Vue>, reste: std::collections::VecDeque<Vec<usize>>, cours: Vec<usize>, pub total: usize, pub faits: usize }
-#[derive(Default)] pub struct Plus { pub questions: VecDeque<Question>, vue_q: u64, vu: Option<Instant>, pub droits: Vec<Droit>, fois: std::collections::HashSet<(u64, String, &'static str)>, nom_vu: Option<(String, String)>, pub trad: Option<Trad>, pub traduites: std::collections::HashMap<u64, i64>, langue_de: Option<(u64, i64)>, pub ext: Vec<Extension>, pub defaut: bool, purge: bool, ext_vu: bool, dit: bool, n: u64, gardes: Vec<(u64, ICoreWebView2DevToolsProtocolEventReceiver)>, pub listes_cours: bool }
+#[derive(Default)] pub struct Plus { pub questions: VecDeque<Question>, vue_q: u64, vu: Option<Instant>, pub droits: Vec<Droit>, fois: std::collections::HashSet<(u64, String, &'static str)>, nom_vu: Option<(String, String)>, pub trad: Option<Trad>, pub traduites: std::collections::HashMap<u64, i64>, langue_de: Option<(u64, i64)>, pub ext: Vec<Extension>, pub defaut: bool, purge: bool, ext_vu: bool, dit: bool, n: u64, gardes: Vec<(u64, ICoreWebView2DevToolsProtocolEventReceiver)>, pub listes_cours: bool, mondes: std::collections::HashMap<u64, i64>, pub deux: Option<(u64, u64)>, pub part: f32, pub couture: bool, pub phrase: Phrase }
+/// What a passphrase being typed is for. The phrase itself is erased from memory when dropped.
+#[derive(Default)] pub enum Phrase { #[default] Rien, Encore(Secret), Ouvre(Vec<u8>) }
 
 type Suite = Box<dyn FnOnce(Option<Value>)>;
 /// Command of the developer protocol, to act out of the page's reach.
@@ -35,10 +37,10 @@ impl App {
     pub fn plus_ferme(&mut self) { self.x.trad = None; self.x.questions.clear() }
     /// Page `id` closes, or goes elsewhere.
     pub fn plus_oublie(&mut self, id: u64, ailleurs: bool) { self.x.traduites.remove(&id); if self.x.trad.as_ref().is_some_and(|t| t.tab == id) { self.x.trad = None } if ailleurs { self.x.fois.retain(|f| f.0 != id) } self.x.questions.retain(|q| q.tab != id || matches!(q.q, Quoi::Garde(..))) }
-    pub fn plus_perd(&mut self, id: u64) { self.plus_oublie(id, false); self.x.questions.retain(|q| q.tab != id); self.x.fois.retain(|f| f.0 != id); self.x.gardes.retain(|g| g.0 != id) }
+    pub fn plus_perd(&mut self, id: u64) { self.plus_oublie(id, false); self.x.questions.retain(|q| q.tab != id); self.x.fois.retain(|f| f.0 != id); self.x.gardes.retain(|g| g.0 != id); self.x.mondes.remove(&id); if self.x.deux.is_some_and(|d| d.0 == id || d.1 == id) { self.x.deux = None } }
     /// A web page was just created.
     pub fn plus_nee(&mut self, id: u64, web: &ICoreWebView2, prive: bool) {
-        if prive { return } self.x.gardes.retain(|g| g.0 != id); if self.st.set.retenir { if let Some(r) = garde(id, web) { self.x.gardes.push((id, r)) } }
+        self.x.gardes.retain(|g| g.0 != id); if let Some(r) = garde(id, web) { self.x.gardes.push((id, r)) } if prive { return }
         // Before 0.12 the engine kept permissions by itself: they now go through Souffle
         if !std::mem::replace(&mut self.x.purge, true) { if let Ok(p) = unsafe { web.cast::<ICoreWebView2_13>().and_then(|x| x.Profile()) }.and_then(|p| p.cast::<ICoreWebView2Profile4>()) { let q = p.clone(); unsafe { let _ = p.GetNonDefaultPermissionSettings(&GetNonDefaultPermissionSettingsCompletedHandler::create(Box::new(move |_, l| { if let Some(l) = l { let mut n = 0; let _ = l.Count(&mut n); for i in 0..n { if let Ok(s) = l.GetValueAtIndex(i) { let mut k = COREWEBVIEW2_PERMISSION_KIND::default(); let _ = s.PermissionKind(&mut k); let o = lis!(|p: &mut PWSTR| s.PermissionOrigin(p)); let _ = q.SetPermissionState(k, &w(&o), COREWEBVIEW2_PERMISSION_STATE_DEFAULT, &SetPermissionStateCompletedHandler::create(Box::new(|_| Ok(())))); } } } Ok(()) }))); } } }
         if self.st.set.extensions && !std::mem::replace(&mut self.x.ext_vu, true) { self.ext_accorde(web) }
@@ -46,6 +48,7 @@ impl App {
     pub fn plus(&mut self, e: Ev) { self.sale = true; match e {
         Ev::Lien(u) => { let c = self.cur(); if c.url == "neo://accueil" && !c.prive { let id = self.act; self.va(id, &u) } else { self.ouvre(&u, None, false, true); } unsafe { if IsIconic(self.h).as_bool() { let _ = ShowWindow(self.h, SW_RESTORE); } let _ = SetForegroundWindow(self.h); } }
         Ev::Listes(ok) => { self.x.listes_cours = false; let d = std::mem::take(&mut self.x.dit); let b = boite(); if ok { self.pf.borrow_mut().listes = None; let _ = std::fs::rename(b.join("listes.tmp"), b.join("listes.bin")); self.listes_charge() } else { let _ = std::fs::remove_file(b.join("listes.tmp")); } self.note(&format!("listes {ok}")); if d { self.dire(if ok { "Listes du bloqueur à jour" } else { "Les listes n’ont pas pu être relues : les anciennes restent actives" }) } }
+        Ev::Page(i) => self.monde_ouvre(i), Ev::Monde(i, c) => self.monde_pret(i, c), Ev::Foyer(i) => if i != self.act && self.montree(i) && !self.plein { self.act = i; self.montre_act = true; if let Some(t) = self.t(i) { t.vu = Instant::now() } if self.cherche { self.find_stop() } }
         Ev::Droit(i, u, k, d) => self.droit_demande(i, u, k, d), Ev::Secret(i, s) => self.secret_vu(i, s),
         Ev::Langue(i, r) => self.trad_langue(i, r), Ev::Modeles(r) => match r { 1 => self.trad_demarre(), r => if self.x.trad.take().is_some() { self.dire(if r == 2 { "Aucune traduction disponible pour cette langue" } else { "Le téléchargement a échoué. Réessaie plus tard." }) } },
         Ev::Ne(n, h, c) => self.trad_nee(n, h, c), Ev::Mot(s) => self.trad_mot(&s), Ev::Blocs(n, l) => self.trad_blocs(n, l), Ev::Textes(n, l) => self.trad_textes(n, l), Ev::Posee(n, ok) => self.trad_posee(n, ok),
@@ -63,9 +66,10 @@ impl App {
     fn listes_charge(&mut self) { self.pf.borrow_mut().listes = listes::Listes::ouvre(&boite().join("listes.bin")); }
     pub fn listes_cherche(&mut self, dit: bool) { if self.x.listes_cours { return } if self.st.set.pare_feu == "coupe" { return self.dire("Réseau coupé") } self.x.listes_cours = true; self.x.dit = dit; self.st.set.listes_vue = store::now(); self.st.save_settings(); let _ = std::fs::create_dir_all(boite()); listes::recupere(self.h.0 as isize, LISTES, boite().join("listes.tmp")); self.sale = true }
     pub fn plus_tic(&mut self, n: u32) {
-        let s = &self.st.set; let m = store::now(); if n % 600 == 40 && s.adblock && s.listes && s.accueilli && s.pare_feu != "coupe" && m.saturating_sub(s.listes_vue) > 6 * 3600 && self.pf.borrow().listes.as_ref().is_none_or(|l| m.saturating_sub(l.date) > 4 * 86_400) { self.listes_cherche(false) }
+        let s = &self.st.set; let m = store::now(); if n % 600 == 40 && s.adblock && s.listes && s.accueilli && s.pare_feu != "coupe" && m.saturating_sub(s.listes_vue) > if self.pf.borrow().listes.is_some() { 6 * 3600 } else { 600 } && self.pf.borrow().listes.as_ref().is_none_or(|l| m.saturating_sub(l.date) > 4 * 86_400) { self.listes_cherche(false) }
         if n % 2 == 0 && self.cur().url == "neo://reglages" { let d = lien::choisi(); if d != self.x.defaut { self.x.defaut = d; self.sale = true } }
-        let q = self.x.questions.len(); self.x.questions.retain(|q| !matches!(q.q, Quoi::Garde(..)) || q.t.elapsed().as_secs() < 90); if q != self.x.questions.len() { self.sale = true }
+        for i in self.ong.iter().map(|t| t.id).filter(|i| self.montree(*i) && self.x.mondes.contains_key(i)).collect::<Vec<_>>() { let v = self.pf.borrow_mut().vides(i); if !v.is_empty() { if let (Some(w), Some(c)) = (self.web_de(i), self.x.mondes.get(&i)) { calcule(&w, *c, format!("globalThis.souffleVide?.({})", json!(v)), Box::new(|_| {})) } } }
+        let q = self.x.questions.len(); self.x.questions.retain(|q| matches!(q.q, Quoi::Droit(..)) || q.t.elapsed().as_secs() < 90); if q != self.x.questions.len() { self.sale = true }
     }
 
     // --- Questions asked by pages
@@ -81,6 +85,7 @@ impl App {
         // A click already under way when the panel appears answers nothing
         if self.x.vu.is_none_or(|v| v.elapsed() < Duration::from_millis(500)) { return } let Some(i) = self.x.questions.iter().position(|q| q.tab == self.act) else { return }; let Some(q) = self.x.questions.remove(i) else { return }; let prive = self.cur().prive;
         match q.q { Quoi::Droit(d, mut x) => { x.rend(a != "non"); if a == "fois" { self.x.fois.insert((q.tab, q.site, d)); } else if !prive { self.droit_pose(&q.site, d, Some(a == "oui")) } }
+            Quoi::Neuf(n) => if a == "oui" { let mut m = Secret { url: String::new(), nom: String::new(), mdp: neuf(n) }; if m.mdp.is_empty() { return self.dire("Windows n’a pas fourni de hasard") } if let (Some(w), Some(c)) = (self.web_de(q.tab), self.x.mondes.get(&q.tab)) { calcule(&w, *c, format!("souffleRemplit({})", json!(m.mdp)), Box::new(|v| envoie(Msg::Dire(if v.and_then(|v| v.as_u64()).unwrap_or(0) > 0 { "Mot de passe rempli. Souffle proposera de le garder à l’envoi." } else { "Aucun champ à remplir" }.into())))) } m.nom.clear() },
             Quoi::Garde(s, _) => match a { "oui" => { let mut v = self.coffre(); let h = hote(&s.url); match v.iter_mut().find(|x| hote(&x.url) == h && x.nom == s.nom) { Some(x) => *x = s, None => v.push(s) } if self.range(&v) { self.dire("Mot de passe gardé dans le coffre") } drop(v); if !self.secrets.is_empty() { self.lit_coffre() } } "jamais" => { let h = hote(&s.url); if !self.st.set.mdp_jamais.contains(&h) { self.st.set.mdp_jamais.push(h); self.st.save_settings() } } _ => {} } }
     }
 
@@ -94,11 +99,57 @@ impl App {
 
     // --- New passwords
     fn secret_vu(&mut self, id: u64, s: String) {
-        let Ok(mut v) = serde_json::from_str::<Value>(&s) else { return }; drop(Secret { url: String::new(), nom: String::new(), mdp: s }); let Some(t) = self.t(id) else { return }; let (u, prive) = (t.url.clone(), t.prive); if prive || !u.starts_with("https:") || !self.st.set.retenir { return }
-        let Some(h) = Url::parse(&u).ok().and_then(|x| x.host_str().map(String::from)) else { return }; if v["h"].as_str() != Some(&h) { return } let mut p = |k: &str| if let Value::String(s) = v[k].take() { s } else { String::new() }; let (mut nom, mdp) = (p("u"), p("p")); let site = hote(&u);
+        let Ok(mut v) = serde_json::from_str::<Value>(&s) else { return }; if v["n"].is_array() { return self.noms_vus(id, serde_json::from_value(v["n"].take()).unwrap_or_default()) } drop(Secret { url: String::new(), nom: String::new(), mdp: s }); let Some(t) = self.t(id) else { return }; let (u, prive) = (t.url.clone(), t.prive); if prive || !u.starts_with("https:") || !self.st.set.retenir { return }
+        let Some(h) = Url::parse(&u).ok().and_then(|x| x.host_str().map(String::from)) else { return }; if v["h"].as_str() != Some(&h) { return } if let Some(n) = v["neuf"].as_u64() { let site = hote(&u); if n >= 8 && !self.x.questions.iter().any(|q| q.tab == id) { self.demande(id, site, Quoi::Neuf(n.min(20) as usize)); self.sale = true } return } let mut p = |k: &str| if let Value::String(s) = v[k].take() { s } else { String::new() }; let (mut nom, mdp) = (p("u"), p("p")); let site = hote(&u);
         if mdp.is_empty() { self.x.nom_vu = Some((parefeu::site(&Url::parse(&u).unwrap()), nom)); return } let dom = Url::parse(&u).map(|u| parefeu::site(&u)).unwrap_or_default(); if nom.is_empty() { if let Some((d, n)) = &self.x.nom_vu { if *d == dom { nom = n.clone() } } } self.x.nom_vu = None;
         let s = Secret { url: format!("https://{h}/"), nom, mdp }; if self.st.set.mdp_jamais.contains(&site) { return } let c = self.coffre(); let l: Vec<&Secret> = c.iter().filter(|x| parents(&hote(&x.url), &site)).collect(); if l.iter().any(|x| x.mdp == s.mdp && (x.nom == s.nom || s.nom.is_empty())) { return }
         let mut s = s; if s.nom.is_empty() && l.len() == 1 { s.nom = l[0].nom.clone() } let maj = l.iter().any(|x| x.nom == s.nom); self.x.questions.retain(|q| q.tab != id || !matches!(q.q, Quoi::Garde(..))); self.demande(id, site, Quoi::Garde(s, maj)); self.sale = true
+    }
+
+    // --- What Souffle adds to a page: hidden ads, watched sign-in forms
+    fn monde_ouvre(&mut self, id: u64) { self.x.mondes.remove(&id); let Some(web) = self.web_de(id) else { return }; let u = unsafe { lis!(|p: &mut PWSTR| web.Source(p)) }; if !u.starts_with("http") { return } let prive = self.t(id).is_some_and(|t| t.prive); let garde = !prive && self.st.set.retenir && u.starts_with("https:"); let voile = Url::parse(&u).is_ok_and(|u| self.pf.borrow().voile(&parefeu::hote(&u)).is_some()); if garde || voile { isole(&web, "souffle", Box::new(move |_, c| if let Some(c) = c { envoie(Msg::Plus(Ev::Monde(id, c))) })) } }
+    fn monde_pret(&mut self, id: u64, c: i64) { let Some(web) = self.web_de(id) else { return }; self.x.mondes.insert(id, c); let u = unsafe { lis!(|p: &mut PWSTR| web.Source(p)) }; let mut js = String::new(); if let Ok(x) = Url::parse(&u) { let h = parefeu::hote(&x); if let Some(l) = self.pf.borrow().voile(&h) { js = format!("{};souffleVoile({});", include_str!("hide.js"), json!(l.cache(&h))) } } let prive = self.t(id).is_some_and(|t| t.prive); if !prive && self.st.set.retenir { js += include_str!("login.js") } if js.is_empty() { return }
+        let w2 = web.clone(); cdp(&web, "Runtime.addBinding", json!({ "name": "souffleGarde", "executionContextId": c }), Box::new(move |v| if v.is_some() { calcule(&w2, c, js, Box::new(|_| {})) })) }
+    /// Class and id names met by a page: the known ads among them are hidden.
+    fn noms_vus(&mut self, id: u64, l: Vec<String>) { let (Some(web), Some(c)) = (self.web_de(id), self.x.mondes.get(&id).copied()) else { return }; let h = Url::parse(&unsafe { lis!(|p: &mut PWSTR| web.Source(p)) }).map(|u| parefeu::hote(&u)).unwrap_or_default(); let js = { let p = self.pf.borrow(); let Some(x) = p.voile(&h) else { return }; let v = x.connus(&h, &l); if v.is_empty() { return } self.note(&format!("caches {}", v.len())); format!("souffleVoile({})", json!(v)) }; calcule(&web, c, js, Box::new(|_| {})) }
+
+    // --- Two pages side by side
+    /// The two pages shown together, if the visible one is part of a pair and there is room for both.
+    pub fn paire(&self) -> Option<(u64, u64)> { let d = self.x.deux.filter(|d| d.0 == self.act || d.1 == self.act)?; if self.plein || self.scene.trou[2] < 520.0 || [d.0, d.1].iter().any(|i| self.ong.iter().find(|t| t.id == *i).is_none_or(|t| interne(&t.url))) { return None } Some(d) }
+    pub fn montree(&self, id: u64) -> bool { id == self.act || self.paire().is_some_and(|d| d.0 == id || d.1 == id) }
+    pub fn moities(&self, t: [f32; 4]) -> ([f32; 4], [f32; 4]) { let e = 12.0; let l = t[2] - e; let a = (l * if self.x.part > 0.0 { self.x.part } else { 0.5 }).clamp(l * 0.2, l * 0.8).max(230.0).min(l - 230.0); ([t[0], t[1], a, t[3]], [t[0] + a + e, t[1], l - a, t[3]]) }
+    /// Brings what is on screen in line with the pages to show.
+    pub fn vues(&mut self) { let l: Vec<(u64, bool, Option<bool>, bool)> = self.ong.iter().map(|t| (t.id, self.montree(t.id), t.vue.as_ref().map(|v| unsafe { oui!(|b: &mut BOOL| v.ctl.IsVisible(b)) }), t.nait.is_some() || t.veut)).collect(); let mut change = false;
+        for (i, veut, vue, vient) in l { match (veut, vue) { (true, Some(false)) => { if let Some(t) = self.t(i) { t.gele = false; t.vu = Instant::now(); if let Some(v) = &t.vue { unsafe { let _ = v.ctl.SetIsVisible(true); if let Ok(x) = v.web.cast::<ICoreWebView2_19>() { let _ = x.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL); } } } } change = true } (false, Some(true)) => { self.quitte(i); change = true } (true, None) if i != self.act && !vient => { if let Some(t) = self.t(i) { t.ch = true } self.naitre(i) } _ => {} } } if change { self.place() } }
+    /// `a`: a page to put beside the visible one, or nothing to choose one, or to separate them.
+    pub fn cote(&mut self, a: &str) {
+        if a.is_empty() && self.paire().is_some() { self.x.deux = None; self.place(); return } if interne(&self.cur().url) { return self.dire("Ouvre d’abord une page web") } if self.scene.trou[2] < 520.0 { return self.dire("La fenêtre est trop étroite pour deux pages") } let act = self.act;
+        if a == "neuve" { let u = store::racine(&self.st.set.engine); let (f, p) = { let t = self.cur(); (t.fil, t.prive) }; let id = self.ajoute(u, Some(f), p); self.x.deux = Some((act, id)); self.sale = true; return self.apres_cote() }
+        if let Ok(n) = a.parse::<u64>() { if n == act || self.ong.iter().find(|t| t.id == n).is_none_or(|t| interne(&t.url)) { return self.dire("Choisis une autre page web") } self.x.deux = Some((act, n)); return self.apres_cote() }
+        let mut l = vec![ent("cote\tneuve", "Nouvelle recherche à côté", "", "loupe")]; for t in self.ong.iter().filter(|t| t.id != act && !interne(&t.url)).take(12) { l.push(ent(&format!("cote\t{}", t.id), &titre_vu(t), &hote(&t.url), "deux")) } let (w, h) = self.taille(); self.ouvre_pan(Pan::Liste(l), w - 300.0, h - 70.0)
+    }
+    fn apres_cote(&mut self) { self.x.part = 0.5; self.sale = true; self.vues(); self.place() }
+
+    // --- Password generator and check
+    pub fn mdp_genere(&mut self) { let s = Secret { url: String::new(), nom: String::new(), mdp: neuf(20) }; if s.mdp.is_empty() { return self.dire("Windows n’a pas fourni de hasard") } self.secret_copie(&s.mdp, "Nouveau mot de passe copié : il sera effacé du presse-papiers dans 30 secondes") }
+
+    // --- Encrypted backup
+    pub fn sauve_phrase(&mut self) { self.x.phrase = Phrase::Rien; self.invite(Inv::Phrase, "") }
+    /// The passphrase was typed: a first time, a second time, or to open a backup.
+    pub fn phrase_dite(&mut self, q: String) { let q = Secret { url: String::new(), nom: String::new(), mdp: q }; match std::mem::take(&mut self.x.phrase) {
+        Phrase::Ouvre(b) => self.restaure(&b, &q.mdp), Phrase::Rien if q.mdp.is_empty() => {} Phrase::Rien => if q.mdp.chars().count() < 12 { self.dire("Trop courte : douze caractères au moins"); self.invite(Inv::Phrase, "") } else { self.x.phrase = Phrase::Encore(q); self.invite(Inv::PhraseEncore, "") }
+        Phrase::Encore(p) => if p.mdp != q.mdp { self.dire("Les deux phrases ne sont pas les mêmes : rien n’a été sauvegardé") } else { self.sauve(&p.mdp) } } }
+    fn sauve(&mut self, phrase: &str) {
+        let j = json!({ "souffle": VERSION, "reglages": self.st.set, "favoris": self.st.marks, "droits": self.x.droits }); let mut b = serde_json::to_vec(&j).unwrap_or_default(); let c = Clair(serde_json::to_vec(&self.coffre()).unwrap_or_default()); let mut t = Clair((b.len() as u64).to_le_bytes().to_vec()); t.0.append(&mut b); t.0.extend(&c.0); let Some(f) = crate::sec::sauve(&t.0, phrase) else { return self.dire("Le chiffrement a échoué : rien n’a été sauvegardé") };
+        if let Some(p) = choisit(self.h, "Enregistrer la sauvegarde", "Sauvegarde Souffle|*.souffle", Some(("Sauvegarde Souffle.souffle", "souffle"))) { let ok = std::fs::write(&p, f).is_ok(); self.dire(if ok { "Sauvegarde enregistrée. Sans la phrase secrète, elle est illisible." } else { "Le fichier n’a pas pu être écrit" }) } }
+    pub fn restaure_choisit(&mut self) { let Some(p) = choisit(self.h, "Choisir une sauvegarde", "Sauvegarde Souffle|*.souffle", None) else { return }; if std::fs::metadata(&p).is_ok_and(|m| m.len() > 64 << 20) { return self.dire("Ce fichier n’est pas une sauvegarde de Souffle") } let b = std::fs::read(&p).unwrap_or_default(); if !b.starts_with(b"SFSAVE1\0") { return self.dire("Ce fichier n’est pas une sauvegarde de Souffle") } self.x.phrase = Phrase::Ouvre(b); self.invite(Inv::PhraseOuvre, "") }
+    fn restaure(&mut self, b: &[u8], phrase: &str) {
+        let Some(t) = crate::sec::rouvre(b, phrase).map(Clair) else { return self.dire("Phrase incorrecte, ou fichier abîmé") }; let lu = (|| { let n = u64::from_le_bytes(t.0.get(..8)?.try_into().ok()?) as usize; let j: Value = serde_json::from_slice(t.0.get(8..8usize.checked_add(n)?)?).ok()?; let s: Vec<Secret> = serde_json::from_slice(t.0.get(8 + n..)?).ok()?; Some((j, s)) })(); let Some((mut j, s)) = lu else { return self.dire("Ce fichier n’est pas une sauvegarde de Souffle") };
+        if !oui_non(self.h, "Restaurer cette sauvegarde ?\n\nLes réglages sont remplacés. Les favoris, les mots de passe et les autorisations s’ajoutent à ceux de ce PC.") { return }
+        if let Ok(mut r) = serde_json::from_value::<Settings>(j["reglages"].take()) { r.accueilli = true; r.extensions = self.st.set.extensions; r.maj_vue = self.st.set.maj_vue; r.listes_vue = self.st.set.listes_vue; self.st.set = r; langue::choisit(&self.st.set.langue) }
+        let mut nf = 0; for m in serde_json::from_value::<Vec<Bookmark>>(j["favoris"].take()).unwrap_or_default() { if (m.url.starts_with("http://") || m.url.starts_with("https://")) && !self.st.is_marked(&m.url) { self.st.marks.push(m); nf += 1 } } self.st.save_marks();
+        for d in serde_json::from_value::<Vec<Droit>>(j["droits"].take()).unwrap_or_default() { if DROITS.iter().any(|x| x.0 == d.quoi) && !self.x.droits.iter().any(|x| x.site == d.site && x.quoi == d.quoi) { self.x.droits.push(d) } } self.st.write("droits.json", &self.x.droits);
+        let mut v = self.coffre(); let mut ns = 0; for s in s { let h = hote(&s.url); if !v.iter().any(|x| hote(&x.url) == h && x.nom == s.nom) { v.push(s); ns += 1 } } if ns > 0 && !self.range(&v) { return } drop(v); self.regle(); self.dire(&format!("Restauré : {nf} favoris, {ns} mots de passe"))
     }
 
     // --- Translation, on this PC
@@ -179,11 +230,15 @@ impl App {
         self.ext_range(); if self.st.set.extensions { if let Some(w) = self.ext_web() { self.ext_accorde(&w) } else { self.x.ext_vu = false } } self.sale = true
     }
 }
-/// Watches sign-in forms being sent, from a world the page cannot see.
+/// Listens to the world Souffle adds to each page, which the page cannot see.
 fn garde(id: u64, web: &ICoreWebView2) -> Option<ICoreWebView2DevToolsProtocolEventReceiver> { unsafe {
-    let r = web.GetDevToolsProtocolEventReceiver(w!("Runtime.bindingCalled")).ok()?; let mut j = 0i64; r.add_DevToolsProtocolEventReceived(&DevToolsProtocolEventReceivedEventHandler::create(Box::new(move |_, a| { if let Some(a) = a { let s = lis!(|p: &mut PWSTR| a.ParameterObjectAsJson(p)); if let Ok(mut v) = serde_json::from_str::<Value>(&s) { if v["name"] == "souffleGarde" { if let Value::String(p) = v["payload"].take() { if p.len() < 4000 { envoie(Msg::Plus(Ev::Secret(id, p))) } } } } } Ok(()) })), &mut j).ok()?;
-    // A separate world for each document; the binding only exists there
-    let w0 = web.clone(); web.cast::<ICoreWebView2_2>().ok()?.add_DOMContentLoaded(&DOMContentLoadedEventHandler::create(Box::new(move |_, _| { if !lis!(|p: &mut PWSTR| w0.Source(p)).starts_with("https:") { return Ok(()) } isole(&w0, "souffle", Box::new(|w1, c| { let Some(c) = c else { return }; let w2 = w1.clone(); cdp(&w1, "Runtime.addBinding", json!({ "name": "souffleGarde", "executionContextId": c }), Box::new(move |v| if v.is_some() { calcule(&w2, c, include_str!("login.js").into(), Box::new(|_| {})) })) })); Ok(()) })), &mut j).ok()?; Some(r)
+    let r = web.GetDevToolsProtocolEventReceiver(w!("Runtime.bindingCalled")).ok()?; let mut j = 0i64; r.add_DevToolsProtocolEventReceived(&DevToolsProtocolEventReceivedEventHandler::create(Box::new(move |_, a| { if let Some(a) = a { let s = lis!(|p: &mut PWSTR| a.ParameterObjectAsJson(p)); if let Ok(mut v) = serde_json::from_str::<Value>(&s) { if v["name"] == "souffleGarde" { if let Value::String(p) = v["payload"].take() { if p.len() < 60_000 { envoie(Msg::Plus(Ev::Secret(id, p))) } } } } } Ok(()) })), &mut j).ok()?;
+    // Each new document gets a world of its own; the binding only exists there
+    web.cast::<ICoreWebView2>().ok()?.add_ContentLoading(&ContentLoadingEventHandler::create(Box::new(move |_, _| { envoie(Msg::Plus(Ev::Page(id))); Ok(()) })), &mut j).ok()?; cdp(web, "Page.enable", json!({}), Box::new(|_| {})); Some(r)
 } }
+/// Strong password, or nothing if Windows gives no randomness.
+fn neuf(n: usize) -> String { let mut ok = true; let mut a = || { let mut b = [0u8; 1]; ok &= crate::sec::alea(&mut b); if !ok { 7 } else { b[0] } }; let mut g = [0u8; 512]; if !crate::sec::alea(&mut g) { return String::new() } let mut i = 0; let m = mot_de_passe(n, &mut || { i += 1; if i <= g.len() { g[i - 1] } else { a() } }); for b in &mut g { unsafe { std::ptr::write_volatile(b, 0) } } if ok { m } else { String::new() } }
+/// Bytes holding secrets in clear, erased when dropped.
+struct Clair(Vec<u8>); impl Drop for Clair { fn drop(&mut self) { for b in &mut self.0 { unsafe { std::ptr::write_volatile(b, 0) } } } }
 /// Opens in the page a JavaScript world it cannot see.
 fn isole(web: &ICoreWebView2, nom: &'static str, f: Box<dyn FnOnce(ICoreWebView2, Option<i64>)>) { let w2 = web.clone(); cdp(web, "Page.getFrameTree", json!({}), Box::new(move |v| { let Some(i) = v.and_then(|v| v["frameTree"]["frame"]["id"].as_str().map(String::from)) else { return f(w2, None) }; let w3 = w2.clone(); cdp(&w2, "Page.createIsolatedWorld", json!({ "frameId": i, "worldName": nom }), Box::new(move |v| f(w3, v.and_then(|v| v["executionContextId"].as_i64())))) })) }

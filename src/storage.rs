@@ -75,7 +75,7 @@ impl Settings {
     pub fn search_url(&self, q: &str) -> String { search_on(&self.engine, q) }
 }
 pub fn nom_moteur(e: &str) -> &'static str { match e { "brave" => "Brave", "bing" => "Bing", "qwant" => "Qwant", "wikipedia" => "Wikipédia", "google" => "Google", "startpage" => "Startpage", _ => "DuckDuckGo" } }
-fn racine(e: &str) -> &'static str { match e { "brave" => "https://search.brave.com/", "bing" => "https://www.bing.com/", "qwant" => "https://www.qwant.com/", "wikipedia" => "https://fr.wikipedia.org/", "google" => "https://www.google.com/", "startpage" => "https://www.startpage.com/", _ => "https://duckduckgo.com/" } }
+pub fn racine(e: &str) -> &'static str { match e { "brave" => "https://search.brave.com/", "bing" => "https://www.bing.com/", "qwant" => "https://www.qwant.com/", "wikipedia" => "https://fr.wikipedia.org/", "google" => "https://www.google.com/", "startpage" => "https://www.startpage.com/", _ => "https://duckduckgo.com/" } }
 pub fn search_on(engine: &str, q: &str) -> String {
     {
         let q: String = url::form_urlencoded::byte_serialize(q.as_bytes()).collect();

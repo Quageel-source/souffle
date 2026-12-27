@@ -662,3 +662,48 @@ Retirer « {} » ?	Remove “{}”?
 Boutons actifs, icônes et repères	Active buttons, icons and markers
 Teinte de l’interface	Interface tint
 Colore le fond et les reliefs, en clair comme en sombre	Colors the background and reliefs, in light and dark
+Aucun champ à remplir	No field to fill in
+Ce fichier n’est pas une sauvegarde de Souffle	This file is not a Souffle backup
+Choisir une sauvegarde	Choose a backup
+Choisis une autre page web	Choose another web page
+Créer un mot de passe solide ?	Create a strong password?
+Côte à côte	Side by side
+Côte à côte, ou séparer les pages	Side by side, or separate the pages
+Deux pages côte à côte, ou les séparer	Two pages side by side, or separate them
+Séparer les pages	Separate the pages
+Ctrl+Maj+E	Ctrl+Shift+E
+Enregistrer la sauvegarde	Save the backup
+Sauvegarde Souffle	Souffle backup
+Sauvegarde Souffle.souffle	Souffle backup.souffle
+Sauvegarde	Backup
+Sauvegarder	Back up
+Générer	Generate
+Générer un mot de passe	Generate a password
+La fenêtre est trop étroite pour deux pages	The window is too narrow for two pages
+La même phrase, encore une fois	The same phrase, once more
+Le chiffrement a échoué : rien n’a été sauvegardé	Encryption failed: nothing was backed up
+Les deux phrases ne sont pas les mêmes : rien n’a été sauvegardé	The two phrases differ: nothing was backed up
+Mot de passe rempli. Souffle proposera de le garder à l’envoi.	Password filled in. Souffle will offer to keep it when you submit.
+Nouveau mot de passe copié : il sera effacé du presse-papiers dans 30 secondes	New password copied: it will be cleared from the clipboard in 30 seconds
+Nouvelle recherche à côté	New search beside it
+Ouvre d’abord une page web	Open a web page first
+Ouvrir à côté	Open beside
+Phrase incorrecte, ou fichier abîmé	Wrong phrase, or damaged file
+Phrase secrète de cette sauvegarde	Passphrase of this backup
+Phrase secrète, douze caractères au moins	Passphrase, at least twelve characters
+Trop courte : douze caractères au moins	Too short: at least twelve characters
+Rempli dans cette page	Filled into this page
+Remplir	Fill in
+Restaurer cette sauvegarde ?	Restore this backup?
+Les réglages sont remplacés. Les favoris, les mots de passe et les autorisations s’ajoutent à ceux de ce PC.	Settings are replaced. Favorites, passwords and permissions are added to those on this PC.
+Restauré : {#} favoris, {#} mots de passe	Restored: {} favorites, {} passwords
+Réglages, favoris et mots de passe, dans un fichier chiffré	Settings, favorites and passwords, in an encrypted file
+Sauvegarde enregistrée. Sans la phrase secrète, elle est illisible.	Backup saved. Without the passphrase it cannot be read.
+Sauvegarder Souffle dans un fichier chiffré	Back up Souffle to an encrypted file
+Windows n’a pas fourni de hasard	Windows did not provide any randomness
+{#} domaines et {#} règles, relues {}	{} domains and {} rules, refreshed {}
+À changer	To change
+Faibles : {#}. Utilisés sur plusieurs sites : {#}.	Weak: {}. Used on several sites: {}.
+faible	weak
+utilisé sur plusieurs sites	used on several sites
+faible et utilisé sur plusieurs sites	weak and used on several sites

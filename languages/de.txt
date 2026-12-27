@@ -663,3 +663,48 @@ Retirer « {} » ?	„{}“ entfernen?
 Boutons actifs, icônes et repères	Aktive Schaltflächen, Symbole und Markierungen
 Teinte de l’interface	Farbton der Oberfläche
 Colore le fond et les reliefs, en clair comme en sombre	Färbt Hintergrund und Reliefs, hell wie dunkel
+Aucun champ à remplir	Kein Feld zum Ausfüllen
+Ce fichier n’est pas une sauvegarde de Souffle	Diese Datei ist keine Souffle-Sicherung
+Choisir une sauvegarde	Sicherung wählen
+Choisis une autre page web	Wähle eine andere Webseite
+Créer un mot de passe solide ?	Starkes Passwort erstellen?
+Côte à côte	Nebeneinander
+Côte à côte, ou séparer les pages	Nebeneinander oder Seiten trennen
+Deux pages côte à côte, ou les séparer	Zwei Seiten nebeneinander oder trennen
+Séparer les pages	Seiten trennen
+Ctrl+Maj+E	Strg+Umschalt+E
+Enregistrer la sauvegarde	Sicherung speichern
+Sauvegarde Souffle	Souffle-Sicherung
+Sauvegarde Souffle.souffle	Souffle-Sicherung.souffle
+Sauvegarde	Sicherung
+Sauvegarder	Sichern
+Générer	Erzeugen
+Générer un mot de passe	Passwort erzeugen
+La fenêtre est trop étroite pour deux pages	Das Fenster ist zu schmal für zwei Seiten
+La même phrase, encore une fois	Dieselbe Passphrase noch einmal
+Le chiffrement a échoué : rien n’a été sauvegardé	Verschlüsselung fehlgeschlagen: nichts wurde gesichert
+Les deux phrases ne sont pas les mêmes : rien n’a été sauvegardé	Die Passphrasen stimmen nicht überein: nichts wurde gesichert
+Mot de passe rempli. Souffle proposera de le garder à l’envoi.	Passwort eingetragen. Beim Absenden bietet Souffle an, es zu behalten.
+Nouveau mot de passe copié : il sera effacé du presse-papiers dans 30 secondes	Neues Passwort kopiert: Es wird in 30 Sekunden aus der Zwischenablage gelöscht
+Nouvelle recherche à côté	Neue Suche daneben
+Ouvre d’abord une page web	Öffne zuerst eine Webseite
+Ouvrir à côté	Daneben öffnen
+Phrase incorrecte, ou fichier abîmé	Falsche Passphrase oder beschädigte Datei
+Phrase secrète de cette sauvegarde	Passphrase dieser Sicherung
+Phrase secrète, douze caractères au moins	Passphrase, mindestens zwölf Zeichen
+Trop courte : douze caractères au moins	Zu kurz: mindestens zwölf Zeichen
+Rempli dans cette page	Wird in diese Seite eingetragen
+Remplir	Eintragen
+Restaurer cette sauvegarde ?	Diese Sicherung wiederherstellen?
+Les réglages sont remplacés. Les favoris, les mots de passe et les autorisations s’ajoutent à ceux de ce PC.	Einstellungen werden ersetzt. Favoriten, Passwörter und Berechtigungen kommen zu denen auf diesem PC hinzu.
+Restauré : {#} favoris, {#} mots de passe	Wiederhergestellt: {} Favoriten, {} Passwörter
+Réglages, favoris et mots de passe, dans un fichier chiffré	Einstellungen, Favoriten und Passwörter in einer verschlüsselten Datei
+Sauvegarde enregistrée. Sans la phrase secrète, elle est illisible.	Sicherung gespeichert. Ohne Passphrase ist sie unlesbar.
+Sauvegarder Souffle dans un fichier chiffré	Souffle in einer verschlüsselten Datei sichern
+Windows n’a pas fourni de hasard	Windows hat keine Zufallswerte geliefert
+{#} domaines et {#} règles, relues {}	{} Domains und {} Regeln, aktualisiert {}
+À changer	Zu ändern
+Faibles : {#}. Utilisés sur plusieurs sites : {#}.	Schwach: {}. Auf mehreren Websites verwendet: {}.
+faible	schwach
+utilisé sur plusieurs sites	auf mehreren Websites verwendet
+faible et utilisé sur plusieurs sites	schwach und auf mehreren Websites verwendet

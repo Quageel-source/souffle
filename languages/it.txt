@@ -662,3 +662,48 @@ Retirer « {} » ?	Rimuovere «{}»?
 Boutons actifs, icônes et repères	Pulsanti attivi, icone e indicatori
 Teinte de l’interface	Tinta dell’interfaccia
 Colore le fond et les reliefs, en clair comme en sombre	Colora lo sfondo e i rilievi, in chiaro e in scuro
+Aucun champ à remplir	Nessun campo da compilare
+Ce fichier n’est pas une sauvegarde de Souffle	Questo file non è un backup di Souffle
+Choisir une sauvegarde	Scegli un backup
+Choisis une autre page web	Scegli un’altra pagina web
+Créer un mot de passe solide ?	Creare una password robusta?
+Côte à côte	Affiancate
+Côte à côte, ou séparer les pages	Affiancate, o separa le pagine
+Deux pages côte à côte, ou les séparer	Due pagine affiancate, o separarle
+Séparer les pages	Separa le pagine
+Ctrl+Maj+E	Ctrl+Maiusc+E
+Enregistrer la sauvegarde	Salva il backup
+Sauvegarde Souffle	Backup di Souffle
+Sauvegarde Souffle.souffle	Backup di Souffle.souffle
+Sauvegarde	Backup
+Sauvegarder	Salva
+Générer	Genera
+Générer un mot de passe	Genera una password
+La fenêtre est trop étroite pour deux pages	La finestra è troppo stretta per due pagine
+La même phrase, encore une fois	La stessa frase, ancora una volta
+Le chiffrement a échoué : rien n’a été sauvegardé	Cifratura non riuscita: nulla è stato salvato
+Les deux phrases ne sont pas les mêmes : rien n’a été sauvegardé	Le due frasi non coincidono: nulla è stato salvato
+Mot de passe rempli. Souffle proposera de le garder à l’envoi.	Password compilata. Souffle proporrà di conservarla all’invio.
+Nouveau mot de passe copié : il sera effacé du presse-papiers dans 30 secondes	Nuova password copiata: sarà cancellata dagli appunti tra 30 secondi
+Nouvelle recherche à côté	Nuova ricerca accanto
+Ouvre d’abord une page web	Apri prima una pagina web
+Ouvrir à côté	Apri accanto
+Phrase incorrecte, ou fichier abîmé	Frase errata o file danneggiato
+Phrase secrète de cette sauvegarde	Frase segreta di questo backup
+Phrase secrète, douze caractères au moins	Frase segreta, almeno dodici caratteri
+Trop courte : douze caractères au moins	Troppo corta: almeno dodici caratteri
+Rempli dans cette page	Compilata in questa pagina
+Remplir	Compila
+Restaurer cette sauvegarde ?	Ripristinare questo backup?
+Les réglages sont remplacés. Les favoris, les mots de passe et les autorisations s’ajoutent à ceux de ce PC.	Le impostazioni vengono sostituite. Preferiti, password e autorizzazioni si aggiungono a quelli di questo PC.
+Restauré : {#} favoris, {#} mots de passe	Ripristinati: {} preferiti, {} password
+Réglages, favoris et mots de passe, dans un fichier chiffré	Impostazioni, preferiti e password, in un file cifrato
+Sauvegarde enregistrée. Sans la phrase secrète, elle est illisible.	Backup salvato. Senza la frase segreta è illeggibile.
+Sauvegarder Souffle dans un fichier chiffré	Salva Souffle in un file cifrato
+Windows n’a pas fourni de hasard	Windows non ha fornito valori casuali
+{#} domaines et {#} règles, relues {}	{} domini e {} regole, aggiornati {}
+À changer	Da cambiare
+Faibles : {#}. Utilisés sur plusieurs sites : {#}.	Deboli: {}. Usate su più siti: {}.
+faible	debole
+utilisé sur plusieurs sites	usata su più siti
+faible et utilisé sur plusieurs sites	debole e usata su più siti

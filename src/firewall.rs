@@ -1,5 +1,5 @@
 //! Firewall: decides the fate of every request Chromium is about to send.
-use crate::{adblock, store};
+use crate::{adblock, listes::genre::*, store};
 use std::{collections::{HashMap, HashSet, VecDeque}, net::IpAddr};
 use url::Url;
 
@@ -7,7 +7,7 @@ use url::Url;
 pub struct Entree { pub t: u64, pub page: String, pub dest: String, pub why: &'static str, pub n: u32, pub grave: bool }
 #[derive(Default)]
 pub struct PareFeu { pub mode: String, pub pubs: bool, pub images: bool, pub permis: HashSet<String>, pub bloque: HashSet<String>, pub http_ok: HashSet<String>, pub quarantaine: HashSet<String>, pub journal: VecDeque<Entree>, pages: HashMap<u64, Page>, pub listes: Option<crate::listes::Listes> }
-struct Page { url: Url, refus: u32, fautes: u32 }
+struct Page { url: Url, refus: u32, fautes: u32, vides: Vec<String> }
 
 pub fn hote(u: &Url) -> String { u.host_str().unwrap_or("").trim_end_matches('.').to_ascii_lowercase() }
 fn ip_privee(ip: IpAddr) -> bool {
@@ -30,9 +30,13 @@ pub fn site(u: &Url) -> String {
 impl PareFeu {
     pub fn regle(&mut self, s: &store::Settings) { self.mode = s.pare_feu.clone(); self.pubs = s.adblock; self.images = s.images; self.permis = s.allow.iter().cloned().collect(); self.bloque = s.block.iter().cloned().collect(); }
     /// Page `id` starts loading `u`.
-    pub fn page(&mut self, id: u64, u: &str) { if let Ok(url) = Url::parse(u) { let f = self.pages.get(&id).filter(|p| site(&p.url) == site(&url)).map_or(0, |p| p.fautes); self.pages.insert(id, Page { url, refus: 0, fautes: f }); } }
+    pub fn page(&mut self, id: u64, u: &str) { if let Ok(url) = Url::parse(u) { let f = self.pages.get(&id).filter(|p| site(&p.url) == site(&url)).map_or(0, |p| p.fautes); self.pages.insert(id, Page { url, refus: 0, fautes: f, vides: vec![] }); } }
     /// Known ad network or tracker: the small built-in list, then the public lists and their exceptions.
-    fn pub_(&self, page: &str, h: &str, u: &Url) -> bool { let l = self.listes.as_ref(); let ici = adblock::blocked(h); if !ici && l.is_none() { return false } let c = u.query().map_or_else(|| u.path().to_string(), |q| format!("{}?{q}", u.path())); if ici { return l.is_none_or(|l| !l.excepte(page, h, &c)) } l.is_some_and(|l| l.bloque(page, h, &c)) }
+    fn pub_(&self, page: &str, h: &str, u: &Url, tiers: bool, g: u16) -> bool { let l = self.listes.as_ref(); if tiers && adblock::blocked(h) { return l.is_none_or(|l| !l.excepte(page, u.as_str(), h, tiers, g)) } l.is_some_and(|l| l.refuse(page, u.as_str(), h, tiers, g)) }
+    /// Addresses of images and frames refused since the last call.
+    pub fn vides(&mut self, id: u64) -> Vec<String> { self.pages.get_mut(&id).map(|p| std::mem::take(&mut p.vides)).unwrap_or_default() }
+    /// Lists that apply to the elements of this page, unless the user allowed the site.
+    pub fn voile(&self, page: &str) -> Option<&crate::listes::Listes> { if self.pubs && !liste(&self.permis, page) { self.listes.as_ref() } else { None } }
     pub fn oublie(&mut self, id: u64) { self.pages.remove(&id); }
     pub fn refus(&self, id: u64) -> u32 { self.pages.get(&id).map_or(0, |p| p.refus) }
     /// Main navigation: only the user's choices and the quarantine count.
@@ -40,8 +44,8 @@ impl PareFeu {
         let h = hote(u); let r = if self.mode == "coupe" { "Réseau coupé" } else if liste(&self.bloque, &h) { "Domaine bloqué par toi" } else if liste(&self.quarantaine, &h) { "Site en quarantaine" } else { return Ok(()) };
         self.note(None, &h, r, false); Err(r)
     }
-    /// Request from a page. `image`: it is an image.
-    pub fn demande(&mut self, id: u64, u: &str, image: bool) -> Result<(), &'static str> {
+    /// Request from a page. `g`: its kind, among those of the lists.
+    pub fn demande(&mut self, id: u64, u: &str, g: u16) -> Result<(), &'static str> {
         if !u.starts_with("http") && !u.starts_with("ws") { return Ok(()) }
         let Ok(u) = Url::parse(u) else { return Ok(()) }; let h = hote(&u);
         let (tiers, public, hp) = match self.pages.get(&id) { Some(p) => (site(&p.url) != site(&u), !local(&p.url), hote(&p.url)), None => (false, true, String::new()) };
@@ -52,12 +56,12 @@ impl PareFeu {
             else if public && !hp.is_empty() && local(&u) { ("Accès au réseau local", true) }
             else if tiers && matches!(port, 1..=79 | 110 | 111 | 135..=139 | 143 | 389 | 445 | 465 | 514 | 587 | 993 | 995 | 3306 | 3389 | 5432 | 5900 | 6379 | 6667 | 27017) { ("Port inhabituel", true) }
             else if liste(&self.permis, &h) || liste(&self.permis, &hp) { return Ok(()) }
-            else if image && !self.images { ("Images désactivées", false) }
-            else if self.pubs && tiers && self.pub_(&hp, &h, &u) { ("Publicité ou traceur", false) }
+            else if g == IMAGE && !self.images { ("Images désactivées", false) }
+            else if self.pubs && !hp.is_empty() && !(g == CADRE && self.pages.get(&id).is_some_and(|p| p.url == u)) && self.pub_(&hp, &h, &u, tiers, g) { ("Publicité ou traceur", false) }
             else if tiers && ip(&u).is_some() && !local(&u) { ("Adresse IP brute", true) }
             else if self.mode == "strict" && tiers { ("Site tiers (mode strict)", false) }
             else { return Ok(()) };
-        self.note(Some(id), &h, why, grave); Err(why)
+        if matches!(g, IMAGE | CADRE) { if let Some(p) = self.pages.get_mut(&id).filter(|p| p.vides.len() < 200) { p.vides.push(u.to_string()) } } self.note(Some(id), &h, why, grave); Err(why)
     }
     /// Three serious faults put the site in quarantine until Souffle closes.
     fn note(&mut self, id: Option<u64>, dest: &str, why: &'static str, grave: bool) {
@@ -74,18 +78,18 @@ mod essais {
     use super::*;
     fn pf() -> PareFeu { let mut p = PareFeu { mode: "normal".into(), pubs: true, images: true, ..Default::default() }; p.page(1, "https://www.exemple.fr/"); p }
     #[test] fn regles() {
-        let mut p = pf(); assert!(p.demande(1, "https://cdn.exemple.fr/a.js", false).is_ok()); assert!(p.demande(1, "https://autre.com/a.js", false).is_ok());
-        assert_eq!(p.demande(1, "https://www.google-analytics.com/a.js", false), Err("Publicité ou traceur"));
-        assert_eq!(p.demande(1, "http://192.168.1.1/", false), Err("Accès au réseau local"));
-        assert_eq!(p.demande(1, "http://[::1]/", false), Err("Accès au réseau local"));
-        assert_eq!(p.demande(1, "https://8.8.8.8/", false), Err("Adresse IP brute"));
-        assert_eq!(p.demande(1, "https://cdn.exemple.fr/a.js", false), Err("Site en quarantaine")); assert_eq!(p.refus(1), 5);
+        let mut p = pf(); assert!(p.demande(1, "https://cdn.exemple.fr/a.js", SCRIPT).is_ok()); assert!(p.demande(1, "https://autre.com/a.js", SCRIPT).is_ok());
+        assert_eq!(p.demande(1, "https://www.google-analytics.com/a.js", SCRIPT), Err("Publicité ou traceur"));
+        assert_eq!(p.demande(1, "http://192.168.1.1/", SCRIPT), Err("Accès au réseau local"));
+        assert_eq!(p.demande(1, "http://[::1]/", SCRIPT), Err("Accès au réseau local"));
+        assert_eq!(p.demande(1, "https://8.8.8.8/", SCRIPT), Err("Adresse IP brute"));
+        assert_eq!(p.demande(1, "https://cdn.exemple.fr/a.js", SCRIPT), Err("Site en quarantaine")); assert_eq!(p.refus(1), 5);
     }
     #[test] fn choix() {
-        let mut p = pf(); p.permis.insert("google-analytics.com".into()); assert!(p.demande(1, "https://www.google-analytics.com/a.js", false).is_ok());
-        assert_eq!(p.demande(1, "http://127.0.0.1/", false), Err("Accès au réseau local")); p.mode = "strict".into(); assert_eq!(p.demande(1, "https://autre.com/", false), Err("Site tiers (mode strict)"));
+        let mut p = pf(); p.permis.insert("google-analytics.com".into()); assert!(p.demande(1, "https://www.google-analytics.com/a.js", SCRIPT).is_ok());
+        assert_eq!(p.demande(1, "http://127.0.0.1/", SCRIPT), Err("Accès au réseau local")); p.mode = "strict".into(); assert_eq!(p.demande(1, "https://autre.com/", SCRIPT), Err("Site tiers (mode strict)"));
         p.mode = "coupe".into(); assert!(p.navigue(&Url::parse("https://a.fr").unwrap()).is_err());
-        let mut p = pf(); p.page(2, "http://localhost:8000/"); assert!(p.demande(2, "http://127.0.0.1:9000/", false).is_ok()); p.images = false; assert!(p.demande(1, "https://autre.com/a.png", true).is_err());
+        let mut p = pf(); p.page(2, "http://localhost:8000/"); assert!(p.demande(2, "http://127.0.0.1:9000/", SCRIPT).is_ok()); p.images = false; assert!(p.demande(1, "https://autre.com/a.png", IMAGE).is_err());
     }
     #[test] fn domaines() { for (u, s) in [("https://a.b.exemple.fr", "exemple.fr"), ("https://www.bbc.co.uk", "bbc.co.uk"), ("https://www.sfr.fr", "sfr.fr"), ("https://x.github.io", "x.github.io"), ("https://1.2.3.4", "1.2.3.4")] { assert_eq!(site(&Url::parse(u).unwrap()), s) } }
 }
