@@ -773,3 +773,18 @@ Dissocier les pages	Ungroup the pages
 Replier tous les groupes	Fold all groups
 Déplier tous les groupes	Unfold all groups
 Regrouper par site	Group by site
+Nommer le groupe	Name the group
+Couleur du groupe	Group color
+Mettre le groupe en veille	Put the group to sleep
+Nom du groupe, puis Entrée	Group name, then Enter
+Ce groupe est déjà en veille	This group is already asleep
+1 page déchargée	1 page unloaded
+{} pages déchargées	{} pages unloaded
+Bleu	Blue
+Turquoise	Turquoise
+Vert	Green
+Jaune	Yellow
+Orange	Orange
+Rouge	Red
+Rose	Pink
+Violet	Purple

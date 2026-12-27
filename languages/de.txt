@@ -774,3 +774,18 @@ Dissocier les pages	Seiten trennen
 Replier tous les groupes	Alle Gruppen zuklappen
 Déplier tous les groupes	Alle Gruppen aufklappen
 Regrouper par site	Nach Website gruppieren
+Nommer le groupe	Gruppe benennen
+Couleur du groupe	Gruppenfarbe
+Mettre le groupe en veille	Gruppe schlafen legen
+Nom du groupe, puis Entrée	Gruppenname, dann Eingabe
+Ce groupe est déjà en veille	Diese Gruppe schläft bereits
+1 page déchargée	1 Seite entladen
+{} pages déchargées	{} Seiten entladen
+Bleu	Blau
+Turquoise	Türkis
+Vert	Grün
+Jaune	Gelb
+Orange	Orange
+Rouge	Rot
+Rose	Rosa
+Violet	Violett

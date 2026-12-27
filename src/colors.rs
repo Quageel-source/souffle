@@ -5,6 +5,10 @@ pub const ACCENTS: [(&str, u32, u32); 16] = [("#3e547d", 0x3e547d, 0x8cb2d4), ("
 pub const TONS: [(&str, f32, f32, u32); 9] = [("brume", 214.0, 1.0, 0x9db8d6), ("neige", 214.0, 0.0, 0xb4b7bb), ("menthe", 172.0, 0.8, 0x8cc9bf), ("sauge", 132.0, 0.6, 0x9fc2a4), ("sable", 40.0, 1.0, 0xd9c08e), ("argile", 18.0, 1.0, 0xdba78d), ("rose", 342.0, 1.0, 0xdf9db3), ("lilas", 292.0, 0.8, 0xc9a2d1), ("lavande", 256.0, 1.0, 0xada0dc)];
 /// Ready-made moods: name, label, interface tint, accent. The first four are the seasons, in the order of `paysage::saison`.
 pub const AMBIANCES: [(&str, &str, &str, &str); 12] = [("printemps", "Printemps", "sauge", "#b0357f"), ("ete", "Été", "sable", "#1c7a74"), ("automne", "Automne", "argile", "#9a4a12"), ("hiver", "Hiver", "#a8c6ea", "#2b5fa8"), ("ocean", "Océan", "#5fb3cf", "#1f6f8b"), ("foret", "Forêt", "#7fae8a", "#3f7a34"), ("lavande", "Lavande", "lavande", "#6a4bb0"), ("crepuscule", "Crépuscule", "lilas", "#c2571a"), ("boreale", "Aurore", "menthe", "#83408f"), ("braise", "Braise", "#c9a08e", "#b83a3a"), ("fetes", "Fêtes", "#8fbf9b", "#b3262e"), ("origine", "Souffle", "brume", "#3e547d")];
+/// Colors offered for tab groups.
+pub const GROUPES: [(&str, u32); 8] = [("Bleu", 0x3b7ddd), ("Turquoise", 0x1a9aa0), ("Vert", 0x3f9a4a), ("Jaune", 0xc79a12), ("Orange", 0xd9722a), ("Rouge", 0xcf4040), ("Rose", 0xd0528f), ("Violet", 0x8458cf)];
+/// Color number `n` of a group, readable on `bg`. 0: none.
+pub fn groupe(n: u8, bg: u32, sombre: bool) -> Option<u32> { GROUPES.get((n as usize).checked_sub(1)?).map(|g| lisible(g.1, bg, sombre)) }
 #[derive(Clone, Copy, PartialEq, Debug)] pub struct Fond { pub bg: u32, pub lo: u32, pub hi: u32, pub tx: u32, pub mu: u32, pub ic: u32 }
 
 /// Hue in degrees, saturation and brightness from 0 to 1, as on the color picker.

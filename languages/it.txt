@@ -773,3 +773,18 @@ Dissocier les pages	Separa le pagine
 Replier tous les groupes	Comprimi tutti i gruppi
 Déplier tous les groupes	Espandi tutti i gruppi
 Regrouper par site	Raggruppa per sito
+Nommer le groupe	Dai un nome al gruppo
+Couleur du groupe	Colore del gruppo
+Mettre le groupe en veille	Sospendi il gruppo
+Nom du groupe, puis Entrée	Nome del gruppo, poi Invio
+Ce groupe est déjà en veille	Questo gruppo è già sospeso
+1 page déchargée	1 pagina scaricata
+{} pages déchargées	{} pagine scaricate
+Bleu	Blu
+Turquoise	Turchese
+Vert	Verde
+Jaune	Giallo
+Orange	Arancione
+Rouge	Rosso
+Rose	Rosa
+Violet	Viola

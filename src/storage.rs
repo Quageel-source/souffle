@@ -109,6 +109,10 @@ pub struct Extension { pub id: String, pub nom: String, pub version: String, pub
 pub struct Visit { pub url: String, pub title: String, pub t: u64 }
 #[derive(Serialize, Deserialize, Clone)]
 pub struct SavedTab { pub url: String, pub title: String, pub thread: u64, pub pinned: bool }
+/// What you chose for a tab group: its name, its color (0: none), folded or not (nothing: only the one being read is open).
+#[derive(Serialize, Deserialize, Clone, Default)]
+#[serde(default)]
+pub struct Groupe { pub nom: String, pub teinte: u8, pub ouvert: Option<bool> }
 
 #[derive(Default)]
 pub struct Store {
