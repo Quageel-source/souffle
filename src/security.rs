@@ -1,4 +1,4 @@
-//! Durcissement du processus et chiffrement des données au repos, avec les services du système.
+//! Process hardening and encryption of data at rest, with the services of the system.
 #[cfg(windows)]
 mod w {
     #[repr(C)] pub struct Blob { pub n: u32, pub p: *mut u8 }
@@ -18,17 +18,17 @@ mod w {
 }
 #[cfg(windows)]
 pub fn harden() { unsafe {
-    w::SetDefaultDllDirectories(0x1000); // DLL : dossiers du système et du programme seulement
-    for (k, v) in [(6, 1u32), (10, 0b111u32)] { w::SetProcessMitigationPolicy(k, &v, 4); } // points d'extension ; images distantes
+    w::SetDefaultDllDirectories(0x1000); // DLLs: system and program folders only
+    for (k, v) in [(6, 1u32), (10, 0b111u32)] { w::SetProcessMitigationPolicy(k, &v, 4); } // extension points; remote images
 } }
 #[cfg(target_os = "linux")]
 pub fn harden() { unsafe {
     unsafe extern "C" { fn prctl(o: i32, a: usize, b: usize, c: usize, d: usize) -> i32; fn umask(m: u32) -> u32; }
-    prctl(38, 1, 0, 0, 0); // aucun nouveau privilège
-    prctl(4, 0, 0, 0, 0); // ni vidage mémoire, ni espionnage par un autre programme
+    prctl(38, 1, 0, 0, 0); // no new privilege
+    prctl(4, 0, 0, 0, 0); // no memory dump, no spying by another program
     umask(0o077);
 } }
 const TAG: &[u8] = b"SFL1";
-/// Chiffre avec la clé du compte Windows (DPAPI). Sous Linux : fichier lisible par toi seul.
+/// Encrypts with the key of the Windows account (DPAPI). On Linux: a file only you can read.
 pub fn seal(b: Vec<u8>) -> Vec<u8> { #[cfg(windows)] { if let Some(e) = w::run(&b, true) { return [TAG, &e].concat() } } b }
 pub fn open(b: Vec<u8>) -> Option<Vec<u8>> { #[cfg(windows)] { if b.starts_with(TAG) { return w::run(&b[4..], false) } } if b.starts_with(TAG) { None } else { Some(b) } }

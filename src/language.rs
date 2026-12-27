@@ -1,12 +1,12 @@
-//! Langues de l'interface. Les textes du code sont en français ; `langues/xx.txt` donne leur traduction,
-//! une par ligne : « français<tabulation>traduction ». `{}` remplace n'importe quel texte, `{#}` un nombre.
-//! La traduction se fait au moment de mesurer et de dessiner : un seul point de passage, une seule langue en mémoire.
+//! Interface languages. Strings in the code are in French; `languages/xx.txt` holds their translation,
+//! one per line: "French<tab>translation". `{}` stands for any text, `{#}` for a number.
+//! Translation happens when measuring and drawing: a single place, a single language in memory.
 use std::{borrow::Cow, cell::RefCell, collections::HashMap};
-pub const LANGUES: [(&str, &str, &str); 6] = [("fr", "Français", ""), ("en", "English", include_str!("../langues/en.txt")), ("es", "Español", include_str!("../langues/es.txt")), ("de", "Deutsch", include_str!("../langues/de.txt")), ("it", "Italiano", include_str!("../langues/it.txt")), ("pt", "Português", include_str!("../langues/pt.txt"))];
+pub const LANGUES: [(&str, &str, &str); 6] = [("fr", "Français", ""), ("en", "English", include_str!("../languages/en.txt")), ("es", "Español", include_str!("../languages/es.txt")), ("de", "Deutsch", include_str!("../languages/de.txt")), ("it", "Italiano", include_str!("../languages/it.txt")), ("pt", "Português", include_str!("../languages/pt.txt"))];
 struct Motif { parts: Vec<&'static str>, num: Vec<bool>, sortie: &'static str }
 #[derive(Default)] struct Table { code: &'static str, mots: HashMap<&'static str, &'static str>, motifs: Vec<Motif> }
 thread_local! { static T: RefCell<Table> = RefCell::new(Table { code: "fr", ..Default::default() }); }
-/// Marque un texte qui ne vient pas de Souffle (titre de page, nom de fichier) : il n'est jamais traduit.
+/// Marks a text that does not come from Souffle (page title, file name): it is never translated.
 const BRUT: char = '\u{2060}';
 pub fn brut(s: &str) -> String { format!("{BRUT}{s}") }
 
@@ -15,12 +15,12 @@ fn lit(code: &str) -> Table {
     for (k, v) in l.2.lines().filter_map(|l| l.split_once('\t')) { if !k.contains('{') { t.mots.insert(k, v); continue }
         let (mut parts, mut num, mut r) = (vec![], vec![], k); while let Some(i) = r.find('{') { parts.push(&r[..i]); let n = r[i..].starts_with("{#}"); num.push(n); r = &r[i + if n { 3 } else { 2 }..] } parts.push(r); t.motifs.push(Motif { parts, num, sortie: v }) } t
 }
-/// `reglage` : « auto » pour la langue de Windows, ou un code.
+/// `reglage`: "auto" for the Windows language, or a code.
 pub fn choisit(reglage: &str) { let c = if reglage == "auto" || !LANGUES.iter().any(|l| l.0 == reglage) { systeme() } else { reglage.to_string() }; T.with(|t| if t.borrow().code != c { *t.borrow_mut() = lit(&c) }) }
 #[cfg(windows)] fn systeme() -> String { let l = unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() }; match l & 0x3ff { 0x0c => "fr", 0x0a => "es", 0x07 => "de", 0x10 => "it", 0x16 => "pt", _ => "en" }.into() }
 #[cfg(not(windows))] fn systeme() -> String { "fr".into() }
 pub fn code() -> &'static str { T.with(|t| t.borrow().code) }
-/// Langue annoncée au moteur, donc aux sites.
+/// Language announced to the engine, hence to sites.
 pub fn du_moteur() -> &'static str { match code() { "pt" => "pt-BR", c => c } }
 
 impl Motif { fn prend<'a>(&self, s: &'a str) -> Option<Vec<&'a str>> {
@@ -32,7 +32,7 @@ pub fn tr(s: &str) -> Cow<'_, str> {
     if let Some(r) = s.strip_prefix(BRUT) { return Cow::Borrowed(r) } T.with(|t| { let t = t.borrow(); if t.code == "fr" { return Cow::Borrowed(s) } if let Some(v) = t.mots.get(s) { return Cow::Borrowed(*v) }
         for m in &t.motifs { if let Some(v) = m.prend(s) { let (mut o, mut r) = (String::new(), m.sortie); for (i, c) in v.iter().enumerate() { let Some(j) = r.find("{}") else { break }; o += &r[..j]; if m.num[i] && matches!(t.code, "en") { o += &c.replace(',', ".") } else { o += c } r = &r[j + 2..] } o += r; return Cow::Owned(o) } } Cow::Borrowed(s) })
 }
-/// Message en plusieurs paragraphes, traduits un par un.
+/// Message made of several paragraphs, translated one by one.
 pub fn trp(s: &str) -> String { s.split("\n\n").map(tr).collect::<Vec<_>>().join("\n\n") }
 
 #[cfg(test)] mod tests { use super::*;

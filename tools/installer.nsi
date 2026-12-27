@@ -1,9 +1,9 @@
-; Installateur de Souffle : un seul fichier, sans droits d'administrateur.
-; makensis -DVERSION=x.y.z -DSOURCE=dossier -DSORTIE=fichier.exe outils/installateur.nsi
+; Souffle installer: a single file, no administrator rights.
+; makensis -DVERSION=x.y.z -DSOURCE=folder -DSORTIE=file.exe tools/installer.nsi
 Target amd64-unicode
 !include MUI2.nsh
 !include FileFunc.nsh
-; /MAJ : lancé par Souffle pour se mettre à jour, il attend sa fermeture puis le rouvre
+; /MAJ: started by Souffle to update itself, waits for it to close then reopens it
 Var Maj
 Name "Souffle"
 OutFile "${SORTIE}"
@@ -100,13 +100,15 @@ Section "Souffle"
   File "${SOURCE}/LICENCES-TIERS.txt"
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   CreateShortcut "$SMPROGRAMS\Souffle.lnk" "$INSTDIR\Souffle.exe"
+  ; Lets Windows offer Souffle in its default apps
+  ExecWait '"$INSTDIR\Souffle.exe" --enregistre'
   WriteRegStr HKCU "Software\Souffle" "Dossier" "$INSTDIR"
   WriteRegStr HKCU "${DESINSTALLE}" "DisplayName" "Souffle"
   WriteRegStr HKCU "${DESINSTALLE}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${DESINSTALLE}" "DisplayIcon" "$INSTDIR\Souffle.exe"
   WriteRegStr HKCU "${DESINSTALLE}" "UninstallString" '"$INSTDIR\Desinstaller.exe"'
   WriteRegStr HKCU "${DESINSTALLE}" "InstallLocation" "$INSTDIR"
-  WriteRegDWORD HKCU "${DESINSTALLE}" "EstimatedSize" 2300
+  WriteRegDWORD HKCU "${DESINSTALLE}" "EstimatedSize" 2600
   WriteRegDWORD HKCU "${DESINSTALLE}" "NoModify" 1
   WriteRegDWORD HKCU "${DESINSTALLE}" "NoRepair" 1
 SectionEnd
@@ -122,6 +124,7 @@ FunctionEnd
 Section "un.Souffle"
   SectionIn RO
   Call un.attendFermeture
+  ExecWait '"$INSTDIR\Souffle.exe" --oublie'
   Delete "$INSTDIR\Souffle.exe"
   Delete "$INSTDIR\WebView2Loader.dll"
   Delete "$INSTDIR\LICENCE.txt"

@@ -1,4 +1,4 @@
-//! Fenêtre native : peinture par tuiles, souris, clavier, champ de saisie et panneaux flottants.
+//! Native window: tiled painting, mouse, keyboard, input field and floating panels.
 use super::*;
 use super::ui::*; use super::extras::*;
 use crate::peint::{Police::*, *};
@@ -10,7 +10,7 @@ thread_local! { static POLICES: RefCell<Vec<(Police, i32, HFONT)>> = const { Ref
 #[derive(Default)] pub struct Vol { pub h: HWND, pub z: Vec<Zone>, pub o: (i32, i32), pub t: (i32, i32), pub a: f32, pub va: f32 }
 
 fn mdc() -> HDC { let d = MES.get(); if d.is_invalid() { let d = unsafe { CreateCompatibleDC(None) }; MES.set(d); d } else { d } }
-/// Vrai si la police variable de Windows 11 est là.
+/// True if the Windows 11 variable font is present.
 fn variable() -> bool { if VAR.get() == 0 { unsafe { let f = cree(20, 400, "Segoe UI Variable Text"); let o = SelectObject(mdc(), f.into()); let mut b = [0u16; 64]; let n = GetTextFaceW(mdc(), Some(&mut b)); SelectObject(mdc(), o); let _ = DeleteObject(f.into()); VAR.set(if String::from_utf16_lossy(&b[..n.max(0) as usize]).contains("Variable") { 2 } else { 1 }) } } VAR.get() == 2 }
 fn cree(px: i32, poids: i32, nom: &str) -> HFONT { unsafe { CreateFontW(-px, 0, 0, 0, poids, 0, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, 0, &w(nom)) } }
 pub fn police(f: Police, k: f32) -> HFONT {
@@ -20,7 +20,7 @@ pub fn police(f: Police, k: f32) -> HFONT {
 pub fn mesure(s: &str, f: Police, k: f32) -> f32 { unsafe { let v: Vec<u16> = tr(s).encode_utf16().take(600).collect(); let o = SelectObject(mdc(), police(f, k).into()); let mut z = SIZE::default(); let _ = GetTextExtentPoint32W(mdc(), &v, &mut z); SelectObject(mdc(), o); z.cx as f32 / k } }
 fn cr(c: u32) -> COLORREF { COLORREF((c & 255) << 16 | c & 0xff00 | c >> 16 & 255) }
 
-/// Dessine la liste dans `r` (pixels), tuile après tuile : une seule petite image sert à tout.
+/// Draws the list into `r` (pixels), tile after tile: one small image serves for everything.
 pub fn rend(d: &[D], t: &Teinte, vers: HDC, r: RECT, k: f32, toutes: bool) { unsafe {
     let bi = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: TL, biHeight: -TH, biPlanes: 1, biBitCount: 32, ..Default::default() }, ..Default::default() };
     let mut bits = std::ptr::null_mut(); let Ok(bm) = CreateDIBSection(None, &bi, DIB_RGB_COLORS, &mut bits, None, 0) else { return }; let dc = CreateCompatibleDC(None); let ob = SelectObject(dc, bm.into()); SetBkMode(dc, TRANSPARENT);
@@ -37,26 +37,26 @@ pub fn rend(d: &[D], t: &Teinte, vers: HDC, r: RECT, k: f32, toutes: bool) { uns
 pub unsafe extern "system" fn vol_proc(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT { unsafe { let xy = || ((b.0 & 0xffff) as i16 as i32, (b.0 >> 16 & 0xffff) as i16 as i32); let s = match m { WM_MOUSEMOVE => { let mut t = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: h, dwHoverTime: 0 }; let _ = TrackMouseEvent(&mut t); Sou::Bouge } WM_LBUTTONDOWN => Sou::Bas, WM_LBUTTONUP => Sou::Haut, WM_MOUSELEAVE => Sou::Sort, WM_MOUSEACTIVATE => return LRESULT(3), WM_SETCURSOR => { if let Ok(c) = LoadCursorW(None, IDC_HAND) { SetCursor(Some(c)); } return LRESULT(1) } _ => return DefWindowProcW(h, m, a, b) }; let (x, y) = xy(); envoie(Msg::Vol(s, x, y)); LRESULT(0) } }
 
 impl Vol {
-    /// Un panneau monte de quelques pixels en apparaissant, comme porté par une vague.
+    /// A panel rises by a few pixels as it appears, as if carried by a wave.
     fn leve(&self, k: f32) -> i32 { ((1.0 - self.a) * 12.0 * k).round() as i32 }
     fn voile(&self) -> BLENDFUNCTION { BLENDFUNCTION { BlendOp: 0, BlendFlags: 0, SourceConstantAlpha: (self.a.clamp(0.0, 1.0) * 255.0) as u8, AlphaFormat: 1 } }
     fn avance(&mut self, dt: f32, k: f32) -> bool { if self.h.is_invalid() || (self.a == 1.0 && self.va == 0.0) || unsafe { !IsWindowVisible(self.h).as_bool() } { return false } crate::anime::pas(&mut self.a, &mut self.va, 1.0, 1.3, dt); let (o, b) = (POINT { x: self.t.0, y: self.t.1 + self.leve(k) }, self.voile()); unsafe { let _ = UpdateLayeredWindow(self.h, None, Some(&o), None, None, None, COLORREF(0), Some(&b), ULW_ALPHA); } self.a != 1.0 || self.va != 0.0 }
 }
 impl App {
-    /// Lance le minuteur des animations s'il dort.
+    /// Starts the animation timer if it is asleep.
     fn reveille(&self) { let mut a = self.ani.borrow_mut(); if a.t.is_none() { a.t = Some(Instant::now()); unsafe { SetTimer(Some(self.h), 6, 15, None); } } }
     fn anime_pas(&mut self) { let t = Instant::now(); let k = self.k(); let (dt, z) = { let mut a = self.ani.borrow_mut(); let dt = a.t.replace(t).map_or(0.016, |x| (t - x).as_secs_f32()).min(0.035); (dt, a.avance(dt)) }; let v = self.vol.avance(dt, k) | self.mot.avance(dt, k) | self.bulle.avance(dt, k); if let Some(z) = z { self.refait(Some(z)) } else if !v { unsafe { let _ = KillTimer(Some(self.h), 6); } self.ani.borrow_mut().t = None } }
     pub fn k(&self) -> f32 { unsafe { GetDpiForWindow(self.h).max(96) as f32 / 96.0 } }
     pub fn taille(&self) -> (f32, f32) { let r = self.client(); let k = self.k(); (r.right as f32 / k, r.bottom as f32 / k) }
     pub fn image_logo(&self, n: u32) -> Option<Rc<Image>> { let k = self.k(); let cle = n * 2 + self.st.set.dark as u32; if let Some(i) = self.images.borrow().get(&cle) { return Some(i.clone()) } let b: &[u8] = if self.st.set.dark { include_bytes!("../assets/logo-sombre-grand.png") } else { include_bytes!("../assets/logo-clair-grand.png") }; let i = Rc::new(reduit(&png(b)?, (n as f32 * k).round() as usize)); self.images.borrow_mut().insert(cle, i.clone()); Some(i) }
-    pub fn image_mot(&self) -> Option<Rc<Image>> { let fr = crate::langue::code() == "fr"; let cle = 5000 + self.st.set.dark as u32 + 2 * fr as u32; if let Some(i) = self.images.borrow().get(&cle) { return Some(i.clone()) } let b: &[u8] = if self.st.set.dark { include_bytes!("../assets/mot-sombre.png") } else { include_bytes!("../assets/mot-clair.png") }; let mut i = reduit(&png(b)?, (190.0 * self.k()).round() as usize); if !fr { i.h = i.h * 73 / 100; i.px.truncate(i.w * i.h * 4) } // « NAVIGATEUR » est dans l'image : ailleurs, le mot traduit est écrit dessous
+    pub fn image_mot(&self) -> Option<Rc<Image>> { let fr = crate::langue::code() == "fr"; let cle = 5000 + self.st.set.dark as u32 + 2 * fr as u32; if let Some(i) = self.images.borrow().get(&cle) { return Some(i.clone()) } let b: &[u8] = if self.st.set.dark { include_bytes!("../assets/mot-sombre.png") } else { include_bytes!("../assets/mot-clair.png") }; let mut i = reduit(&png(b)?, (190.0 * self.k()).round() as usize); if !fr { i.h = i.h * 73 / 100; i.px.truncate(i.w * i.h * 4) } // The French word is part of the image: elsewhere, the translated word is written below
         let i = Rc::new(i); self.images.borrow_mut().insert(cle, i.clone()); Some(i) }
     fn fichier_icone(&self, h: &str) -> std::path::PathBuf { use std::hash::{Hash, Hasher}; let mut s = std::collections::hash_map::DefaultHasher::new(); h.hash(&mut s); self.st.dir.join("icones").join(format!("{:016x}", s.finish())) }
-    /// Icône d'un site : gardée chiffrée sur le disque, réduite en mémoire.
+    /// Icon of a site: kept encrypted on disk, reduced in memory.
     pub fn icone(&self, h: &str) -> Option<Rc<Image>> { if h.is_empty() { return None } if let Some(i) = self.icos.borrow().get(h) { return i.clone() } let i = std::fs::read(self.fichier_icone(h)).ok().and_then(sec::open).and_then(|b| png(&b)).map(|i| Rc::new(reduit(&i, 42))); let mut c = self.icos.borrow_mut(); if c.len() > 80 { c.clear() } c.insert(h.into(), i.clone()); i }
     pub fn garde_icone(&mut self, h: &str, b: &[u8]) { if h.is_empty() { return } self.icos.borrow_mut().remove(h); if !self.st.set.keep_history { return } let f = self.fichier_icone(h); if let Some(p) = f.parent() { let _ = std::fs::create_dir_all(p); } let _ = std::fs::write(f, sec::seal(b.to_vec())); }
 
-    /// Recompose l'interface et redessine `r`, ou tout.
+    /// Rebuilds the interface and redraws `r`, or everything.
     pub fn refait(&mut self, r: Option<Rect>) {
         let k = self.k(); let (l, h) = self.taille(); if l < 10.0 { return } if self.cur().url != "neo://accueil" { self.images.borrow_mut().retain(|c, _| *c < 200) }
         let s = self.scene(l, h, &|s, f| mesure(s, f, k)); let bouge = s.trou != self.scene.trou; let r = if bouge { None } else { r }; self.scene = s; if std::mem::take(&mut self.montre_act) { let (a, p) = (self.scene.actif, self.scene.plateau); let av = self.pdef; if a[3] > 0.0 { if a[1] < p[1] + 8.0 { self.pdef = (self.pdef - (p[1] + 8.0 - a[1])).max(0.0) } else if a[1] + a[3] > p[1] + p[3] - 12.0 { self.pdef += a[1] + a[3] - p[1] - p[3] + 12.0 } } if av != self.pdef { self.scene = self.scene(l, h, &|s, f| mesure(s, f, k)) } } let m = (self.scene.haut - self.scene.trou[3] + 4.0).max(0.0); if self.defile > m { self.defile = m } let pm = (self.scene.phaut - self.scene.plateau[3]).max(0.0); if self.pdef > pm { self.pdef = pm }
@@ -64,9 +64,9 @@ impl App {
         unsafe { let q = r.map(|r| RECT { left: ((r[0] - 12.0) * k) as i32, top: ((r[1] - 12.0) * k) as i32, right: ((r[0] + r[2] + 12.0) * k) as i32 + 1, bottom: ((r[1] + r[3] + 12.0) * k) as i32 + 1 }); let _ = InvalidateRect(Some(self.h), q.as_ref().map(|q| q as *const _), false); }
     }
     pub fn peint(&self, h: HWND) { #[cfg(feature = "essai")] let t0 = Instant::now(); unsafe { let mut p = PAINTSTRUCT::default(); let d = BeginPaint(h, &mut p); rend(&self.scene.d, &teinte(&self.st.set), d, p.rcPaint, self.k(), false); let _ = EndPaint(h, &p); } #[cfg(feature = "essai")] if self.ani.borrow().t.is_some() { self.note(&format!("image {:.1} ms", t0.elapsed().as_secs_f32() * 1000.0)) } }
-    fn zone_de(&self, a: &str, id: u64) -> Option<Rect> { self.scene.z.iter().find(|z| if id > 0 { z.id == id } else { z.a == a }).map(|z| z.r) }
+    pub fn zone_de(&self, a: &str, id: u64) -> Option<Rect> { self.scene.z.iter().find(|z| if id > 0 { z.id == id } else { z.a == a }).map(|z| z.r) }
 
-    // --- Champ de saisie
+    // --- Input field
     fn cale(&self) { let z = if self.centre || self.edite == Edite::Invite && self.inv == Inv::Pages { self.scene.champ_p } else { self.scene.champ }; let k = self.k(); let ht = (21.0 * k).round() as i32; unsafe { let _ = SetWindowPos(self.edit, None, (z[0] * k) as i32, ((z[1] + 12.0) * k) as i32 - ht / 2, (z[2] * k) as i32, ht, SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW); } }
     pub fn ouvre_champ(&mut self, mode: Edite, texte: &str) { let k = self.k(); let t = teinte(&self.st.set); unsafe { let (_, _, b) = FOND.get(); if b != 0 { let _ = DeleteObject(HBRUSH(b as _).into()); } FOND.set((t.tx, t.bg, CreateSolidBrush(cr(t.bg)).0 as isize));
         self.muet = true; self.edite = mode; SendMessageW(self.edit, WM_SETFONT, Some(WPARAM(police(Champ, k).0 as usize)), Some(LPARAM(1))); let c = w(&tr(if mode == Edite::Cherche { "Rechercher dans la page" } else if mode == Edite::Invite { self.inv.aide() } else { "Adresse, recherche, page ouverte ou commande" })); SendMessageW(self.edit, 0x1501, Some(WPARAM(1)), Some(LPARAM(c.as_ptr() as isize))); let _ = SetWindowTextW(self.edit, &w(texte)); self.refait(None); let _ = SetFocus(Some(self.edit)); SendMessageW(self.edit, 0xB1, Some(WPARAM(0)), Some(LPARAM(-1))); self.muet = false } }
@@ -76,13 +76,13 @@ impl App {
         0x0D => { if m == Edite::Invite { return self.valide() } let q = self.saisi(); if m == Edite::Cherche { return self.ordre(if unsafe { GetKeyState(VK_SHIFT.0 as i32) } < 0 { "find-prev" } else { "find-next" }) } let a = match &self.pan { Some(Pan::Liste(l)) if self.choisi > 0 => l.get(self.choisi as usize).map(|e| e.a.clone()), _ => None }; self.ferme_champ(); if let Some(a) = a { self.agit(&a) } else if !q.trim().is_empty() { let n = unsafe { GetKeyState(VK_MENU.0 as i32) } < 0; self.ordre(&format!("{}\t{}", if n { "aller-nouveau" } else { "aller" }, q.trim())) } }
         _ => if let Some(Pan::Liste(l)) = &self.pan { let n = l.len() as i32; if n > 0 { self.choisi = (self.choisi + if v == 0x28 { 1 } else { n - 1 }).rem_euclid(n); self.montre_pan() } } } }
 
-    // --- Panneaux flottants
+    // --- Floating panels
     pub fn ouvre_pan(&mut self, p: Pan, x: f32, y: f32) { self.pan = Some(p); self.ancre = (x, y); if !matches!(self.pan, Some(Pan::Liste(_))) || self.edite == Edite::Non { self.choisi = -1 } self.montre_pan() }
     pub fn ferme_pan(&mut self) { if self.pan.take().is_some() { unsafe { let _ = ShowWindow(self.vol.h, SW_HIDE); } self.vol.z.clear(); self.choisi = -1; self.sale = true } }
     pub fn montre_pan(&mut self) { let Some(p) = self.pan.clone() else { return }; let (w_, h_) = self.taille(); let ct = self.centre; let c = if ct { self.scene.champ_p } else { self.scene.champ }; let edite = self.edite != Edite::Non; let (gl, gx) = if ct { (c[2] + 62.0, c[0] - 50.0) } else if edite { let l = (c[2] + 76.0).max(380.0).min(w_ - 20.0); (l, (c[0] - 42.0).min(w_ - l - 10.0).max(10.0)) } else { (270.0, self.ancre.0) };
         let k = self.k(); let (s, l, h) = self.panneau(&p, gl, &|s, f| mesure(s, f, k)); let (x, y) = match &p { Pan::Menu => (w_ - 14.0 - l - if self.volet && self.st.set.volet == "droite" { self.marges().2 - 8.0 } else { 0.0 }, h_ - 66.0 - h), Pan::Site => (c[0] - 44.0, h_ - 66.0 - h), Pan::Liste(_) if ct => (gx, c[1] + c[3] + 22.0), Pan::Liste(_) if edite => (gx, h_ - 66.0 - h), Pan::Liste(_) => (self.ancre.0.min(w_ - l - 8.0), if self.ancre.1 + h > h_ { self.ancre.1 - h } else { self.ancre.1 }), _ => (self.ancre.0.clamp(6.0, (w_ - l - 6.0).max(6.0)), self.ancre.1) };
         let mut v = std::mem::take(&mut self.vol); v.z = s.z; self.flotte(&mut v, &s.d, x, y, l, h); self.vol = v }
-    /// Dépose un panneau à l'écran : coins arrondis, ombre douce, puis l'image de travail est rendue.
+    /// Puts a panel on screen: rounded corners, soft shadow, then the working image is released.
     fn flotte(&self, v: &mut Vol, d: &[D], x: f32, y: f32, l: f32, h: f32) { unsafe {
         let k = self.k(); let m = (MARGE * k).round() as i32; let (pl, ph) = ((l * k).round() as i32 + 2 * m, (h * k).round() as i32 + 2 * m); if pl > 4000 || ph > 4000 { return }
         let neuf = v.h.is_invalid() || !IsWindowVisible(v.h).as_bool(); if v.h.is_invalid() { let Ok(n) = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("SouffleVol"), None, WS_POPUP, 0, 0, 1, 1, Some(self.h), None, None, None) else { return }; v.h = n }
@@ -93,14 +93,14 @@ impl App {
         let _ = SetWindowPos(v.h, Some(HWND_TOP), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW); SelectObject(dc, ob); let _ = DeleteObject(bm.into()); let _ = DeleteDC(dc);
     } }
     pub fn annonce(&mut self, s: &str) { let k = self.k(); let p = Pan::Dire(s.chars().take(140).collect()); let (sc, l, h) = self.panneau(&p, 0.0, &|s, f| mesure(s, f, k)); let t = self.scene.trou; let mut v = std::mem::take(&mut self.mot); self.flotte(&mut v, &sc.d, t[0] + (t[2] - l) / 2.0, t[1] + 14.0, l, h); self.mot = v; unsafe { SetTimer(Some(self.h), 4, 3200, None); } }
-    fn info(&mut self) { // Bulle d'aide, une fois la souris posée
+    fn info(&mut self) { // Tooltip, once the mouse rests
         if self.pan.is_some() || self.tire.is_some() || self.appui.len() > 0 { return } let (l, h) = self.taille(); let k = self.k(); let (id, sur) = (self.vise, self.sur.clone()); let Some(z) = self.scene.z.iter().rev().find(|z| z.a == sur && !sur.is_empty()).cloned() else { return }; let p = if id > 0 && z.a.starts_with("go\t") && (z.r[2] < 60.0 || self.ong.iter().find(|o| o.id == id).is_some_and(|o| mesure(&o.titre, Fort, k) > z.r[2] - 68.0)) { Pan::Bulle(id) } else if !z.dit.is_empty() { Pan::Dire(z.dit.clone()) } else { return };
         let (s, pl, ph) = self.panneau(&p, 0.0, &|s, f| mesure(s, f, k)); let r = z.r; let cote = self.volet && !matches!(self.st.set.volet.as_str(), "haut" | "bas") && (r[0] < self.marges().0 && self.st.set.volet == "gauche" || r[0] > l - self.marges().2 && self.st.set.volet == "droite") && (r[1] < h - 100.0 || self.marges().0.max(self.marges().2) < 176.0); let (x, y) = if cote { (if r[0] < l / 2.0 { r[0] + r[2] + 14.0 } else { r[0] - pl - 14.0 }, r[1] + r[3] / 2.0 - ph / 2.0) } else { (r[0] + r[2] / 2.0 - pl / 2.0, if r[1] > h / 2.0 { r[1] - ph - 12.0 } else { r[1] + r[3] + 12.0 }) };
         let mut v = std::mem::take(&mut self.bulle); self.flotte(&mut v, &s.d, x.clamp(6.0, (l - pl - 6.0).max(6.0)), y.clamp(4.0, (h - ph - 4.0).max(4.0)), pl, ph); self.bulle = v }
     pub fn sans_info(&mut self) { unsafe { let _ = KillTimer(Some(self.h), 2); if !self.bulle.h.is_invalid() { let _ = ShowWindow(self.bulle.h, SW_HIDE); } } }
     pub fn minuterie(&mut self, n: usize) { match n { 6 => self.anime_pas(), 2 => { unsafe { let _ = KillTimer(Some(self.h), 2); } self.info() } 3 => { self.tour = self.tour.wrapping_add(1); if self.cur().ch { let r = self.scene.charge; self.refait(r) } else { unsafe { let _ = KillTimer(Some(self.h), 3); } self.anime = false; self.sale = true } } 5 => self.vide_presse(), 4 => unsafe { let _ = KillTimer(Some(self.h), 4); let _ = ShowWindow(self.mot.h, SW_HIDE); }, _ => self.tic() } }
 
-    // --- Souris
+    // --- Mouse
     pub fn agit(&mut self, a: &str) { if self.edite == Edite::Invite { self.quitte_champ() } match a.split_once('\t').map_or(a, |x| x.0) { "ui:menu" => if matches!(self.pan, Some(Pan::Menu)) { self.ferme_pan() } else { self.ouvre_pan(Pan::Menu, 0.0, 0.0); self.sale = true }, "ui:site" => if matches!(self.pan, Some(Pan::Site)) { self.ferme_pan() } else { self.ouvre_pan(Pan::Site, 0.0, 0.0); self.sale = true }, "ui:chercher" => self.champ(), "ui:moteurs" => { let l = ["duckduckgo", "qwant", "google", "bing", "brave", "startpage"].iter().map(|e| ent(&format!("choix\tmoteur:{e}"), store::nom_moteur(e), if *e == self.st.set.engine { "Choisi" } else { "" }, "loupe")).collect(); if let Some(r) = self.zone_de("ui:moteurs", 0) { self.ouvre_pan(Pan::Liste(l), r[0] - 150.0, r[1] + 46.0) } } "ui:adresse" => { self.centre = false; self.ferme_pan(); let u = self.cur().url.clone(); self.ouvre_champ(Edite::Adresse, if interne(&u) { "" } else { &u }) }
         "ui:cadran" => { let o = match self.st.set.cadran.as_str() { "heure" | "date" => "history", "bloques" => "shield", _ => "memoire" }; self.ferme_pan(); self.ordre(o) }
         "ui:cle" => { let c = self.scene.champ; let y = self.taille().1 - 66.0; self.cles_page(c[0] + c[2] - 220.0, y) }
@@ -130,7 +130,7 @@ impl App {
     }
     pub fn souris_vol(&mut self, s: Sou, x: i32, y: i32) { let k = self.k(); let (x, y) = ((x - self.vol.o.0) as f32 / k, (y - self.vol.o.1) as f32 / k); let z = App::touche_zone(&self.vol.z, x, y).cloned(); match s {
         Sou::Bouge | Sou::Sort => { let a = z.map(|z| z.a).unwrap_or_default(); let a = if s == Sou::Sort { String::new() } else { a }; if a != self.sur { self.sur = a; self.vise = 0; self.montre_pan() } } Sou::Bas => { self.appui = z.map(|z| z.a).unwrap_or_default(); self.montre_pan() } Sou::Haut => { let a = std::mem::take(&mut self.appui); if let Some(z) = z.filter(|z| z.a == a && !a.is_empty()) { self.sur.clear(); self.agit(&z.a); if self.pan.is_some() { self.montre_pan() } } } _ => {} } }
-    /// Range la page `id` devant `cible` et la joint à son fil ; sans cible, elle devient un fil à part.
+    /// Moves page `id` before `cible` and joins its thread; without a target, it becomes a thread of its own.
     fn deplace(&mut self, id: u64, cible: u64) { let apres = self.tire_bas as usize; let Some(i) = self.i(id) else { return }; let mut t = self.ong.remove(i); let k = match self.i(cible) { Some(k) => { t.fil = self.ong[k].fil; t.ep = self.ong[k].ep; k + apres } None => { t.fil = self.suivant; self.suivant += 1; self.ong.len() } }; self.ong.insert(k, t); self.sale = true }
     #[cfg(feature = "essai")] pub fn photo(&self, f: &std::path::Path) { unsafe { let r = self.client(); let (l, h) = (r.right, r.bottom); let bi = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: l, biHeight: -h, biPlanes: 1, biBitCount: 32, ..Default::default() }, ..Default::default() }; let mut bits = std::ptr::null_mut(); let Ok(bm) = CreateDIBSection(None, &bi, DIB_RGB_COLORS, &mut bits, None, 0) else { return }; let dc = CreateCompatibleDC(None); let ob = SelectObject(dc, bm.into()); rend(&self.scene.d, &teinte(&self.st.set), dc, r, self.k(), true); let _ = GdiFlush(); let px = std::slice::from_raw_parts(bits as *const u32, (l * h) as usize); if let Ok(f) = std::fs::File::create(f) { let mut e = png::Encoder::new(f, l as u32, h as u32); e.set_color(png::ColorType::Rgb); if let Ok(mut w) = e.write_header() { let _ = w.write_image_data(&px.iter().flat_map(|c| [(c >> 16) as u8, (c >> 8) as u8, *c as u8]).collect::<Vec<_>>()); } } SelectObject(dc, ob); let _ = DeleteObject(bm.into()); let _ = DeleteDC(dc); } }
 }

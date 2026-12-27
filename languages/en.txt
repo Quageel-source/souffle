@@ -505,3 +505,157 @@ GitHub ne répond pas, ou aucune version n’est publiée	GitHub does not answer
 Le téléchargement a échoué	The download failed
 Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé	The received file does not match the fingerprint: nothing was installed
 page	page
+Ajouter une extension	Add an extension
+Allemand	German
+Anglais	English
+Arabe	Arabic
+Arrêter la traduction	Stop translating
+Aucun choix enregistré	No saved choices
+Aucun site n’a d’autorisation permanente.	No site has a permanent permission.
+Aucune extension	No extensions
+Aucune pour ce site	None for this site
+Aucune traduction disponible pour cette langue	No translation available for this language
+Autorisations	Permissions
+Autorisations des sites	Site permissions
+Autoriser les extensions	Allow extensions
+Autoriser les extensions ?	Allow extensions?
+Une extension peut lire et modifier les pages que tu ouvres, et utiliser le réseau sans passer par le pare-feu de Souffle. N’ajoute que celles dont tu connais l’auteur.	An extension can read and change the pages you open, and use the network without going through Souffle’s firewall. Only add those whose author you know.
+Elles prennent aussi de la mémoire.	They also use memory.
+Autorisé	Allowed
+autorisé	allowed
+Refusé	Denied
+refusé	denied
+Bulgare	Bulgarian
+Caméra	Camera
+Caméra, micro, position, notifications	Camera, microphone, location, notifications
+Capteurs	Sensors
+Catalan	Catalan
+Ce fichier ne contient pas une extension lisible	This file does not contain a readable extension
+Ce moteur est trop ancien pour les extensions	This engine is too old for extensions
+Cette fois	This time
+Cette page est déjà dans ta langue	This page is already in your language
+Cette page ne peut pas être traduite	This page cannot be translated
+Chinois	Chinese
+Choisis un fichier zip ou crx fourni par son auteur, ou le manifest.json d’un dossier.	Pick a zip or crx file provided by its author, or the manifest.json of a folder.
+Coréen	Korean
+Coupé, tous les sites sont refusés sans te déranger	When off, every site is denied without bothering you
+Danois	Danish
+Dans ce coffre, chiffré avec ton compte Windows	In this vault, encrypted with your Windows account
+Dans la fenêtre de Windows, choisis Souffle pour HTTP et HTTPS	In the Windows window, choose Souffle for HTTP and HTTPS
+Droits demandés : {}	Permissions requested: {}
+Désactivées tant que tu ne les autorises pas	Off until you allow them
+EasyList, EasyPrivacy et Liste FR, relues tous les quatre jours	EasyList, EasyPrivacy and Liste FR, refreshed every four days
+{#} domaines, relues {}	{} domains, refreshed {}
+Elle pourra lire et modifier toutes les pages.	It will be able to read and change every page.
+Elles échappent en partie au pare-feu et prennent de la mémoire	They partly escape the firewall and use memory
+Espagnol	Spanish
+Estonien	Estonian
+Extensions	Extensions
+Extensions autorisées	Extensions allowed
+Extensions coupées	Extensions turned off
+Extension (zip, crx, manifest.json)	Extension (zip, crx, manifest.json)
+Favoris triés par nom	Favorites sorted by name
+Finnois	Finnish
+Français	French
+Garder	Keep
+Garder ce mot de passe ?	Keep this password?
+Grec	Greek
+Gérer	Manage
+Hindi	Hindi
+Hongrois	Hungarian
+Hors dossier	No folder
+Hébreu	Hebrew
+Indonésien	Indonesian
+Italien	Italian
+Jamais ici	Never here
+Japonais	Japanese
+La traduction n’a pas pu démarrer	The translation could not start
+La traduction s’est interrompue	The translation was interrupted
+Le Chrome Web Store n’est pas accessible depuis Souffle, et les extensions n’ont pas d’icône dans la barre : le bouton Ouvrir montre leur page. Les pages privées n’en chargent aucune.	The Chrome Web Store is not available from Souffle, and extensions have no toolbar icon: the Open button shows their page. Private pages load none.
+Le moteur a refusé cette extension	The engine refused this extension
+Le téléchargement a échoué. Réessaie plus tard.	The download failed. Try again later.
+Les listes n’ont pas pu être relues : les anciennes restent actives	The lists could not be refreshed: the previous ones stay active
+Listes du bloqueur à jour	Blocker lists up to date
+Listes publiques du bloqueur	Public blocker lists
+L’extension n’a pas pu être copiée	The extension could not be copied
+Mettre à jour	Update
+Mettre à jour le mot de passe ?	Update the password?
+Micro	Microphone
+Mise à jour en cours…	Updating…
+Mot de passe gardé dans le coffre	Password kept in the vault
+Mots de passe jamais proposés	Passwords never offered
+Navigateur par défaut	Default browser
+Nom du dossier, puis Entrée	Folder name, then Enter
+Notifications	Notifications
+Nouveau dossier	New folder
+Nouveau nom du dossier, puis Entrée	New folder name, then Enter
+Néerlandais	Dutch
+Ouvre d’abord une page web pour démarrer l’extension	Open a web page first to start the extension
+Ouvre une page web pour la traduire	Open a web page to translate it
+Page traduite : {} → {}	Page translated: {} → {}
+Pas maintenant	Not now
+Persan	Persian
+Peuvent demander	Allowed to ask
+Polices installées	Installed fonts
+Polonais	Polish
+Portugais	Portuguese
+Position	Location
+Presse-papiers	Clipboard
+Pris en compte au prochain chargement de la page	Applied the next time the page loads
+Pris en compte au prochain lancement de Souffle	Applied the next time Souffle starts
+Ranger	Move to
+Refuser	Deny
+Renommer	Rename
+Replier	Collapse
+Revenir au texte d’origine	Back to the original text
+Roumain	Romanian
+Russe	Russian
+Sera chargée avec la prochaine page web	Will load with the next web page
+Slovaque	Slovak
+Slovène	Slovenian
+Souffle ouvre les liens de Windows	Souffle opens links from Windows
+Supprimer	Delete
+Supprimer le dossier « {} » ?	Delete the folder “{}”?
+Ses favoris sont gardés, dans le dossier au-dessus.	Its favorites are kept, in the folder above.
+Suédois	Swedish
+Tchèque	Czech
+Texte d’origine rétabli	Original text restored
+Thaï	Thai
+Toujours	Always
+Traduction arrêtée	Translation stopped
+Traduction des pages	Page translation
+Sur ce PC, sans envoyer le texte des pages	On this PC, without sending the text of pages
+{#} langues, {#} Mo sur ce PC	{} languages, {} MB on this PC
+Traduction en cours : clique pour l’arrêter	Translating: click to stop
+Traductions supprimées de ce PC	Translations removed from this PC
+Traduire	Translate
+Traduire la page	Translate the page
+Traduire la page, ou revenir à l’original	Translate the page, or go back to the original
+Traduire {} → {} ?	Translate {} → {}?
+Souffle doit d’abord télécharger environ {} Mo auprès de Mozilla et de npm, une seule fois.	Souffle first needs to download about {} MB from Mozilla and npm, just once.
+La traduction se fait ensuite sur ce PC : le texte des pages n’est envoyé à personne.	Translation then happens on this PC: the text of pages is sent to no one.
+Trier par nom	Sort by name
+Turc	Turkish
+Téléchargement de la traduction…	Downloading the translation…
+Téléchargements multiples	Multiple downloads
+Ukrainien	Ukrainian
+Une page doit toujours demander. Les choix que tu fais « toujours » sont listés ici, et tu peux revenir dessus.	A page always has to ask. The choices you make “always” are listed here, and you can change them.
+Version {}	Version {}
+Vietnamien	Vietnamese
+Windows a refusé l’inscription de Souffle	Windows refused to register Souffle
+Windows te demandera de confirmer	Windows will ask you to confirm
+Choisir Souffle	Choose Souffle
+veut connaître ta position	wants to know your location
+veut lire les capteurs de mouvement	wants to read the motion sensors
+veut lire ton presse-papiers	wants to read your clipboard
+veut télécharger plusieurs fichiers	wants to download several files
+veut t’envoyer des notifications	wants to send you notifications
+veut utiliser ta caméra	wants to use your camera
+veut utiliser ton micro	wants to use your microphone
+veut voir la liste de tes polices	wants to see your list of fonts
+veut placer des fenêtres sur tes écrans	wants to place windows on your screens
+{#} choix enregistrés	{} saved choices
+Écrans	Screens
+1 favori	1 favorite
+Ajouter « {} » {} ?	Add “{}” {}?
+Retirer « {} » ?	Remove “{}”?

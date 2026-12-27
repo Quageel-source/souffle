@@ -1,15 +1,15 @@
-//! Petits calculs sans Windows : pages à imprimer, parenté des sites du coffre.
+//! Small computations without Windows: pages to print, kinship between vault sites.
 pub type Pages = std::collections::BTreeSet<u32>;
-/// Lit « 1-3, 5 », « 2 à 4 », « 4- », « -3 » ; ignore ce qui n'est pas dans le document.
+/// Reads "1-3, 5", "2 à 4", "4-", "-3"; ignores what is not in the document.
 pub fn lit_pages(s: &str, n: u32) -> Pages {
     let mut t = s.to_lowercase(); for a in ["à", "–", "—", "a", ".."] { t = t.replace(a, "-") } let t: Vec<char> = t.chars().map(|c| if c.is_ascii_digit() || c == '-' || c == ' ' { c } else { ',' }).collect();
-    // Une espace sépare deux nombres, sauf autour d'un tiret
+    // A space separates two numbers, except around a dash
     let mut o = String::new(); for (i, c) in t.iter().enumerate() { if *c != ' ' { o.push(*c); continue } let av = o.chars().last(); let ap = t[i..].iter().find(|c| **c != ' '); if av != Some('-') && ap != Some(&'-') { o.push(',') } }
     let mut v = Pages::new(); for m in o.split(',').filter(|m| !m.is_empty()) { let (a, b) = match m.split_once('-') { None => (m.parse().ok(), m.parse().ok()), Some((a, b)) => { if a.is_empty() && b.is_empty() { continue } (if a.is_empty() { Some(1) } else { a.parse::<u32>().ok() }, if b.is_empty() { Some(n) } else { b.parse::<u32>().ok() }) } }; let (Some(a), Some(b)) = (a, b) else { continue }; for p in a.min(b).max(1)..=a.max(b).min(n) { v.insert(p); } } v
 }
 pub fn ecrit_pages(v: &Pages) -> String { let mut o: Vec<(u32, u32)> = vec![]; for p in v { match o.last_mut() { Some(d) if d.1 + 1 == *p => d.1 = *p, _ => o.push((*p, *p)) } } o.iter().map(|(a, b)| if a == b { a.to_string() } else { format!("{a}-{b}") }).collect::<Vec<_>>().join(", ") }
-/// Nombre de pages d'un PDF produit par le moteur : la plus grande valeur de /Count.
+/// Page count of a PDF produced by the engine: the largest /Count value.
 pub fn compte_pages(b: &[u8]) -> Option<u32> { let k = b"/Count "; b.windows(k.len()).enumerate().filter(|(_, w)| w == k).filter_map(|(i, _)| { let d: String = b[i + k.len()..].iter().take_while(|c| c.is_ascii_digit()).map(|c| *c as char).collect(); d.parse().ok() }).max() }
-/// Même hôte, ou l'un sous-domaine direct de l'autre : jamais deux sous-domaines voisins, qui peuvent appartenir à des gens différents.
+/// Same host, or one a direct subdomain of the other: never two sibling subdomains, which may belong to different people.
 pub fn parents(a: &str, b: &str) -> bool { let sous = |x: &str, y: &str| x.strip_suffix(y).is_some_and(|r| r.ends_with('.')) && y.contains('.'); !a.is_empty() && (a == b || sous(a, b) || sous(b, a)) }
 #[cfg(test)] mod tests { use super::{parents, lit_pages, ecrit_pages, compte_pages}; #[test] fn choix_des_pages() { let f = |s: &str| ecrit_pages(&lit_pages(s, 6)); assert_eq!(f("1-3, 5"), "1-3, 5"); assert_eq!(f("2 à 4"), "2-4"); assert_eq!(f("1 3 5"), "1, 3, 5"); assert_eq!(f("4-"), "4-6"); assert_eq!(f("-2"), "1-2"); assert_eq!(f("5-3;1"), "1, 3-5"); assert_eq!(f("2 - 3"), "2-3"); assert_eq!(f("9"), ""); assert_eq!(f("5-99999999"), "5-6"); assert_eq!(f("-"), ""); assert_eq!(f("99999999999"), ""); assert_eq!(compte_pages(b"/Count 8\n x /Count 23\n"), Some(23)) } #[test] fn hotes_du_coffre() { assert!(parents("exemple.fr", "exemple.fr")); assert!(parents("exemple.fr", "compte.exemple.fr")); assert!(!parents("a.boutique.com", "b.boutique.com")); assert!(!parents("exemple.fr", "faux-exemple.fr")); assert!(!parents("", "a.fr")); assert!(!parents("fr", "exemple.fr")) } }

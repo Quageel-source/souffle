@@ -1,11 +1,11 @@
-//! Dessin neumorphique par le processeur : formes, reliefs, traits et images, par bandes, sans rien garder en mémoire.
+//! Neumorphic drawing on the CPU: shapes, reliefs, strokes and images, by bands, keeping nothing in memory.
 use std::rc::Rc;
 
-pub type Rect = [f32; 4]; // x, y, largeur, hauteur
+pub type Rect = [f32; 4]; // x, y, width, height
 #[derive(Clone, Copy, PartialEq)] pub enum Police { Petit, Texte, Fort, Champ, Section, Titre, Chiffre, Mini }
 #[derive(Clone, Copy, PartialEq)] pub enum Cote { G, C, Dr }
 pub struct Image { pub w: usize, pub h: usize, pub px: Vec<u8> }
-/// Un élément à dessiner, en unités logiques.
+/// One item to draw, in logical units.
 pub enum D {
     Fond(Rect, u32), Rond(Rect, f32, u32), Relief { r: Rect, ray: f32, creux: bool, f: f32 },
     Trait { p: Vec<(f32, f32)>, l: f32, c: u32, flou: f32 }, Anneau { x: f32, y: f32, ray: f32, l: f32, part: f32, c: u32 },
@@ -14,12 +14,12 @@ pub enum D {
 #[derive(Clone, Copy)] pub struct Teinte { pub bg: u32, pub lo: u32, pub hi: u32, pub tx: u32, pub mu: u32, pub ac: u32, pub a2: u32, pub ic: u32 }
 
 fn mel(a: u32, b: u32, t: f32) -> u32 { if t <= 0.0 { return a } let t = (t.min(1.0) * 256.0) as u32; let u = 256 - t; ((a & 0xff00ff) * u + (b & 0xff00ff) * t >> 8 & 0xff00ff) | ((a >> 8 & 0xff) * u + (b >> 8 & 0xff) * t >> 8 & 0xff) << 8 }
-/// Distance signée à un rectangle arrondi.
+/// Signed distance to a rounded rectangle.
 fn sd(px: f32, py: f32, c: (f32, f32), d: (f32, f32), ray: f32) -> f32 { let (qx, qy) = ((px - c.0).abs() - d.0 + ray, (py - c.1).abs() - d.1 + ray); (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt() + qx.max(qy).min(0.0) - ray }
-/// Bord fondu : 1 à l'intérieur, 0 à l'extérieur.
+/// Soft edge: 1 inside, 0 outside.
 fn fondu(d: f32, b: f32) -> f32 { let x = (0.5 - d / (2.0 * b)).clamp(0.0, 1.0); x * x * (3.0 - 2.0 * x) }
 
-/// Une bande de l'image finale. `x`,`y` : sa position dans la fenêtre, en pixels.
+/// One band of the final image. `x`,`y`: its position in the window, in pixels.
 pub struct Bande<'a> { pub px: &'a mut [u32], pub w: i32, pub h: i32, pub x: i32, pub y: i32, pub k: f32, coupe: [i32; 4], masque: Vec<u8> }
 impl<'a> Bande<'a> {
     pub fn new(px: &'a mut [u32], w: i32, h: i32, x: i32, y: i32, k: f32) -> Self { Bande { px, w, h, x, y, k, coupe: [x, y, x + w, y + h], masque: vec![] } }
@@ -34,7 +34,7 @@ impl<'a> Bande<'a> {
         D::Trait { p, l, c, flou } => self.trait_(p, *l, *c, *flou),
         D::Anneau { x, y, ray, l, part, c } => { let (cx, cy, ra, li) = (x * k, y * k, ray * k, l * k / 2.0); let e = ra + li + 2.0; if let Some(b) = self.boite(cx - e, cy - e, e * 2.0, e * 2.0) { let fin = part.clamp(0.0, 1.0) * std::f32::consts::TAU;
             for y in b[1]..b[3] { let py = y as f32 + 0.5 - cy; for (i, q) in self.ligne(y, b[0], b[2]).iter_mut().enumerate() { let px = (b[0] + i as i32) as f32 + 0.5 - cx; let ds = (px * px + py * py).sqrt(); let mut an = px.atan2(-py); if an < 0.0 { an += std::f32::consts::TAU }
-                // Bouts arrondis au départ et à l'arrivée
+                // Rounded ends at start and finish
                 let bout = |a: f32| { let (s, c) = a.sin_cos(); ((px - s * ra).powi(2) + (py + c * ra).powi(2)).sqrt() - li }; let d = if an <= fin { (ds - ra).abs() - li } else { bout(0.0).min(bout(fin)) }; let a = (0.5 - d).clamp(0.0, 1.0); if a > 0.0 { *q = mel(*q, *c, a) } } } } }
         D::Img { r, i, op } => self.image(r, i, *op),
         D::Texte { .. } => {}
@@ -52,7 +52,7 @@ impl<'a> Bande<'a> {
                 if creux { let a = (0.5 - d).clamp(0.0, 1.0); if a <= 0.0 { continue } let mut c = bg; if d > -prof { c = mel(c, hi, (1.0 - fondu(sd(px + o, py + o, ce, de, ra), fl)) * 0.85); c = mel(c, lo, 1.0 - fondu(sd(px - o, py - o, ce, de, ra), fl)) } *q = mel(*q, c, a) }
                 else { if d > -1.0 { let mut c = *q; c = mel(c, hi, fondu(sd(px + o, py + o, ce, de, ra), fl) * 0.9); c = mel(c, lo, fondu(sd(px - o, py - o, ce, de, ra), fl)); *q = c } let a = (0.5 - d).clamp(0.0, 1.0); if a > 0.0 { *q = mel(*q, bg, a) } } } }
     }
-    /// Trait continu ; `flou` adoucit ses bords. Un masque évite les doublons aux jointures.
+    /// Continuous stroke; `flou` softens its edges. A mask avoids double strokes at the joints.
     fn trait_(&mut self, p: &[(f32, f32)], l: f32, c: u32, flou: f32) {
         let k = self.k; let (li, fl) = (l * k / 2.0, (flou * k).max(0.5)); let e = li + fl + 1.0; let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN); for &(x, y) in p { x0 = x0.min(x * k); y0 = y0.min(y * k); x1 = x1.max(x * k); y1 = y1.max(y * k) }
         let Some(b) = self.boite(x0 - e, y0 - e, x1 - x0 + 2.0 * e, y1 - y0 + 2.0 * e) else { return }; let (w, h) = ((b[2] - b[0]) as usize, (b[3] - b[1]) as usize); let mut m = std::mem::take(&mut self.masque); m.clear(); m.resize(w * h, 0);
@@ -61,10 +61,10 @@ impl<'a> Bande<'a> {
         let op = (c >> 24) as f32 / 255.0; let op = if op == 0.0 { 1.0 } else { op }; let c = c & 0xffffff;
         for y in 0..h { let li = self.ligne(b[1] + y as i32, b[0], b[2]); for (q, &a) in li.iter_mut().zip(&m[y * w..]) { if a > 0 { *q = mel(*q, c, a as f32 / 255.0 * op) } } } self.masque = m;
     }
-    /// Image réduite par moyenne de zone, ou agrandie au plus proche.
+    /// Image reduced by area averaging, or enlarged with smoothing.
     fn image(&mut self, r: &Rect, i: &Image, op: f32) {
         let k = self.k; let (x, y, l, h) = ((r[0] * k).round(), (r[1] * k).round(), (r[2] * k).round().max(1.0), (r[3] * k).round().max(1.0)); let Some(b) = self.boite(x, y, l, h) else { return }; let (ex, ey) = (i.w as f32 / l, i.h as f32 / h);
-        // Agrandie, l'image est lissée : sans cela chaque pixel devient un carré
+        // When enlarged, the image is smoothed: otherwise each pixel becomes a square
         if ex < 1.0 || ey < 1.0 { let lu = |x: i32, y: i32| { let c = &i.px[(y.clamp(0, i.h as i32 - 1) as usize * i.w + x.clamp(0, i.w as i32 - 1) as usize) * 4..][..4]; let a = c[3] as f32; [c[0] as f32 * a, c[1] as f32 * a, c[2] as f32 * a, a] };
             for yy in b[1]..b[3] { let v = (yy as f32 + 0.5 - y) * ey - 0.5; let (v0, fv) = (v.floor(), v - v.floor()); let li = self.ligne(yy, b[0], b[2]); for (n, q) in li.iter_mut().enumerate() { let u = ((b[0] + n as i32) as f32 + 0.5 - x) * ex - 0.5; let (u0, fu) = (u.floor(), u - u.floor()); let mut s = [0f32; 4]; for (dx, dy, w) in [(0, 0, (1.0 - fu) * (1.0 - fv)), (1, 0, fu * (1.0 - fv)), (0, 1, (1.0 - fu) * fv), (1, 1, fu * fv)] { let c = lu(u0 as i32 + dx, v0 as i32 + dy); for j in 0..4 { s[j] += c[j] * w } } if s[3] > 0.5 { *q = mel(*q, ((s[0] / s[3]) as u32).min(255) << 16 | ((s[1] / s[3]) as u32).min(255) << 8 | ((s[2] / s[3]) as u32).min(255), s[3] / 255.0 * op) } } } return }
         for yy in b[1]..b[3] { let v0 = (yy as f32 - y) * ey; let (a0, a1) = (v0 as usize, ((v0 + ey).ceil() as usize).min(i.h).max(v0 as usize + 1)); let li = self.ligne(yy, b[0], b[2]);
@@ -73,7 +73,7 @@ impl<'a> Bande<'a> {
                 if s[3] > 0.0 { let c = ((s[0] / s[3]) as u32) << 16 | ((s[1] / s[3]) as u32) << 8 | (s[2] / s[3]) as u32; *q = mel(*q, c, s[3] / p / 255.0 * op) } } }
     }
 }
-/// Découpe finale d'un panneau flottant : coins arrondis et ombre portée, en couleur prémultipliée.
+/// Final cut of a floating panel: rounded corners and drop shadow, in premultiplied color.
 pub fn detache(px: &mut [u32], w: i32, h: i32, marge: f32, ray: f32) {
     let (ce, de) = ((w as f32 / 2.0, h as f32 / 2.0), (w as f32 / 2.0 - marge, h as f32 / 2.0 - marge));
     for y in 0..h { for x in 0..w { let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5); let d = sd(fx, fy, ce, de, ray); let q = &mut px[(y * w + x) as usize]; if d < -1.0 { *q |= 0xff00_0000; continue } let c = (0.5 - d).clamp(0.0, 1.0); let o = fondu(sd(fx, fy - marge * 0.22, ce, de, ray), marge * 0.8) * 0.42; let a = c + o * (1.0 - c); let v = |s: u32| ((*q >> s & 255) as f32 * c) as u32; *q = ((a * 255.0) as u32) << 24 | v(16) << 16 | v(8) << 8 | v(0) } }
@@ -82,14 +82,14 @@ pub fn png(b: &[u8]) -> Option<Image> {
     let mut d = png::Decoder::new(std::io::Cursor::new(b)); d.set_transformations(png::Transformations::normalize_to_color8() | png::Transformations::ALPHA); let mut r = d.read_info().ok()?; let mut v = vec![0; r.output_buffer_size()?]; let i = r.next_frame(&mut v).ok()?; let (w, h) = (i.width as usize, i.height as usize); if w * h > 1 << 20 { return None }
     let px = match i.color_type { png::ColorType::Rgba => { v.truncate(w * h * 4); v } png::ColorType::GrayscaleAlpha => v.chunks_exact(2).take(w * h).flat_map(|c| [c[0], c[0], c[0], c[1]]).collect(), _ => return None }; Some(Image { w, h, px })
 }
-/// Réduit une image à `n` pixels de large, pour n'en garder que l'utile.
+/// Reduces an image to `n` pixels wide, to keep only what is useful.
 pub fn reduit(i: &Image, n: usize) -> Image { if i.w <= n { return Image { w: i.w, h: i.h, px: i.px.clone() } } let h = (i.h * n / i.w).max(1); let mut px = vec![0u8; n * h * 4];
     for y in 0..h { for x in 0..n { let (x0, x1, y0, y1) = (x * i.w / n, ((x + 1) * i.w).div_ceil(n), y * i.h / h, ((y + 1) * i.h).div_ceil(h)); let (mut s, mut p) = ([0u32; 4], 0u32); for v in y0..y1.min(i.h) { for u in x0..x1.min(i.w) { let c = &i.px[(v * i.w + u) * 4..][..4]; let a = c[3] as u32; for j in 0..3 { s[j] += c[j] as u32 * a } s[3] += a; p += 1 } } let q = &mut px[(y * n + x) * 4..][..4]; if s[3] > 0 { for j in 0..3 { q[j] = (s[j] / s[3]) as u8 } q[3] = (s[3] / p.max(1)) as u8 } } } Image { w: n, h, px } }
 
-/// Vrai si l'icône se confond avec le fond (noire sur sombre, blanche sur clair).
+/// True if the icon blends into the background (black on dark, white on light).
 pub fn se_perd(i: &Image, fond: u32) -> bool { let l = |r: u32, g: u32, b: u32| (r * 3 + g * 6 + b) as i32 / 10; let f = l(fond >> 16 & 255, fond >> 8 & 255, fond & 255); let (mut n, mut vu) = (0, 0); for c in i.px.chunks_exact(4).filter(|c| c[3] > 120) { n += 1; if (l(c[0] as u32, c[1] as u32, c[2] as u32) - f).abs() > 62 { vu += 1 } } n > 0 && vu * 12 < n }
 
-/// Trace un chemin SVG simple (M L H V C A Z) en lignes brisées.
+/// Turns a simple SVG path (M L H V C A Z) into polylines.
 pub fn chemin(s: &str) -> Vec<Vec<(f32, f32)>> {
     let mut n: Vec<f32> = vec![]; let mut out: Vec<Vec<(f32, f32)>> = vec![]; let mut c = ' '; let (mut x, mut y, mut sx, mut sy) = (0f32, 0f32, 0f32, 0f32); let b: Vec<char> = s.chars().chain([' ', '\0']).collect(); let mut i = 0;
     let mut fait = |c: char, n: &mut Vec<f32>, out: &mut Vec<Vec<(f32, f32)>>, x: &mut f32, y: &mut f32| { let rel = c.is_ascii_lowercase(); let (ox, oy) = if rel { (*x, *y) } else { (0.0, 0.0) };
@@ -107,12 +107,12 @@ pub fn icone(k: &str) -> &'static str { match k {
     "shield" => "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z", "menu" => "M5 7h14M5 12h14M5 17h14", "plus" => "M12 5v14M5 12h14", "minus" => "M5 12h14", "clock" => "M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16M12 8v4l3 2", "down" => "M12 4v11M7 11l5 5 5-5M5 20h14", "gear" => "M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6M12 4v2M12 18v2M4 12h2M18 12h2M6.300 6.300l1.500 1.500M16.200 16.200l1.500 1.500M6.300 17.700l1.500-1.500M16.200 7.800l1.500-1.500",
     "home" => "M4 11l8-7 8 7M6 10v9h12v-9", "min" => "M6 13h12", "max" => "M7 7h10v10H7z", "rest" => "M7 9h8v8H7zM10 6h7v8", "eye" => "M3 12c3-5 6-6 9-6s6 1 9 6", "prive" => "M3 12C6 7 9 6 12 6C15 6 18 7 21 12C18 17 15 18 12 18C9 18 6 17 3 12M12 9.500a2.500 2.500 0 1 1 0 5a2.500 2.500 0 1 1 0-5",
     "loupe" => "M11 5a6 6 0 1 1 0 12a6 6 0 1 1 0-12M15.500 15.500L20 20", "lock" => "M7 11h10v8H7zM9 11V8a3 3 0 0 1 6 0v3", "ouvert" => "M7 11h10v8H7zM9 11V8a3 3 0 0 1 5.800-1", "globe" => "M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16M4 12h16M12 4C9 8 9 16 12 20M12 4C15 8 15 16 12 20", "print" => "M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z", "photo" => "M4 8h4l2-3h4l2 3h4v11H4zM12 10.500a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 1 1 0-5.600", "save" => "M5 5h11l3 3v11H5zM8 5v5h7V5M8 19v-5h8v5",
-    "dup" => "M9 9h10v10H9zM5 15V5h10", "full" => "M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4", "code" => "M8 7l-5 5 5 5M16 7l5 5-5 5", "moon" => "M19 14.500A8 8 0 1 1 9.500 5A6.500 6.500 0 0 0 19 14.500z", "coupe" => "M12 4v8M7.500 7a7 7 0 1 0 9 0", "pin" => "M9 4h6l-1 6 3 3H7l3-3zM12 13v7", "son" => "M5 10v4h3l4 4V6L8 10zM15 9.500a3.500 3.500 0 0 1 0 5M17.500 7a7 7 0 0 1 0 10", "muet" => "M5 10v4h3l4 4V6L8 10zM15 10l5 5M20 10l-5 5", "ram" => "M6 7h12v10H6zM9 4v3M12 4v3M15 4v3M9 17v3M12 17v3M15 17v3", "rouvre" => "M5 5v5h5M5.500 10a7 7 0 1 1-.5 4", "side" => "M4 5h16v14H4zM10 5v14", "poubelle" => "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", "sortie" => "M12 4H6v16h6M10 12h10M16 8l4 4-4 4", "cle" => "M8 9a4 4 0 1 1 0 8a4 4 0 1 1 0-8M11 10.500L19 4.500M16 7l2.500 3.200", "crayon" => "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3", "import" => "M12 3v11M8 10l4 4 4-4M4 15v5h16v-5", "feuille" => "M7 3h7l4 4v14H7zM14 3v4h4", "veille" => "M6 6h6l-6 7h6M14 12h5l-5 6h5", _ => "M12 12h.1" } }
+    "dup" => "M9 9h10v10H9zM5 15V5h10", "full" => "M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4", "code" => "M8 7l-5 5 5 5M16 7l5 5-5 5", "moon" => "M19 14.500A8 8 0 1 1 9.500 5A6.500 6.500 0 0 0 19 14.500z", "coupe" => "M12 4v8M7.500 7a7 7 0 1 0 9 0", "pin" => "M9 4h6l-1 6 3 3H7l3-3zM12 13v7", "son" => "M5 10v4h3l4 4V6L8 10zM15 9.500a3.500 3.500 0 0 1 0 5M17.500 7a7 7 0 0 1 0 10", "muet" => "M5 10v4h3l4 4V6L8 10zM15 10l5 5M20 10l-5 5", "ram" => "M6 7h12v10H6zM9 4v3M12 4v3M15 4v3M9 17v3M12 17v3M15 17v3", "rouvre" => "M5 5v5h5M5.500 10a7 7 0 1 1-.5 4", "side" => "M4 5h16v14H4zM10 5v14", "poubelle" => "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", "sortie" => "M12 4H6v16h6M10 12h10M16 8l4 4-4 4", "cle" => "M8 9a4 4 0 1 1 0 8a4 4 0 1 1 0-8M11 10.500L19 4.500M16 7l2.500 3.200", "crayon" => "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3", "import" => "M12 3v11M8 10l4 4 4-4M4 15v5h16v-5", "feuille" => "M7 3h7l4 4v14H7zM14 3v4h4", "veille" => "M6 6h6l-6 7h6M14 12h5l-5 6h5", "langue" => "M4 6h9M8.500 4v2M11 6C10 10 7.500 12.500 4.500 14M6 8.500C7 11 9 13 11.500 14M12 20l4-10 4 10M13.500 17h5", "cloche" => "M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4", "dossier" => "M4 6h6l2 2.500h8V19H4z", "piece" => "M5 9h4V7.500a2 2 0 0 1 4 0V9h4v4h1.500a2 2 0 0 1 0 4H17v3H5z", _ => "M12 12h.1" } }
 
 #[cfg(test)]
 mod essais { use super::*;
     #[test] fn chemins() { for k in ["reload", "clock", "gear", "lock", "globe", "moon", "shield", "home", "star", "prive"] { let c = chemin(icone(k)); assert!(!c.is_empty(), "{k}"); for (x, y) in c.iter().flatten() { assert!((1.0..=23.0).contains(x) && (1.0..=23.0).contains(y), "{k} {x} {y}") } } }
-    #[test] fn galerie() { // Planche de contrôle : cargo test galerie, puis /tmp/galerie.png
+    #[test] fn galerie() { // Contact sheet: cargo test galerie, then /tmp/galerie.png
         let t = Teinte { bg: 0x232c3f, lo: 0x151b29, hi: 0x33405c, tx: 0xe8eff7, mu: 0x9fb1c9, ac: 0x8cb2d4, a2: 0xbfdceb, ic: 0xc3d3e6 }; let (w, h) = (900, 420); let mut px = vec![t.bg; (w * h) as usize]; let mut b = Bande::new(&mut px, w, h, 0, 0, 1.5);
         let noms = ["back", "fwd", "reload", "stop", "star", "read", "shield", "menu", "plus", "clock", "down", "gear", "home", "min", "max", "rest", "prive", "loupe", "lock", "ouvert", "globe", "print", "photo", "save", "dup", "full", "code", "moon", "coupe", "pin", "son", "muet", "ram", "rouvre", "side", "poubelle", "sortie", "veille"];
         for (i, n) in noms.iter().enumerate() { let (x, y) = (14.0 + (i % 13) as f32 * 45.0, 14.0 + (i / 13) as f32 * 48.0); b.dessine(&D::Relief { r: [x, y, 34.0, 34.0], ray: 12.0, creux: i % 5 == 4, f: 3.0 }, &t); for l in chemin(icone(n)) { b.dessine(&D::Trait { p: l.iter().map(|p| (x + 8.0 + p.0 * 0.75, y + 8.0 + p.1 * 0.75)).collect(), l: 1.6, c: t.ic, flou: 0.0 }, &t) } }

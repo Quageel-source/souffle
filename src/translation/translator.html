@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><meta http-equiv=Content-Security-Policy content="default-src 'none';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';connect-src 'self';worker-src 'self'"><title>Traducteur</title><script type=module>
+// Hidden Souffle page: translates the texts the interface hands over. It only reads its own files.
+import {BatchTranslator,TranslatorBacking} from './translator.js';
+class Local extends TranslatorBacking{
+ async loadModelRegistery(){return (await (await fetch('modeles.json',{cache:'no-store'})).json()).map(p=>({from:p.split('-')[0],to:p.split('-')[1],files:{model:{name:p}}}))}
+ async loadTranslationModel({from,to}){const p=from+'-'+to,b=async n=>{const r=await fetch(`${p}/${n}.gz`);if(!r.ok)throw Error(n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
+  const noms=await(await fetch(p+'/vocabs.json',{cache:'no-store'})).json(),[model,shortlist,...vocabs]=await Promise.all(['model','lexicalShortlist',...noms].map(b));return{model,shortlist,vocabs,config:{}}}}
+let t;const h=window.chrome?.webview;
+const traduit=(de,vers,textes)=>{t??=new BatchTranslator({workers:1,batchSize:8,cacheSize:0},new Local({}));return Promise.all(textes.map(x=>!x?'':t.translate({from:de,to:vers,text:x,html:true}).then(r=>r.target.text)))};
+h?.addEventListener('message',async e=>{const d=e.data;try{h.postMessage({n:d.n,r:await traduit(d.de,d.vers,d.t)})}catch(x){h.postMessage({n:d.n,e:String(x?.message||x)})}});h?.postMessage({pret:1});
+</script>

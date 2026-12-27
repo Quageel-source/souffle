@@ -505,3 +505,157 @@ GitHub ne répond pas, ou aucune version n’est publiée	O GitHub não responde
 Le téléchargement a échoué	O download falhou
 Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé	O arquivo recebido não corresponde à impressão digital: nada foi instalado
 page	página
+Ajouter une extension	Adicionar uma extensão
+Allemand	Alemão
+Anglais	Inglês
+Arabe	Árabe
+Arrêter la traduction	Parar a tradução
+Aucun choix enregistré	Nenhuma escolha guardada
+Aucun site n’a d’autorisation permanente.	Nenhum site tem uma autorização permanente.
+Aucune extension	Nenhuma extensão
+Aucune pour ce site	Nenhuma para este site
+Aucune traduction disponible pour cette langue	Nenhuma tradução disponível para esta língua
+Autorisations	Autorizações
+Autorisations des sites	Autorizações dos sites
+Autoriser les extensions	Permitir extensões
+Autoriser les extensions ?	Permitir extensões?
+Une extension peut lire et modifier les pages que tu ouvres, et utiliser le réseau sans passer par le pare-feu de Souffle. N’ajoute que celles dont tu connais l’auteur.	Uma extensão pode ler e alterar as páginas que abres e usar a rede sem passar pela firewall do Souffle. Adiciona só aquelas cujo autor conheces.
+Elles prennent aussi de la mémoire.	Também ocupam memória.
+Autorisé	Permitido
+autorisé	permitido
+Refusé	Recusado
+refusé	recusado
+Bulgare	Búlgaro
+Caméra	Câmara
+Caméra, micro, position, notifications	Câmara, microfone, localização, notificações
+Capteurs	Sensores
+Catalan	Catalão
+Ce fichier ne contient pas une extension lisible	Este ficheiro não contém uma extensão legível
+Ce moteur est trop ancien pour les extensions	Este motor é demasiado antigo para extensões
+Cette fois	Desta vez
+Cette page est déjà dans ta langue	Esta página já está na tua língua
+Cette page ne peut pas être traduite	Esta página não pode ser traduzida
+Chinois	Chinês
+Choisis un fichier zip ou crx fourni par son auteur, ou le manifest.json d’un dossier.	Escolhe um ficheiro zip ou crx fornecido pelo autor, ou o manifest.json de uma pasta.
+Coréen	Coreano
+Coupé, tous les sites sont refusés sans te déranger	Desligado, todos os sites são recusados sem te incomodar
+Danois	Dinamarquês
+Dans ce coffre, chiffré avec ton compte Windows	Neste cofre, cifrado com a tua conta Windows
+Dans la fenêtre de Windows, choisis Souffle pour HTTP et HTTPS	Na janela do Windows, escolhe o Souffle para HTTP e HTTPS
+Droits demandés : {}	Autorizações pedidas: {}
+Désactivées tant que tu ne les autorises pas	Desligadas até as permitires
+EasyList, EasyPrivacy et Liste FR, relues tous les quatre jours	EasyList, EasyPrivacy e Liste FR, atualizadas a cada quatro dias
+{#} domaines, relues {}	{} domínios, atualizados {}
+Elle pourra lire et modifier toutes les pages.	Poderá ler e alterar todas as páginas.
+Elles échappent en partie au pare-feu et prennent de la mémoire	Escapam em parte à firewall e ocupam memória
+Espagnol	Espanhol
+Estonien	Estónio
+Extensions	Extensões
+Extensions autorisées	Extensões permitidas
+Extensions coupées	Extensões desligadas
+Extension (zip, crx, manifest.json)	Extensão (zip, crx, manifest.json)
+Favoris triés par nom	Favoritos ordenados por nome
+Finnois	Finlandês
+Français	Francês
+Garder	Guardar
+Garder ce mot de passe ?	Guardar esta palavra-passe?
+Grec	Grego
+Gérer	Gerir
+Hindi	Hindi
+Hongrois	Húngaro
+Hors dossier	Sem pasta
+Hébreu	Hebraico
+Indonésien	Indonésio
+Italien	Italiano
+Jamais ici	Nunca aqui
+Japonais	Japonês
+La traduction n’a pas pu démarrer	A tradução não pôde começar
+La traduction s’est interrompue	A tradução foi interrompida
+Le Chrome Web Store n’est pas accessible depuis Souffle, et les extensions n’ont pas d’icône dans la barre : le bouton Ouvrir montre leur page. Les pages privées n’en chargent aucune.	A Chrome Web Store não está disponível no Souffle e as extensões não têm ícone na barra: o botão Abrir mostra a sua página. As páginas privadas não carregam nenhuma.
+Le moteur a refusé cette extension	O motor recusou esta extensão
+Le téléchargement a échoué. Réessaie plus tard.	A transferência falhou. Tenta mais tarde.
+Les listes n’ont pas pu être relues : les anciennes restent actives	Não foi possível atualizar as listas: as anteriores continuam ativas
+Listes du bloqueur à jour	Listas do bloqueador atualizadas
+Listes publiques du bloqueur	Listas públicas do bloqueador
+L’extension n’a pas pu être copiée	Não foi possível copiar a extensão
+Mettre à jour	Atualizar
+Mettre à jour le mot de passe ?	Atualizar a palavra-passe?
+Micro	Microfone
+Mise à jour en cours…	A atualizar…
+Mot de passe gardé dans le coffre	Palavra-passe guardada no cofre
+Mots de passe jamais proposés	Palavras-passe nunca propostas
+Navigateur par défaut	Navegador predefinido
+Nom du dossier, puis Entrée	Nome da pasta, depois Enter
+Notifications	Notificações
+Nouveau dossier	Nova pasta
+Nouveau nom du dossier, puis Entrée	Novo nome da pasta, depois Enter
+Néerlandais	Neerlandês
+Ouvre d’abord une page web pour démarrer l’extension	Abre primeiro uma página web para iniciar a extensão
+Ouvre une page web pour la traduire	Abre uma página web para a traduzir
+Page traduite : {} → {}	Página traduzida: {} → {}
+Pas maintenant	Agora não
+Persan	Persa
+Peuvent demander	Podem pedir
+Polices installées	Tipos de letra instalados
+Polonais	Polaco
+Portugais	Português
+Position	Localização
+Presse-papiers	Área de transferência
+Pris en compte au prochain chargement de la page	Aplicado no próximo carregamento da página
+Pris en compte au prochain lancement de Souffle	Aplicado no próximo arranque do Souffle
+Ranger	Arrumar
+Refuser	Recusar
+Renommer	Mudar o nome
+Replier	Recolher
+Revenir au texte d’origine	Voltar ao texto original
+Roumain	Romeno
+Russe	Russo
+Sera chargée avec la prochaine page web	Será carregada com a próxima página web
+Slovaque	Eslovaco
+Slovène	Esloveno
+Souffle ouvre les liens de Windows	O Souffle abre as ligações do Windows
+Supprimer	Eliminar
+Supprimer le dossier « {} » ?	Eliminar a pasta «{}»?
+Ses favoris sont gardés, dans le dossier au-dessus.	Os seus favoritos ficam na pasta acima.
+Suédois	Sueco
+Tchèque	Checo
+Texte d’origine rétabli	Texto original reposto
+Thaï	Tailandês
+Toujours	Sempre
+Traduction arrêtée	Tradução parada
+Traduction des pages	Tradução de páginas
+Sur ce PC, sans envoyer le texte des pages	Neste PC, sem enviar o texto das páginas
+{#} langues, {#} Mo sur ce PC	{} línguas, {} MB neste PC
+Traduction en cours : clique pour l’arrêter	A traduzir: clica para parar
+Traductions supprimées de ce PC	Traduções removidas deste PC
+Traduire	Traduzir
+Traduire la page	Traduzir a página
+Traduire la page, ou revenir à l’original	Traduzir a página ou voltar ao original
+Traduire {} → {} ?	Traduzir {} → {}?
+Souffle doit d’abord télécharger environ {} Mo auprès de Mozilla et de npm, une seule fois.	O Souffle tem primeiro de transferir cerca de {} MB da Mozilla e do npm, uma única vez.
+La traduction se fait ensuite sur ce PC : le texte des pages n’est envoyé à personne.	A tradução é depois feita neste PC: o texto das páginas não é enviado a ninguém.
+Trier par nom	Ordenar por nome
+Turc	Turco
+Téléchargement de la traduction…	A transferir a tradução…
+Téléchargements multiples	Transferências múltiplas
+Ukrainien	Ucraniano
+Une page doit toujours demander. Les choix que tu fais « toujours » sont listés ici, et tu peux revenir dessus.	Uma página tem sempre de pedir. As escolhas que fazes «sempre» estão aqui e podes mudá-las.
+Version {}	Versão {}
+Vietnamien	Vietnamita
+Windows a refusé l’inscription de Souffle	O Windows recusou o registo do Souffle
+Windows te demandera de confirmer	O Windows vai pedir-te confirmação
+Choisir Souffle	Escolher o Souffle
+veut connaître ta position	quer saber a tua localização
+veut lire les capteurs de mouvement	quer ler os sensores de movimento
+veut lire ton presse-papiers	quer ler a tua área de transferência
+veut télécharger plusieurs fichiers	quer transferir vários ficheiros
+veut t’envoyer des notifications	quer enviar-te notificações
+veut utiliser ta caméra	quer usar a tua câmara
+veut utiliser ton micro	quer usar o teu microfone
+veut voir la liste de tes polices	quer ver a lista dos teus tipos de letra
+veut placer des fenêtres sur tes écrans	quer colocar janelas nos teus ecrãs
+{#} choix enregistrés	{} escolhas guardadas
+Écrans	Ecrãs
+1 favori	1 favorito
+Ajouter « {} » {} ?	Adicionar «{}» {}?
+Retirer « {} » ?	Remover «{}»?

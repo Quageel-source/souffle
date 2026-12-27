@@ -1,13 +1,13 @@
-//! Mise à jour depuis les versions publiées sur GitHub.
-//! Une question par jour au plus, sans aucun identifiant. Rien ne s'installe sans un clic, et le fichier reçu
-//! doit correspondre à l'empreinte SHA-256 annoncée par GitHub. Tout passe en HTTPS, vérifié par Windows.
+//! Updates from the versions published on GitHub.
+//! At most one question a day, without any identifier. Nothing is installed without a click, and the received file
+//! must match the SHA-256 digest announced by GitHub. Everything goes through HTTPS, verified by Windows.
 pub const DEPOT: &str = "Quageel-source/souffle";
 #[derive(Clone, Debug, PartialEq)] pub struct Version { pub nom: String, pub url: String, pub sha: String, pub taille: u64 }
 #[derive(Clone, Default)] pub enum Etat { #[default] Rien, Cherche, AJour, Dispo(Version), Recoit(Version), Echec(&'static str) }
 pub enum Reponse { Cherche(Result<Option<Version>, &'static str>), Recu(Result<std::path::PathBuf, &'static str>) }
 
 fn nombres(v: &str) -> Option<[u32; 3]> { let v = v.trim_start_matches('v'); let mut i = v.split('.').map(|x| x.parse::<u32>().ok()); let r = [i.next()??, i.next()??, i.next()??]; i.next().is_none().then_some(r) }
-/// Lit la réponse de GitHub ; rend la version si elle est plus récente et complète.
+/// Reads GitHub's answer; returns the version if it is newer and complete.
 pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static str> {
     let v: serde_json::Value = serde_json::from_slice(b).map_err(|_| "Réponse de GitHub illisible")?; let nom = v["tag_name"].as_str().unwrap_or("").trim_start_matches('v').to_string();
     let (Some(a), Some(b)) = (nombres(&nom), nombres(ici)) else { return Err("Réponse de GitHub illisible") }; if a <= b || v["draft"] == true || v["prerelease"] == true { return Ok(None) }
@@ -22,8 +22,8 @@ pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static
     static BOITE: Mutex<Vec<Reponse>> = Mutex::new(vec![]);
     pub fn reponses() -> Vec<Reponse> { BOITE.lock().map(|mut b| std::mem::take(&mut *b)).unwrap_or_default() }
     struct H(*mut c_void); impl Drop for H { fn drop(&mut self) { if !self.0.is_null() { unsafe { let _ = WinHttpCloseHandle(self.0); } } } }
-    /// Lecture HTTPS bornée, par la bibliothèque de Windows.
-    fn lit_web(url: &str, max: usize, en: &str) -> Option<Vec<u8>> { unsafe {
+    /// Bounded HTTPS read, through the Windows library.
+    pub fn lit_web(url: &str, max: usize, en: &str) -> Option<Vec<u8>> { unsafe {
         let u = url::Url::parse(url).ok()?; let sur = u.scheme() == "https"; if !sur && !cfg!(feature = "essai") { return None }
         let s = H(WinHttpOpen(&HSTRING::from(concat!("Souffle/", env!("CARGO_PKG_VERSION"))), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0)); if s.0.is_null() { return None } let _ = WinHttpSetTimeouts(s.0, 10_000, 10_000, 15_000, 30_000);
         let c = H(WinHttpConnect(s.0, &HSTRING::from(u.host_str()?), u.port_or_known_default()?, 0)); if c.0.is_null() { return None } let ch = match u.query() { Some(q) => format!("{}?{q}", u.path()), None => u.path().into() };
@@ -37,7 +37,7 @@ pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static
     fn adresse() -> (String, bool) { if cfg!(feature = "essai") { if let Ok(u) = std::env::var("SOUFFLE_MAJ") { return (u, true) } } (format!("https://api.github.com/repos/{DEPOT}/releases/latest"), false) }
     pub fn cherche(h: isize, m: u32) { std::thread::spawn(move || { let (u, e) = adresse(); let r = lit_web(&u, 400_000, "Accept: application/vnd.github+json\r\nX-GitHub-Api-Version: 2022-11-28\r\n").ok_or("GitHub ne répond pas, ou aucune version n’est publiée").and_then(|b| lit(&b, env!("CARGO_PKG_VERSION"), e)); rend(h, m, Reponse::Cherche(r)) }); }
     pub fn recoit(h: isize, m: u32, v: Version, d: std::path::PathBuf) { std::thread::spawn(move || { let r = (|| { let b = lit_web(&v.url, v.taille as usize, "").ok_or("Le téléchargement a échoué")?; if b.len() as u64 != v.taille || empreinte(&b) != v.sha { return Err("Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé") } std::fs::create_dir_all(&d).map_err(|_| "Le fichier n’a pas pu être écrit")?; let f = d.join("Installer-Souffle.exe"); std::fs::write(&f, b).map_err(|_| "Le fichier n’a pas pu être écrit")?; Ok(f) })(); rend(h, m, Reponse::Recu(r)) }); }
-    /// Relit le fichier juste avant de le lancer : il ne doit pas avoir changé entre-temps.
+    /// Reads the file again right before running it: it must not have changed in between.
     pub fn lance(f: &std::path::Path, v: &Version) -> bool {
         if !std::fs::read(f).is_ok_and(|b| empreinte(&b) == v.sha) { return false } let Some(d) = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_path_buf())) else { return false };
         use std::os::windows::process::CommandExt; std::process::Command::new(f).raw_arg(format!("/S /MAJ /D={}", d.display())).spawn().is_ok()

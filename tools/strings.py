@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Liste les chaînes des sources Rust (hors tests et commentaires)."""
+"""Lists the strings of the Rust sources (without tests and comments)."""
 import re, sys
 def chaines(src):
     i, n, out = 0, len(src), []

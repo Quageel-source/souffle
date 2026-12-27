@@ -1,26 +1,27 @@
-//! Fenêtre, onglets et dialogue avec WebView2. Les événements passent par une file : rien ne rentre deux fois dans l'état.
+//! Window, tabs and dialogue with WebView2. Events go through a queue: nothing ever re-enters the state.
 use crate::{parefeu::{self, PareFeu}, sec, store::{self, *}};
 use std::{cell::RefCell, collections::VecDeque, rc::Rc, time::{Duration, Instant}};
 use url::Url;
 use webview2_com::{Microsoft::Web::WebView2::Win32::*, *};
 use windows::{core::*, Win32::{Foundation::*, Graphics::{Dwm::*, Gdi::*}, System::{Com::*, DataExchange::*, LibraryLoader::GetModuleHandleW, Memory::*, ProcessStatus::*, Threading::*}, UI::{Controls::WM_MOUSELEAVE, HiDpi::*, Input::KeyboardAndMouse::*, Shell::*, WindowsAndMessaging::*}}};
 
-#[path = "ui.rs"] mod ui; #[path = "fenetre.rs"] mod fenetre; #[path = "extras.rs"] mod extras; use extras::*; use crate::langue::{self, brut, tr, trp}; use fenetre::*; use ui::Pan; use crate::peint::Image;
+#[path = "ui.rs"] mod ui; #[path = "window.rs"] mod fenetre; #[path = "extras.rs"] mod extras; use extras::*; use crate::langue::{self, brut, tr, trp}; use fenetre::*; use ui::Pan; use crate::peint::Image;
 type R<T> = windows::core::Result<T>;
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const FILE: u32 = WM_APP + 1; const VERIF: u32 = WM_APP + 2; const MAJ: u32 = WM_APP + 3;
+const FILE: u32 = WM_APP + 1; const VERIF: u32 = WM_APP + 2; const MAJ: u32 = WM_APP + 3; const LISTES: u32 = WM_APP + 4; const TRAD: u32 = WM_APP + 5;
 
 enum Msg {
     Souris(Sou, i32, i32), Vol(Sou, i32, i32), Saisi, FinSaisie, Clavier(u16), Minuterie(usize), Pose, Moteur(ICoreWebView2Environment), Cree(u64, u64, ICoreWebView2Controller), Rate(u64, String),
     Debut(u64, String), Adresse(u64), Titre(u64), Fini(u64, bool, i32), Hist(u64), Icone(u64), IconeLue(u64, Vec<u8>), Son(u64), Plein(u64), Mort(u64), Ferme(u64),
-    Nouvelle(u64, ICoreWebView2NewWindowRequestedEventArgs, ICoreWebView2Deferral, bool), Touche(&'static str), Chiffre(u64, String), Quitte(u64, String), Charge(ICoreWebView2DownloadOperation), Trouve(u64), Taille, Fin, Verifie(usize), Maj, Apercu(u32, bool), Dire(String),
+    Nouvelle(u64, ICoreWebView2NewWindowRequestedEventArgs, ICoreWebView2Deferral, bool), Touche(&'static str), Chiffre(u64, String), Quitte(u64, String), Charge(ICoreWebView2DownloadOperation), Trouve(u64), Taille, Fin, Verifie(usize), Maj, Apercu(u32, bool), Dire(String), Plus(plus::Ev),
 }
 thread_local! { static FILE_MSG: RefCell<VecDeque<Msg>> = const { RefCell::new(VecDeque::new()) }; static APP: RefCell<Option<App>> = const { RefCell::new(None) }; static HWND_P: std::cell::Cell<isize> = const { std::cell::Cell::new(0) }; }
 fn envoie(m: Msg) { FILE_MSG.with(|f| f.borrow_mut().push_back(m)); let h = HWND(HWND_P.get() as _); if !h.is_invalid() { unsafe { let _ = PostMessageW(Some(h), FILE, WPARAM(0), LPARAM(0)); } } }
 
-/// Lit une chaîne rendue par WebView2.
+/// Reads a string returned by WebView2.
 macro_rules! lis { ($e:expr) => {{ let mut p = PWSTR::null(); if $e(&mut p).is_ok() { take_pwstr(p) } else { String::new() } }}; }
 macro_rules! oui { ($e:expr) => {{ let mut b = BOOL(0); let _ = $e(&mut b); b.as_bool() }}; }
+#[path = "features.rs"] mod plus;
 fn w(s: &str) -> HSTRING { HSTRING::from(s) }
 
 struct Vue { ctl: ICoreWebView2Controller, web: ICoreWebView2, h: HWND }
@@ -32,7 +33,7 @@ struct Onglet {
 struct Dl { op: ICoreWebView2DownloadOperation, nom: String, chemin: String }
 impl Dl { fn etat(&self) -> (&'static str, i64, i64) { unsafe { let (mut r, mut t) = (0i64, 0i64); let mut e = COREWEBVIEW2_DOWNLOAD_STATE::default(); let _ = self.op.BytesReceived(&mut r); let _ = self.op.TotalBytesToReceive(&mut t); let _ = self.op.State(&mut e); (match e { COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS => "En cours", COREWEBVIEW2_DOWNLOAD_STATE_COMPLETED => "Terminé", _ => "Interrompu" }, r, t) } } }
 struct App {
-    h: HWND, st: Store, pf: Rc<RefCell<PareFeu>>, env: Option<ICoreWebView2Environment>, demarre: bool, repos: u32, edit: HWND, edite: Edite, muet: bool, scene: ui::Scene, sur: String, appui: String, vise: u64, tire: Option<(u64, f32, f32, bool)>, tire_bas: bool, centre: bool, montre_act: bool, plis: std::collections::HashSet<u64>, glisse: bool, defile: f32, pdef: f32, combien: usize, pan: Option<Pan>, ancre: (f32, f32), choisi: i32, vol: Vol, mot: Vol, bulle: Vol, trouve: (i32, i32), tour: u32, anime: bool, inv: Inv, perso: bool, maj: crate::maj::Etat, maj_dite: bool, etape: usize, ani: RefCell<crate::anime::Anime>, volet_x: std::cell::Cell<f32>, tire_o: Option<(usize, f32, f32, bool)>, tire_t: Option<(usize, f32, f32, bool)>, sources: Vec<crate::import::Source>, cles: std::collections::HashSet<String>, secrets: Vec<(String, String)>, filtre: String, apres: String, presse: u32, imp: Option<Imp>,
+    h: HWND, st: Store, pf: Rc<RefCell<PareFeu>>, env: Option<ICoreWebView2Environment>, demarre: bool, repos: u32, edit: HWND, edite: Edite, muet: bool, scene: ui::Scene, sur: String, appui: String, vise: u64, tire: Option<(u64, f32, f32, bool)>, tire_bas: bool, centre: bool, montre_act: bool, plis: std::collections::HashSet<u64>, glisse: bool, defile: f32, pdef: f32, combien: usize, pan: Option<Pan>, ancre: (f32, f32), choisi: i32, vol: Vol, mot: Vol, bulle: Vol, trouve: (i32, i32), tour: u32, anime: bool, inv: Inv, perso: bool, maj: crate::maj::Etat, maj_dite: bool, etape: usize, ani: RefCell<crate::anime::Anime>, volet_x: std::cell::Cell<f32>, tire_o: Option<(usize, f32, f32, bool)>, tire_t: Option<(usize, f32, f32, bool)>, sources: Vec<crate::import::Source>, cles: std::collections::HashSet<String>, secrets: Vec<(String, String)>, filtre: String, apres: String, presse: u32, imp: Option<Imp>, x: plus::Plus,
     images: RefCell<std::collections::HashMap<u32, Rc<Image>>>, icos: RefCell<std::collections::HashMap<String, Option<Rc<Image>>>>,
     ong: Vec<Onglet>, act: u64, suivant: u64, fermes: Vec<SavedTab>, dls: Vec<Dl>, volet: bool, plein: bool, avant: WINDOWPLACEMENT, mo: u64, mem: Vec<(String, u32, u64)>, engage: u64, sale: bool, moteur: String, sauve: Instant, cherche: bool, bas: i32,
     #[cfg(feature = "essai")] essai: Option<std::path::PathBuf>,
@@ -43,12 +44,12 @@ const ORDRES: &[(&str, &str, &str)] = &[
     ("sleep-all", "Décharger toutes les autres pages", ""), ("close-others", "Fermer les autres pages", ""), ("dup", "Dupliquer la page", ""), ("pin", "Épingler ou détacher la page", ""), ("keep", "Ne jamais décharger cette page", ""),
     ("find-open", "Rechercher dans la page", "Ctrl+F"), ("reader", "Mode lecture", "F8"), ("print", "Imprimer", "Ctrl+P"), ("shot", "Capture d’écran de la page", ""), ("save", "Enregistrer la page", "Ctrl+S"), ("dev", "Outils de développement", "F12"),
     ("zoom+", "Zoom avant", "Ctrl++"), ("zoom-", "Zoom arrière", "Ctrl+-"), ("zoom0", "Zoom normal", "Ctrl+0"), ("fullscreen", "Plein écran", "F11"), ("side", "Afficher ou masquer le volet", "F9"),
-    ("bookmarks", "Favoris", "Ctrl+Maj+O"), ("history", "Historique", "Ctrl+H"), ("downloads", "Téléchargements", "Ctrl+J"), ("importer", "Importer depuis un autre navigateur", ""), ("motsdepasse", "Mots de passe", ""), ("perso", "Personnaliser l’accueil", ""), ("boutons", "Boutons du volet", ""), ("maj", "Chercher une mise à jour", ""), ("memoire", "Mémoire", ""), ("shield", "Pare-feu", ""), ("cut", "Couper ou rétablir le réseau", ""), ("dark", "Thème clair ou sombre", ""), ("js-site", "JavaScript pour ce site", ""), ("set-home", "Utiliser cette page comme accueil", ""), ("copy-url", "Copier l’adresse", ""), ("settings", "Réglages", ""), ("quit", "Quitter", ""),
+    ("bookmarks", "Favoris", "Ctrl+Maj+O"), ("history", "Historique", "Ctrl+H"), ("downloads", "Téléchargements", "Ctrl+J"), ("importer", "Importer depuis un autre navigateur", ""), ("motsdepasse", "Mots de passe", ""), ("traduire", "Traduire la page, ou revenir à l’original", ""), ("droits", "Autorisations des sites", ""), ("extensions", "Extensions", ""), ("perso", "Personnaliser l’accueil", ""), ("boutons", "Boutons du volet", ""), ("maj", "Chercher une mise à jour", ""), ("memoire", "Mémoire", ""), ("shield", "Pare-feu", ""), ("cut", "Couper ou rétablir le réseau", ""), ("dark", "Thème clair ou sombre", ""), ("js-site", "JavaScript pour ce site", ""), ("set-home", "Utiliser cette page comme accueil", ""), ("copy-url", "Copier l’adresse", ""), ("settings", "Réglages", ""), ("quit", "Quitter", ""),
 ];
 
-/// Heure, minute, jour de semaine (0 = dimanche), jour, mois, et instant de minuit en heure locale.
+/// Hour, minute, weekday (0 = Sunday), day, month, and the instant of midnight in local time.
 fn heure() -> (u16, u16, u16, u16, u16, u64) { let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() }; let j = t.wHour as u64 * 3600 + t.wMinute as u64 * 60 + t.wSecond as u64; (t.wHour, t.wMinute, t.wDayOfWeek, t.wDay, t.wMonth, store::now().saturating_sub(j)) }
-/// Réglage de Windows « Effets d'animation ».
+/// The Windows "Animation effects" setting.
 fn anime_permis() -> bool { let mut b = BOOL(1); unsafe { let _ = SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some(&mut b as *mut _ as _), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)); } b.as_bool() }
 fn hote(u: &str) -> String { Url::parse(u).map(|u| parefeu::hote(&u).trim_start_matches("www.").to_string()).unwrap_or_default() }
 fn interne(u: &str) -> bool { u.starts_with("neo://") }
@@ -65,8 +66,10 @@ fn boite() -> std::path::PathBuf { std::env::var_os("SOUFFLE_PROFIL").or_else(||
 pub fn lance() {
     sec::harden();
     #[cfg(feature = "essai")] if std::env::var_os("SOUFFLE_ATTEND").is_some() { std::thread::sleep(Duration::from_secs(5)) }
-    // Une seule instance : la fenêtre déjà ouverte revient au premier plan
-    unsafe { if let Ok(h) = FindWindowW(w!("Souffle"), None) { if IsIconic(h).as_bool() { let _ = ShowWindow(h, SW_RESTORE); } let _ = SetForegroundWindow(h); return } }
+    // The installer registers Souffle with Windows, or removes that registration
+    let arg = std::env::args().nth(1).unwrap_or_default(); match arg.as_str() { "--enregistre" => { crate::lien::enregistre(); return } "--oublie" => return crate::lien::oublie(), _ => {} } let lien = crate::lien::recu(&arg);
+    // Single instance: the window already open comes back to the front
+    unsafe { if let Ok(h) = FindWindowW(w!("Souffle"), None) { if let Some(u) = &lien { crate::lien::passe(h, u) } if IsIconic(h).as_bool() { let _ = ShowWindow(h, SW_RESTORE); } let _ = SetForegroundWindow(h); return } }
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         let hi: HINSTANCE = GetModuleHandleW(None).unwrap_or_default().into(); let ico = LoadIconW(Some(hi), PCWSTR(1 as _)).unwrap_or_default();
@@ -76,11 +79,11 @@ pub fn lance() {
         HWND_P.set(h.0 as isize); let k = GetDpiForWindow(h) as f32 / 96.0; let _ = SetWindowPos(h, None, 0, 0, (1280.0 * k) as i32, (820.0 * k) as i32, SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
         let sombre = BOOL::from(st.set.dark); let _ = DwmSetWindowAttribute(h, DWMWA_USE_IMMERSIVE_DARK_MODE, &sombre as *const _ as _, 4);
         let mut pf = PareFeu::default(); pf.regle(&st.set);
-        let mut a = App { h, st, pf: Rc::new(RefCell::new(pf)), env: None, demarre: false, repos: 0, edit: HWND::default(), edite: Edite::Non, muet: false, scene: Default::default(), sur: String::new(), appui: String::new(), vise: 0, tire: None, glisse: false, defile: 0.0, pdef: 0.0, combien: 150, pan: None, ancre: (0.0, 0.0), choisi: -1, vol: Default::default(), mot: Default::default(), bulle: Default::default(), trouve: (0, 0), tour: 0, anime: false, inv: Inv::default(), tire_bas: false, centre: false, montre_act: true, plis: Default::default(), perso: false, maj: Default::default(), maj_dite: false, etape: 0, ani: Default::default(), volet_x: std::cell::Cell::new(236.0), tire_o: None, tire_t: None, sources: vec![], cles: Default::default(), secrets: vec![], filtre: String::new(), apres: String::new(), presse: 0, imp: None, images: Default::default(), icos: Default::default(), ong: vec![], act: 0, suivant: 1, fermes: vec![], dls: vec![], volet: true, plein: false, avant: Default::default(), mo: 0, mem: vec![], engage: 0, sale: true, moteur: String::new(), sauve: Instant::now(), cherche: false, bas: 0,
+        let mut a = App { h, st, pf: Rc::new(RefCell::new(pf)), env: None, demarre: false, repos: 0, edit: HWND::default(), edite: Edite::Non, muet: false, scene: Default::default(), sur: String::new(), appui: String::new(), vise: 0, tire: None, glisse: false, defile: 0.0, pdef: 0.0, combien: 150, pan: None, ancre: (0.0, 0.0), choisi: -1, vol: Default::default(), mot: Default::default(), bulle: Default::default(), trouve: (0, 0), tour: 0, anime: false, inv: Inv::default(), tire_bas: false, centre: false, montre_act: true, plis: Default::default(), perso: false, maj: Default::default(), maj_dite: false, etape: 0, ani: Default::default(), volet_x: std::cell::Cell::new(236.0), tire_o: None, tire_t: None, sources: vec![], cles: Default::default(), secrets: vec![], filtre: String::new(), apres: String::new(), presse: 0, imp: None, x: Default::default(), images: Default::default(), icos: Default::default(), ong: vec![], act: 0, suivant: 1, fermes: vec![], dls: vec![], volet: true, plein: false, avant: Default::default(), mo: 0, mem: vec![], engage: 0, sale: true, moteur: String::new(), sauve: Instant::now(), cherche: false, bas: 0,
             #[cfg(feature = "essai")] essai: std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join("essai"))).filter(|p| p.is_dir()) };
-        let place = a.st.read::<[i32; 5]>("fenetre.json"); a.menage(); let _ = std::fs::remove_dir_all(boite().join("maj")); a.cles = a.st.read::<Vec<String>>("cles.json").unwrap_or_default().into_iter().collect(); a.ani.borrow_mut().on = a.st.set.anim && anime_permis(); a.session(); a.edit = CreateWindowExW(WINDOW_EX_STYLE(0), w!("EDIT"), None, WS_CHILD | WINDOW_STYLE(0x80), 0, 0, 10, 10, Some(h), None, Some(hi), None).unwrap_or_default(); let edit = a.edit; APP.with(|x| *x.borrow_mut() = Some(a)); if let Some([x, y, l, g, z]) = place { let r = RECT { left: x, top: y, right: x + l, bottom: y + g }; if l > 400 && g > 300 && !MonitorFromRect(&r, MONITOR_DEFAULTTONULL).is_invalid() { let p = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, showCmd: if z == 1 { SW_SHOWMAXIMIZED.0 as u32 } else { SW_SHOWNORMAL.0 as u32 }, rcNormalPosition: r, ..Default::default() }; let _ = SetWindowPlacement(h, &p); } }
+        let place = a.st.read::<[i32; 5]>("fenetre.json"); a.menage(); let _ = std::fs::remove_dir_all(boite().join("maj")); a.cles = a.st.read::<Vec<String>>("cles.json").unwrap_or_default().into_iter().collect(); a.ani.borrow_mut().on = a.st.set.anim && anime_permis(); a.plus_ouvre(); a.session(); a.edit = CreateWindowExW(WINDOW_EX_STYLE(0), w!("EDIT"), None, WS_CHILD | WINDOW_STYLE(0x80), 0, 0, 10, 10, Some(h), None, Some(hi), None).unwrap_or_default(); let edit = a.edit; APP.with(|x| *x.borrow_mut() = Some(a)); if let Some([x, y, l, g, z]) = place { let r = RECT { left: x, top: y, right: x + l, bottom: y + g }; if l > 400 && g > 300 && !MonitorFromRect(&r, MONITOR_DEFAULTTONULL).is_invalid() { let p = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, showCmd: if z == 1 { SW_SHOWMAXIMIZED.0 as u32 } else { SW_SHOWNORMAL.0 as u32 }, rcNormalPosition: r, ..Default::default() }; let _ = SetWindowPlacement(h, &p); } }
         let _ = ShowWindow(h, if place.is_some_and(|p| p[4] == 1) { SW_SHOWMAXIMIZED } else { SW_SHOW }); SetTimer(Some(h), 1, 1000, None);
-        envoie(Msg::Taille); if APP.with(|a| a.borrow().as_ref().is_some_and(|a| !interne(&a.ong[a.i(a.act).unwrap_or(0)].url))) { envoie(Msg::Touche("activer")) }
+        envoie(Msg::Taille); if APP.with(|a| a.borrow().as_ref().is_some_and(|a| !interne(&a.ong[a.i(a.act).unwrap_or(0)].url))) { envoie(Msg::Touche("activer")) } if let Some(u) = lien { envoie(Msg::Plus(plus::Ev::Lien(u))) }
         let mut m = MSG::default(); while GetMessageW(&mut m, None, 0, 0).as_bool() {
             if matches!(m.message, WM_KEYDOWN | WM_SYSKEYDOWN) && (m.hwnd == h || m.hwnd == edit) { let v = m.wParam.0 as u16; if m.hwnd == edit && matches!(v, 0x0D | 0x1B | 0x26 | 0x28) { envoie(Msg::Clavier(v)); continue } if let Some(o) = raccourci(v as u32) { envoie(Msg::Touche(o)); continue } }
             let _ = TranslateMessage(&m); DispatchMessageW(&m); }
@@ -93,21 +96,22 @@ fn sans_moteur(h: HWND, e: &str) { unsafe {
     if MessageBoxW(Some(h), &t, w!("Souffle"), MB_YESNO | MB_ICONWARNING) == IDYES { ShellExecuteW(None, w!("open"), w!("https://developer.microsoft.com/microsoft-edge/webview2/consumer/"), None, None, SW_SHOWNORMAL); }
     let _ = PostMessageW(Some(h), WM_CLOSE, WPARAM(0), LPARAM(0));
 } }
-/// Prépare Chromium : bac à sable et isolation des sites gardés, tâches de fond réduites.
-fn moteur(h: HWND) -> R<()> { unsafe {
+/// Prepares Chromium: sandbox and site isolation kept, background work reduced.
+fn moteur(h: HWND, ext: bool) -> R<()> { unsafe {
     let o = CoreWebView2EnvironmentOptions::default();
-    // Mesuré sur une vidéo YouTube 4K : sans précharge ni pages gardées en arrière. Le tracé reste sur la carte graphique, seul à tenir 120 images par seconde en 4K
+    // Measured on a 4K YouTube video: no preloading, no pages kept in the background. Drawing stays on the graphics card, the only way to hold 120 frames per second in 4K
     let mut args = String::from("--process-per-site --disable-background-networking --disable-domain-reliability --no-pings --disable-features=msWebOOUI,msPdfOOUI,Translate,OptimizationHints,MediaRouter,SpareRendererForSitePerProcess,BackForwardCache,Prerender2 --mse-video-buffer-size-limit-mb=40 --mse-audio-buffer-size-limit-mb=4");
     #[cfg(feature = "essai")] if let Some(x) = std::env::current_exe().ok().and_then(|p| std::fs::read_to_string(p.parent()?.join("essai").join("reglages-moteur.txt")).ok()).filter(|x| !x.trim().is_empty()) { args = x.trim().into() }
     if let Some(x) = cfg!(feature = "essai").then(|| std::env::var("SOUFFLE_ARGS").ok()).flatten() { args += " "; args += &x }
     o.set_additional_browser_arguments(args); o.set_language(langue::du_moteur().into()); o.set_enable_tracking_prevention(true); o.set_scroll_bar_style(COREWEBVIEW2_SCROLLBAR_STYLE_FLUENT_OVERLAY);
-    let d = boite().join("Moteur"); let _ = std::fs::create_dir_all(&d); let o: ICoreWebView2EnvironmentOptions = o.into();
+    o.set_are_browser_extensions_enabled(ext); let d = boite().join("Moteur"); let _ = std::fs::create_dir_all(&d); let o: ICoreWebView2EnvironmentOptions = o.into();
     CreateCoreWebView2EnvironmentWithOptions(PCWSTR::null(), &w(&d.to_string_lossy()), &o, &CreateCoreWebView2EnvironmentCompletedHandler::create(Box::new(move |r, e| { match (r, e) { (Ok(()), Some(e)) => envoie(Msg::Moteur(e)), (r, _) => sans_moteur(h, &r.err().map(|e| e.to_string()).unwrap_or_default()) } Ok(()) })))
 } }
 
 unsafe extern "system" fn vue_proc(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT { unsafe { DefWindowProcW(h, m, a, b) } }
 unsafe extern "system" fn proc_(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT { unsafe { match m {
-    MAJ => { envoie(Msg::Maj); LRESULT(0) }
+    MAJ => { envoie(Msg::Maj); LRESULT(0) } LISTES => { envoie(Msg::Plus(plus::Ev::Listes(wp.0 == 1))); LRESULT(0) } TRAD => { envoie(Msg::Plus(plus::Ev::Modeles(wp.0))); LRESULT(0) }
+    WM_COPYDATA => match crate::lien::lit(lp) { Some(u) => { envoie(Msg::Plus(plus::Ev::Lien(u))); LRESULT(1) } None => LRESULT(0) },
     VERIF => { envoie(Msg::Verifie(wp.0)); LRESULT(0) }
     WM_PAINT => { let fait = APP.with(|a| a.try_borrow().ok().and_then(|a| a.as_ref().map(|a| a.peint(h))).is_some()); if !fait { let _ = ValidateRect(Some(h), None); envoie(Msg::Pose) } LRESULT(0) }
     WM_ERASEBKGND => LRESULT(1), WM_NCACTIVATE => DefWindowProcW(h, m, wp, LPARAM(-1)),
@@ -120,7 +124,7 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRES
     WM_COMMAND => { match (wp.0 >> 16) as u32 { 0x300 => envoie(Msg::Saisi), 0x200 => envoie(Msg::FinSaisie), _ => {} } LRESULT(0) }
     WM_CTLCOLOREDIT => { let (t, b, q) = FOND.get(); let d = HDC(wp.0 as _); let c = |c: u32| COLORREF((c & 255) << 16 | c & 0xff00 | c >> 16 & 255); SetTextColor(d, c(t)); SetBkColor(d, c(b)); LRESULT(q) }
     FILE => { vide(); LRESULT(0) }
-    // Plein écran : tout l'écran, même si la fenêtre était agrandie. Sinon les bords à tirer passent dehors, invisibles, et la page touche le bord
+    // Full screen: the whole screen, even if the window was maximized. Otherwise the resize borders move outside, invisible, and the page touches the edge
     WM_NCCALCSIZE if wp.0 != 0 => { if GetWindowLongPtrW(h, GWL_STYLE) as u32 & WS_CAPTION.0 != WS_CAPTION.0 { return LRESULT(0) } if !IsZoomed(h).as_bool() { let p = &mut *(lp.0 as *mut NCCALCSIZE_PARAMS); let m = cadre(h); p.rgrc[0].left += m; p.rgrc[0].right -= m; p.rgrc[0].bottom -= m } else { let p = &mut *(lp.0 as *mut NCCALCSIZE_PARAMS); let mut i = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() }; if GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut i).as_bool() { p.rgrc[0] = i.rcWork; p.rgrc[0].bottom -= barre(&i) } } LRESULT(0) }
     WM_SIZE => { envoie(Msg::Taille); LRESULT(0) }
     WM_MOVE => { APP.with(|a| if let Ok(a) = a.try_borrow() { if let Some(a) = a.as_ref() { a.bouge() } }); LRESULT(0) }
@@ -132,23 +136,23 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRES
     WM_DESTROY => { PostQuitMessage(0); LRESULT(0) }
     _ => DefWindowProcW(h, m, wp, lp),
 } } }
-/// Épaisseur du bord invisible de Windows, hors de la partie visible de la fenêtre.
+/// Thickness of the invisible Windows border, outside the visible part of the window.
 fn cadre(h: HWND) -> i32 { unsafe { let d = GetDpiForWindow(h).max(96); GetSystemMetricsForDpi(SM_CXFRAME, d) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, d) } }
-/// Place prise en bas par une barre des tâches qui flotte sans réserver son espace ; 2 px si elle se masque, pour qu'elle puisse ressortir.
+/// Space taken at the bottom by a taskbar that floats without reserving its room; 2 px if it hides, so that it can come back.
 fn barre(i: &MONITORINFO) -> i32 { unsafe {
     let mut d = APPBARDATA { cbSize: size_of::<APPBARDATA>() as u32, ..Default::default() }; let masque = SHAppBarMessage(ABM_GETSTATE, &mut d) as u32 & ABS_AUTOHIDE != 0;
     let Ok(t) = FindWindowW(w!("Shell_TrayWnd"), None) else { return 0 }; let mut r = RECT::default(); if GetWindowRect(t, &mut r).is_err() { return 0 } let e = i.rcWork;
     if r.left < e.left - 40 || r.right > e.right + 40 || r.right - r.left < 200 { return 0 } if masque { return if e.bottom == i.rcMonitor.bottom { 2 } else { 0 } }
     let n = e.bottom - r.top; if IsWindowVisible(t).as_bool() && (9..200).contains(&n) && r.bottom >= e.bottom - 40 { n } else { 0 }
 } }
-/// Traite la file. Un appel imbriqué ne fait rien : le premier finira le travail.
+/// Processes the queue. A nested call does nothing: the first one will finish the work.
 fn vide() { APP.with(|a| { let Ok(mut a) = a.try_borrow_mut() else { return }; let Some(a) = a.as_mut() else { return };
     while let Some(m) = FILE_MSG.with(|f| f.borrow_mut().pop_front()) { a.msg(m) }
     if a.sale { a.sale = false; a.montre() }
 }) }
 
 const LIT: &str = "(()=>{let t=0,s=0;try{for(const e of document.querySelectorAll('input,textarea,[contenteditable=\"\"],[contenteditable=true]')){if(e.isContentEditable?e.textContent.trim():!/^(hidden|submit|button|checkbox|radio|search)$/.test(e.type)&&e.value&&e.value!==e.defaultValue){t=1;break}}s=scrollY}catch(e){}return t+' '+s})()";
-const LECTURE: &str = include_str!("lecture.js");
+const LECTURE: &str = include_str!("reader.js");
 
 impl App {
     fn i(&self, id: u64) -> Option<usize> { self.ong.iter().position(|t| t.id == id) }
@@ -162,7 +166,7 @@ impl App {
     }
     fn session(&mut self) {
         if self.st.set.restore { for s in self.st.read::<Vec<SavedTab>>("session.json").unwrap_or_default().into_iter().take(500) { let id = self.ajoute(&s.url, None, false); self.suivant = self.suivant.max(s.thread + 1); let t = self.t(id).unwrap(); t.fil = s.thread; t.ep = s.pinned; if !s.title.is_empty() { t.titre = s.title } } }
-        // Les fils relus doivent garder des numéros distincts des nouvelles pages
+        // Threads read back must keep numbers distinct from new pages
         let m = self.ong.iter().map(|t| t.fil.max(t.id)).max().unwrap_or(0); self.suivant = self.suivant.max(m + 1);
         let u = if self.st.set.accueilli { self.st.set.accueil() } else { "neo://bienvenue".into() }; let id = self.ajoute(&u, None, false); self.act = id;
     }
@@ -170,7 +174,7 @@ impl App {
 
     fn dire(&mut self, m: &str) { self.note(&format!("message {m}")); self.annonce(m) }
     fn montre(&mut self) {
-        let i = self.i(self.act).unwrap_or(0); let t = w(&format!("{} — Souffle", self.ong[i].titre)); unsafe { let _ = SetWindowTextW(self.h, &t); } if self.ong[i].ch && !self.anime { self.anime = true; unsafe { SetTimer(Some(self.h), 3, 90, None); } } self.refait(None);
+        let i = self.i(self.act).unwrap_or(0); let t = w(&format!("{} — Souffle", self.ong[i].titre)); unsafe { let _ = SetWindowTextW(self.h, &t); } if self.ong[i].ch && !self.anime { self.anime = true; unsafe { SetTimer(Some(self.h), 3, 90, None); } } self.refait(None); self.question_montre();
     }
     fn touche(&self, p: POINT) -> u32 { unsafe {
         let r = self.client(); let k = self.k(); let m = (6.0 * k) as i32; if !self.plein && !IsZoomed(self.h).as_bool() { let (g, d, h, b) = (p.x < m, p.x >= r.right - m, p.y < m, p.y >= r.bottom - m); match (h, b, g, d) { (true, _, true, _) => return HTTOPLEFT, (true, _, _, true) => return HTTOPRIGHT, (_, true, true, _) => return HTBOTTOMLEFT, (_, true, _, true) => return HTBOTTOMRIGHT, (true, ..) => return HTTOP, (_, true, ..) => return HTBOTTOM, (_, _, true, _) => return HTLEFT, (.., true) => return HTRIGHT, _ => {} } }
@@ -178,7 +182,7 @@ impl App {
     } }
     fn curseur(&self, p: POINT) -> PCWSTR { let k = self.k(); let (x, y) = (p.x as f32 / k, p.y as f32 / k); if self.glisse || self.bord_volet(x, y) { return if matches!(self.st.set.volet.as_str(), "haut" | "bas") { IDC_SIZENS } else { IDC_SIZEWE } } match App::touche_zone(&self.scene.z, x, y) { Some(z) if z.a == "ui:adresse" => IDC_IBEAM, Some(_) => IDC_HAND, None => IDC_ARROW } }
 
-    // --- Géométrie
+    // --- Geometry
     fn bouge(&self) { unsafe { if let Some(v) = self.ong.iter().find(|t| t.id == self.act).and_then(|t| t.vue.as_ref()) { let _ = v.ctl.NotifyParentWindowPositionChanged(); } } }
     fn client(&self) -> RECT { let mut r = RECT::default(); unsafe { let _ = GetClientRect(self.h, &mut r); } r }
     fn place(&self) { unsafe {
@@ -188,9 +192,9 @@ impl App {
         if self.plein { let _ = SetWindowRgn(v.h, None, true); } else { let _ = SetWindowRgn(v.h, Some({ let (g, u, d) = self.libres(); let g = g && !self.imp.as_ref().is_some_and(|i| i.tab == self.act); CreateRoundRectRgn(if g { -2 * ray } else { 0 }, if u { -2 * ray } else { 0 }, l + 1 + if d { 2 * ray } else { 0 }, h + 1, ray * 2, ray * 2) }), true); }
     } }
 
-    // --- Vie des pages
+    // --- Life of the pages
     fn naitre(&mut self, id: u64) { unsafe {
-        let h = self.h; let Some(env) = self.env.clone() else { if let Some(t) = self.t(id) { t.veut = true } if !self.demarre { self.demarre = true; self.note("moteur demande"); if let Err(e) = moteur(h) { sans_moteur(h, &e.to_string()) } } return }; self.repos = 0; let Some(t) = self.t(id) else { return }; t.veut = false; if t.vue.is_some() || t.nait.is_some() { return }
+        let h = self.h; let Some(env) = self.env.clone() else { if let Some(t) = self.t(id) { t.veut = true } if !self.demarre { self.demarre = true; self.note("moteur demande"); if let Err(e) = moteur(h, self.st.set.extensions) { sans_moteur(h, &e.to_string()) } } return }; self.repos = 0; let Some(t) = self.t(id) else { return }; t.veut = false; if t.vue.is_some() || t.nait.is_some() { return }
         let Ok(hv) = CreateWindowExW(WINDOW_EX_STYLE(0), w!("SouffleVue"), None, WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, 0, 800, 600, Some(h), None, None, None) else { return };
         t.nait = Some(hv); t.gen_ += 1; let g = t.gen_; let prive = t.prive;
         let fin = CreateCoreWebView2ControllerCompletedHandler::create(Box::new(move |r, c| { match (r, c) { (Ok(()), Some(c)) => envoie(Msg::Cree(id, g, c)), (r, _) => envoie(Msg::Rate(id, r.err().map(|e| e.to_string()).unwrap_or_default())) } Ok(()) }));
@@ -203,16 +207,16 @@ impl App {
         let Ok(web) = c.CoreWebView2() else { return };
         t.vue = Some(Vue { ctl: c.clone(), web: web.clone(), h }); t.gele = false;
         if let Err(e) = branche(id, &c, &web, env, pf, &set) { self.note(&format!("branchement incomplet : {e}")) }
-        self.scripts(id); let zoom = self.zoom_de(id); let t = self.t(id).unwrap(); let _ = c.SetZoomFactor(zoom as f64 / 100.0); let _ = c.SetIsVisible(vis);
+        { let p = self.t(id).unwrap().prive; self.plus_nee(id, &web, p) } self.scripts(id); let zoom = self.zoom_de(id); let t = self.t(id).unwrap(); let _ = c.SetZoomFactor(zoom as f64 / 100.0); let _ = c.SetIsVisible(vis);
         if let Some((a, d)) = t.rend.take() { let _ = a.SetNewWindow(&web); let _ = d.Complete(); } else { let u = t.url.clone(); if !interne(&u) { let _ = web.Navigate(&w(&u)); } else { self.montre_pdf() } }
         if vis { self.place(); let _ = c.MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC); } self.sale = true;
     } }
     fn scripts(&mut self, id: u64) { let s = self.st.set.clone(); if let Some(t) = self.t(id) { let on = s.scripts && !s.js_off.contains(&hote(&t.url)); if let Some(v) = &t.vue { unsafe { if let Ok(x) = v.web.Settings() { let _ = x.SetIsScriptEnabled(on); } } } } }
     fn zoom_de(&mut self, id: u64) -> u32 { let z = self.i(id).and_then(|i| self.st.set.zoom.get(&hote(&self.ong[i].url)).copied()).unwrap_or(1.0); let z = (z * 100.0).round() as u32; if let Some(t) = self.t(id) { t.zoom = z } z }
-    /// Ouvre `u` dans la page `id`.
+    /// Opens `u` in page `id`.
     fn va(&mut self, id: u64, u: &str) {
-        let u = u.to_string(); if !interne(&u) && !u.starts_with("http") && !u.starts_with("file:") { return }
-        // L'onglet d'impression n'est pas un onglet ordinaire : une adresse tapée ici s'ouvre à côté, et il se ferme.
+        let u = u.to_string(); if !interne(&u) && !u.starts_with("http") && !u.starts_with("file:") && !u.starts_with("chrome-extension:") { return }
+        // The print tab is not an ordinary tab: an address typed here opens next to it, and it closes.
         if self.imp.as_ref().is_some_and(|i| i.tab == id) { let Some((f, p)) = self.t(id).map(|t| (t.fil, t.prive)) else { return }; let n = self.ajoute("neo://accueil", Some(f), p); self.active(n); self.ferme(id); return self.va(n, &u) }
         if let Some(t) = self.imp_ferme(id) { self.ferme(t) } if let Ok(x) = Url::parse(&u) { if !interne(&u) { let e = self.pf.borrow_mut().navigue(&x); if let Err(e) = e { self.dire(&format!("{e} : {}", hote(&u))); return } } }
         let Some(t) = self.t(id) else { return }; t.saisi = false; t.haut = 0.0;
@@ -229,7 +233,7 @@ impl App {
         let t = self.cur(); t.vu = Instant::now(); t.gele = false; let u = t.url.clone();
         if let Some(v) = &t.vue { unsafe { let _ = v.ctl.SetIsVisible(true); if let Ok(x) = v.web.cast::<ICoreWebView2_19>() { let _ = x.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL); } } self.place(); self.focus_page() } else if !interne(&u) { t.ch = true; self.naitre(id) } else if self.imp.as_ref().is_some_and(|i| i.tab == id) { self.naitre(id) }
     }
-    /// Page quittée : on relève sa position et ses champs remplis, puis Chromium la gèle.
+    /// Page left: its position and filled fields are noted, then Chromium freezes it.
     fn quitte(&mut self, id: u64) {
         let Some(t) = self.t(id) else { return }; t.vu = Instant::now(); let Some(v) = &t.vue else { return };
         unsafe { let _ = v.web.ExecuteScript(&w(LIT), &ExecuteScriptCompletedHandler::create(Box::new(move |_, r| { envoie(Msg::Quitte(id, r)); Ok(()) }))); let _ = v.ctl.SetIsVisible(false); let _ = ShowWindow(v.h, SW_HIDE); }
@@ -241,12 +245,12 @@ impl App {
     fn decharge(&mut self, id: u64) { if id == self.act || self.imp.as_ref().is_some_and(|i| i.src == id) { return } if let Some(t) = self.t(id) { t.vue = None; t.gele = false; t.ch = false; t.bk = false; t.fw = false; t.son = 0; self.sale = true } }
     fn ferme(&mut self, id: u64) {
         let retour = self.imp.as_ref().filter(|i| i.tab == id).map(|i| i.src); if let Some(t) = self.imp_ferme(id) { self.ferme(t) } if let Some(r) = retour { if self.act == id { self.active(r) } }
-        let Some(i) = self.i(id) else { return }; let t = self.ong.remove(i); self.pf.borrow_mut().oublie(id); if let Some(h) = t.nait { unsafe { let _ = DestroyWindow(h); } }
+        let Some(i) = self.i(id) else { return }; let t = self.ong.remove(i); self.plus_perd(id); self.pf.borrow_mut().oublie(id); if let Some(h) = t.nait { unsafe { let _ = DestroyWindow(h); } }
         if !t.prive && !(interne(&t.url)) { self.fermes.push(SavedTab { url: t.url.clone(), title: t.titre.clone(), thread: t.fil, pinned: t.ep }); if self.fermes.len() > 30 { self.fermes.remove(0); } }
         if self.ong.is_empty() { let u = self.st.set.accueil(); let n = self.ajoute(&u, None, false); self.act = n; self.active(n) } else if self.act == id { let j = self.ong.iter().position(|x| x.fil == t.fil).unwrap_or(i.min(self.ong.len() - 1)); let j = if self.ong.get(i).is_some_and(|x| x.fil == t.fil) { i } else { j }; let n = self.ong[j].id; self.act = n; self.active(n) }
         self.sale = true;
     }
-    /// Mémoire privée réelle de Souffle et de tous les processus du moteur.
+    /// Real private memory of Souffle and of all engine processes.
     fn pese(&mut self) { unsafe {
         let mut l = vec![(GetCurrentProcessId(), "Souffle".to_string())];
         if let Some(c) = self.env.as_ref().and_then(|e| e.cast::<ICoreWebView2Environment8>().ok()).and_then(|e| e.GetProcessInfos().ok()) { let mut n = 0; let _ = c.Count(&mut n); for i in 0..n { if let Ok(p) = c.GetValueAtIndex(i) { let mut id = 0i32; let mut k = COREWEBVIEW2_PROCESS_KIND::default(); let _ = p.ProcessId(&mut id); let _ = p.Kind(&mut k); l.push((id as u32, match k { COREWEBVIEW2_PROCESS_KIND_BROWSER => "Moteur", COREWEBVIEW2_PROCESS_KIND_RENDERER => "Pages et interface", COREWEBVIEW2_PROCESS_KIND_GPU => "Affichage (GPU)", COREWEBVIEW2_PROCESS_KIND_UTILITY => "Réseau et services", _ => "Autre" }.into())) } } }
@@ -257,7 +261,7 @@ impl App {
             let _ = CloseHandle(h); Some((n, id, o? >> 20)) }).collect(); self.engage = eng >> 20;
         self.mem.sort_by_key(|x| std::cmp::Reverse(x.2)); self.mo = self.mem.iter().map(|x| x.2).sum();
     } }
-    /// Plus aucune page web ouverte : Chromium s'arrête et rend toute sa mémoire.
+    /// No web page open any more: Chromium stops and gives back all its memory.
     fn arret(&mut self) { if self.env.is_none() || self.ong.iter().any(|t| t.vue.is_some() || t.nait.is_some() || t.veut) { self.repos = 0; return } self.repos += 1; if self.repos >= 3 { self.env = None; self.repos = 0; self.note("moteur arrete"); self.sale = true } }
     fn barre_bouge(&mut self) { unsafe { if self.plein || !IsZoomed(self.h).as_bool() { return } let mut i = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() }; if !GetMonitorInfoW(MonitorFromWindow(self.h, MONITOR_DEFAULTTONEAREST), &mut i).as_bool() { return } let b = barre(&i); if b != self.bas { self.bas = b; let _ = SetWindowPos(self.h, None, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED); envoie(Msg::Taille) } } }
     fn veille(&mut self) {
@@ -295,12 +299,12 @@ impl App {
     }
     fn page_interne(&mut self, u: &str) { if let Some(t) = self.ong.iter().find(|t| t.url == u) { let id = t.id; return self.active(id) } if interne(&self.cur().url) { let id = self.act; self.va(id, u) } else { self.ouvre(u, None, false, true); } }
 
-    /// Ordre venu de l'interface ou d'un raccourci : « nom » ou « nom\targument ».
+    /// Order from the interface or a shortcut: "name" or "name\targument".
     fn ordre(&mut self, m: &str) {
         let (o, a) = m.split_once('\t').unwrap_or((m, "")); let id = self.act; let n = a.parse::<u64>().unwrap_or(0); let h = self.h; self.sale = true;
         let web = self.cur().vue.as_ref().map(|v| v.web.clone());
         match o {
-            "activer" => self.active(id), "ui:ferme" => { self.ferme_pan(); self.sans_info() }
+            "activer" => self.active(id), "ui:ferme" => { if !matches!(self.pan, Some(Pan::Question)) { self.ferme_pan() } self.sans_info() }
             "aller" | "aller-nouveau" => { let u = adresse(a).unwrap_or_else(|| self.st.set.search_url(a)); if o == "aller" { self.va(id, &u) } else { self.ouvre(&u, None, false, true); } }
             "nav" => self.va(id, a), "ouvrir" => { let f = self.cur().fil; self.ouvre(a, Some(f), false, false); }
             "go" => self.active(n), "fermer" => self.ferme(n), "close-tab" => self.ferme(id), "page" => { self.focus_page() }
@@ -325,7 +329,7 @@ impl App {
             "importer" => { self.cherche_sources(); self.page_interne("neo://importer") } "motsdepasse" => { self.lit_coffre(); self.page_interne("neo://motsdepasse") } "import" => if let Some((q, i)) = a.split_once(':') { self.reprend(q, i.parse().unwrap_or(999)) }, "fav-importer" => self.favoris_fichier(false), "fav-exporter" => self.favoris_fichier(true),
             "mdp-importer" => self.mdp_importe(), "mdp-exporter" => self.verifie("exporte".into()), "mdp-copier" => self.verifie(format!("copie:{n}")), "mdp-retirer" => self.mdp_retire(n as usize), "mdp-vider" => self.mdp_vide(), "mdp-chercher" => { let f = self.filtre.clone(); self.invite(Inv::Filtre, &f) } "remplir" => self.remplit(n as usize),
             "imp" => self.imp_regle(a), "imp-pages" => { let p = self.imp.as_ref().map(|i| i.pages.clone()).unwrap_or_default(); self.invite(Inv::Pages, &p) } "imp-go" => self.imprime(), "imp-systeme" => if let Some(x) = self.source_web() { unsafe { let _ = x.cast::<ICoreWebView2_16>().and_then(|x| x.ShowPrintUI(COREWEBVIEW2_PRINT_DIALOG_KIND_SYSTEM)); } }
-            "star" => { let t = self.cur(); let (u, n) = (t.url.clone(), t.titre.clone()); if u.starts_with("http") { if self.st.is_marked(&u) { self.st.marks.retain(|b| b.url != u) } else { self.st.marks.push(Bookmark { url: u, title: n }) } self.st.save_marks() } }
+            "star" => { let t = self.cur(); let (u, n) = (t.url.clone(), t.titre.clone()); if u.starts_with("http") { if self.st.is_marked(&u) { self.st.marks.retain(|b| b.url != u) } else { self.st.marks.push(Bookmark { url: u, title: n, dossier: String::new() }) } self.st.save_marks() } }
             "js-site" => { let k = hote(&self.cur().url); if !k.is_empty() && self.st.set.scripts { let l = &mut self.st.set.js_off; if l.contains(&k) { l.retain(|x| *x != k) } else { l.push(k.clone()) } let on = !l.contains(&k); self.st.save_settings(); self.scripts(id); if let Some(x) = web { unsafe { let _ = x.Reload(); } } self.dire(&format!("JavaScript {} sur {k}", if on { "autorisé" } else { "bloqué" })) } else if !k.is_empty() { self.dire("JavaScript est coupé partout dans les réglages") } }
             "memoire" => { self.pese(); self.page_interne("neo://memoire") } "shield" => self.page_interne("neo://parefeu"), "settings" => self.page_interne("neo://reglages"), "history" => self.page_interne("neo://historique"), "downloads" => self.page_interne("neo://telechargements"), "bookmarks" => self.page_interne("neo://favoris"),
             "side" => self.volet = !self.volet, "fullscreen" => if web.is_some() { let p = !self.plein; self.plein_ecran(p) }, "echap" => if self.plein { self.plein_ecran(false) }
@@ -333,10 +337,12 @@ impl App {
             "dark" => { self.st.set.dark = !self.st.set.dark; self.regle() } "cut" => { let c = self.st.set.pare_feu != "coupe"; self.st.set.pare_feu = if c { "coupe" } else { "normal" }.into(); self.regle(); self.dire(if c { "Réseau coupé" } else { "Réseau rétabli" }) }
             "set-home" => { let u = self.cur().url.clone(); self.st.set.home = u; self.regle(); self.dire("Page d’accueil enregistrée") } "accueil-autre" => { let u = self.st.set.home.clone(); self.invite(Inv::Accueil, if u.starts_with("http") { &u } else { "" }) } "accueil-defaut" => { self.st.set.home = "neo://accueil".into(); self.regle() }
             "copy-url" => { let u = self.cur().url.clone(); copie(h, &u); self.dire("Adresse copiée") }
-            "bascule" => { let s = &mut self.st.set; match a { "sombre" => s.dark ^= true, "reprise" => s.restore ^= true, "bloqueur" => s.adblock ^= true, "scripts" => s.scripts ^= true, "images" => s.images ^= true, "historique" => s.keep_history ^= true, "effacer" => s.wipe ^= true, "motsdepasse" => s.passwords ^= true, "acc-logo" => s.acc_logo ^= true, "acc-favoris" => s.acc_favoris ^= true, "anim" => s.anim ^= true, "maj-auto" => s.maj_auto ^= true, "acc-recherche" => s.acc_recherche ^= true, "acc-cadran" => s.acc_cadran ^= true, "acc-reprendre" => s.acc_reprendre ^= true, "acc-etat" => s.acc_etat ^= true, "acc-recents" => s.acc_recents ^= true, _ => {} } self.regle(); if a == "motsdepasse" || a == "scripts" { let p = self.st.set.passwords; let l: Vec<u64> = self.ong.iter().map(|t| t.id).collect(); for i in l { self.scripts(i); if let Some(v) = self.t(i).and_then(|t| t.vue.as_ref()) { unsafe { if let Ok(x) = v.web.Settings().and_then(|x| x.cast::<ICoreWebView2Settings4>()) { let _ = x.SetIsPasswordAutosaveEnabled(p); } } } } } }
+            "bascule" => { let s = &mut self.st.set; match a { "sombre" => s.dark ^= true, "reprise" => s.restore ^= true, "bloqueur" => s.adblock ^= true, "scripts" => s.scripts ^= true, "images" => s.images ^= true, "historique" => s.keep_history ^= true, "effacer" => s.wipe ^= true, "motsdepasse" => s.retenir ^= true, "listes" => s.listes ^= true, "acc-logo" => s.acc_logo ^= true, "acc-favoris" => s.acc_favoris ^= true, "anim" => s.anim ^= true, "maj-auto" => s.maj_auto ^= true, "acc-recherche" => s.acc_recherche ^= true, "acc-cadran" => s.acc_cadran ^= true, "acc-reprendre" => s.acc_reprendre ^= true, "acc-etat" => s.acc_etat ^= true, "acc-recents" => s.acc_recents ^= true, _ => {} } self.regle(); if a == "scripts" { let l: Vec<u64> = self.ong.iter().map(|t| t.id).collect(); for i in l { self.scripts(i) } } }
             "choix" => { let (k, v) = a.split_once(':').unwrap_or((a, "")); let s = &mut self.st.set; match k { "volet" => { s.volet = v.into(); self.volet = true; self.pdef = 0.0; self.montre_act = true } "cadran" => s.cadran = v.into(), "accent" => s.accent = v.into(), "langue" => { s.langue = v.into(); langue::choisit(v); self.montre_act = true } "fond" => s.acc_fond = v.into(), "tuiles" => s.acc_tuiles = v.into(), "moteur" => s.engine = v.into(), "accueil" => s.home = v.into(), "ram" => s.ram_limit = v.parse().unwrap_or(800), "live" => s.live_max = v.parse().unwrap_or(3), "parefeu" => s.pare_feu = v.into(), _ => {} } self.regle() }
             "oublier" => { self.st.oublie(a); } "vider-historique" => { self.st.clear_history(); let _ = std::fs::remove_dir_all(self.st.dir.join("icones")); self.icos.borrow_mut().clear(); self.dire("Historique effacé") } "vider-donnees" => { self.efface(); self.dire("Cookies, stockage et cache effacés") }
-            "monter" => { let i = n as usize; if i > 0 && i < self.st.marks.len() { self.st.marks.swap(i, i - 1); self.st.save_marks() } } "retirer" => { if (n as usize) < self.st.marks.len() { self.st.marks.remove(n as usize); self.st.save_marks() } }
+            "q" => self.question_repond(a), "defaut" => self.defaut_choisit(), "listes" => self.listes_cherche(true), "traduire" => self.traduit(a), "trad-vider" => self.trad_vide(), "droits" => self.page_interne("neo://droits"), "extensions" => self.page_interne("neo://extensions"),
+            "droit" => { let mut p = a.splitn(3, ':'); if let (Some(v), Some(q), Some(s)) = (p.next(), p.next(), p.next()) { let (q, s) = (q.to_string(), s.to_string()); self.droit_pose(&s, &q, match v { "oui" => Some(true), "non" => Some(false), _ => None }); self.dire("Pris en compte au prochain chargement de la page") } } "droit-tout" => { let l = &mut self.st.set.droits_non; if l.iter().any(|x| x == a) { l.retain(|x| x != a) } else { l.push(a.into()) } self.st.save_settings() } "mdp-permis" => { self.st.set.mdp_jamais.retain(|x| x != a); self.st.save_settings() }
+            "ext-activer" | "ext-ajouter" | "ext-basculer" | "ext-retirer" | "ext-ouvrir" => self.ext_ordre(o, a), "fav-ranger" | "fav-dans" | "fav-neuf" | "fav-trier" | "dos-nom" | "dos-plier" | "dos-retirer" | "monter" => self.fav_ordre(o, a), "retirer" => { if (n as usize) < self.st.marks.len() { self.st.marks.remove(n as usize); self.st.save_marks() } }
             "dossier" => if let Some(d) = self.dls.iter().rev().nth(n as usize) { let a = w(&format!("/select,\"{}\"", d.chemin.replace('"', ""))); unsafe { ShellExecuteW(None, w!("open"), w!("explorer.exe"), &a, None, SW_SHOWNORMAL); } }
             "pf-ok" | "pf-non" | "pf-oubli" => { let k = a.to_string(); let s = &mut self.st.set; s.allow.retain(|x| *x != k); s.block.retain(|x| *x != k); if o == "pf-ok" { s.allow.push(k.clone()) } else if o == "pf-non" { s.block.push(k.clone()) } self.pf.borrow_mut().quarantaine.remove(&k); self.regle(); } "pf-vider" => { self.pf.borrow_mut().journal.clear(); }
             "http-ok" => { self.pf.borrow_mut().http_ok.insert(hote(a)); self.va(id, a) }
@@ -348,20 +354,20 @@ impl App {
     fn efface(&mut self) { if self.env.is_none() { let _ = std::fs::remove_dir_all(boite().join("Moteur")); return } unsafe { let x = self.ong.iter().filter(|t| !t.prive).find_map(|t| t.vue.as_ref()).map(|v| v.web.clone()); if let Some(p) = x.and_then(|x| x.cast::<ICoreWebView2_13>().ok()).and_then(|x| x.Profile().ok()).and_then(|p| p.cast::<ICoreWebView2Profile2>().ok()) { let _ = p.ClearBrowsingDataAll(&ClearBrowsingDataCompletedHandler::create(Box::new(|_| Ok(())))); } } }
 
     fn msg(&mut self, m: Msg) { match m {
-        Msg::Souris(s, x, y) => { let k = self.k(); self.souris(s, x as f32 / k, y as f32 / k) } Msg::Vol(s, x, y) => self.souris_vol(s, x, y), Msg::Clavier(v) => self.clavier(v), Msg::Minuterie(n) => self.minuterie(n), Msg::Pose => self.sale = true, Msg::Verifie(c) => self.verifiee(c), Msg::Maj => self.maj_reponse(), Msg::Apercu(n, ok) => self.apercu_pret(n, ok),
+        Msg::Souris(s, x, y) => { let k = self.k(); self.souris(s, x as f32 / k, y as f32 / k) } Msg::Vol(s, x, y) => self.souris_vol(s, x, y), Msg::Clavier(v) => self.clavier(v), Msg::Minuterie(n) => self.minuterie(n), Msg::Pose => self.sale = true, Msg::Verifie(c) => self.verifiee(c), Msg::Maj => self.maj_reponse(), Msg::Plus(e) => self.plus(e), Msg::Apercu(n, ok) => self.apercu_pret(n, ok),
         Msg::Debut(i, _) | Msg::Adresse(i) | Msg::Titre(i) | Msg::Hist(i) | Msg::Icone(i) | Msg::Fini(i, ..) if self.imp.as_ref().is_some_and(|x| x.tab == i) => {}
         Msg::Saisi => if !self.muet { let q = self.saisi(); match self.edite { Edite::Cherche => { self.trouve = (0, 0); self.find(&q) } Edite::Adresse => if q.trim().is_empty() || q == self.cur().url { self.ferme_pan() } else { self.suggere(&q) }, _ => {} } }
         Msg::FinSaisie => if self.edite == Edite::Adresse { self.ferme_champ() } else if self.edite == Edite::Invite && self.inv != Inv::TuileUrl && unsafe { GetFocus() } != self.edit { self.quitte_champ() },
         Msg::Touche(k) => self.ordre(k), Msg::Dire(s) => self.dire(&s),
         Msg::Moteur(e) => { self.moteur = unsafe { lis!(|p: &mut PWSTR| e.BrowserVersionString(p)) }; self.note(&format!("moteur {}", self.moteur)); self.env = Some(e); self.demarre = false; self.repos = 0; let l: Vec<u64> = self.ong.iter().filter(|t| t.veut).map(|t| t.id).collect(); for i in l { self.naitre(i) } }
         Msg::Cree(i, g, c) => self.nee(i, g, c), Msg::Rate(i, e) => { if let Some(t) = self.t(i) { t.nait = None; t.ch = false } self.sale = true; self.dire(&format!("La page n’a pas pu s’ouvrir : {e}")) }
-        Msg::Debut(i, u) => { if let Some(t) = self.t(i) { t.ch = true; if !u.starts_with("about:") { let ch = hote(&t.url) != hote(&u); t.url = u.clone(); if ch { let ic = self.icone(&hote(&u)); if let Some(t) = self.t(i) { t.ico = ic } } } } self.note(&format!("va {u}")); let z = self.zoom_de(i); self.scripts(i); if let Some(v) = self.t(i).and_then(|t| t.vue.as_ref()) { unsafe { let _ = v.ctl.SetZoomFactor(z as f64 / 100.0); } } self.sale = true }
+        Msg::Debut(i, u) => { if let Some(t) = self.t(i) { t.ch = true; if !u.starts_with("about:") { let ch = hote(&t.url) != hote(&u); t.url = u.clone(); self.plus_oublie(i, ch); let Some(t) = self.t(i) else { return }; let _ = &t; if ch { let ic = self.icone(&hote(&u)); if let Some(t) = self.t(i) { t.ico = ic } } } } self.note(&format!("va {u}")); let z = self.zoom_de(i); self.scripts(i); if let Some(v) = self.t(i).and_then(|t| t.vue.as_ref()) { unsafe { let _ = v.ctl.SetZoomFactor(z as f64 / 100.0); } } self.sale = true }
         Msg::Adresse(i) => { if let Some(t) = self.t(i) { if let Some(v) = &t.vue { let u = unsafe { lis!(|p: &mut PWSTR| v.web.Source(p)) }; if u.starts_with("http") || u.starts_with("file") { t.url = u } } } self.sale = true }
         Msg::Titre(i) => { if let Some(t) = self.t(i) { if let Some(v) = &t.vue { let n = unsafe { lis!(|p: &mut PWSTR| v.web.DocumentTitle(p)) }; if !n.is_empty() { t.titre = n.chars().take(300).collect() } } let (u, n, p) = (t.url.clone(), t.titre.clone(), t.prive); if !p { if let Some(h) = self.st.hist.iter_mut().rev().take(20).find(|h| h.url == u) { h.title = n } } } self.sale = true }
         Msg::Hist(i) => { if let Some(t) = self.t(i) { if let Some(v) = &t.vue { t.bk = unsafe { oui!(|b: &mut BOOL| v.web.CanGoBack(b)) }; t.fw = unsafe { oui!(|b: &mut BOOL| v.web.CanGoForward(b)) } } } self.sale = true }
         Msg::Fini(i, ok, e) => { self.note(&format!("fini ok={ok} erreur={e}")); if let Some(t) = self.t(i) { t.ch = false; let (u, n, p, y) = (t.url.clone(), t.titre.clone(), t.prive, t.haut);
                 if ok && y > 0.0 { t.haut = 0.0; if let Some(v) = &t.vue { unsafe { let _ = v.web.ExecuteScript(&w(&format!("setTimeout(()=>scrollTo(0,{y}),80)")), None); } } } if ok && !p { self.st.visit(&u, &n) }
-                // HTTPS essayé d'office mais absent : on demande avant de passer en clair
+                // HTTPS tried by default but missing: ask before going unencrypted
                 if !ok && matches!(COREWEBVIEW2_WEB_ERROR_STATUS(e), COREWEBVIEW2_WEB_ERROR_STATUS_CANNOT_CONNECT | COREWEBVIEW2_WEB_ERROR_STATUS_TIMEOUT | COREWEBVIEW2_WEB_ERROR_STATUS_CONNECTION_ABORTED | COREWEBVIEW2_WEB_ERROR_STATUS_CONNECTION_RESET) && self.pf.borrow_mut().http_ok.remove(&format!("essai:{}", hote(&u))) { let u = u.replacen("https://", "http://", 1); let q: String = url::form_urlencoded::byte_serialize(u.as_bytes()).collect(); self.va(i, &format!("neo://nonchiffre?u={}", q.replace('+', "%20"))) } } self.sale = true }
         Msg::Icone(i) => if let Some(v) = self.t(i).and_then(|t| t.vue.as_ref()) { if let Ok(x) = v.web.cast::<ICoreWebView2_15>() { unsafe { let _ = x.GetFavicon(COREWEBVIEW2_FAVICON_IMAGE_FORMAT_PNG, &GetFaviconCompletedHandler::create(Box::new(move |_, s| { if let Some(b) = s.and_then(|s| flux(&s, 60_000)).filter(|b| b.starts_with(b"\x89PNG")) { envoie(Msg::IconeLue(i, b)) } Ok(()) }))); } } }
         Msg::IconeLue(i, d) => { if let Some(m) = crate::peint::png(&d) { let m = Rc::new(crate::peint::reduit(&m, 42)); if let Some(t) = self.t(i) { t.ico = Some(m); let (h, p) = (hote(&t.url), t.prive); if !p { self.garde_icone(&h, &d) } } } self.sale = true }
@@ -379,29 +385,29 @@ impl App {
     } }
     fn tic(&mut self) {
         thread_local! { static N: std::cell::Cell<u32> = const { std::cell::Cell::new(0) }; } let n = N.get() + 1; N.set(n);
-        // Vingt secondes après le lancement, puis une fois par jour
+        // Twenty seconds after startup, then once a day
         if n % 600 == 20 && self.st.set.maj_auto && self.st.set.accueilli && self.st.set.pare_feu != "coupe" && store::now().saturating_sub(self.st.set.maj_vue) > 86_000 { self.maj_cherche(false) }
-        if n % 2 == 0 { self.barre_bouge() }
-        // Accueil visible : l'heure et les blocs suivent, une fois par minute
+        self.plus_tic(n); if n % 2 == 0 { self.barre_bouge() }
+        // Home page visible: the clock and blocks follow, once a minute
         thread_local! { static M: std::cell::Cell<u16> = const { std::cell::Cell::new(99) }; } self.ani.borrow_mut().on = self.st.set.anim && anime_permis(); let m = heure().1; if M.replace(m) != m { if self.cur().url == "neo://accueil" { let t = self.scene.trou; self.refait(Some(t)) } if matches!(self.st.set.cadran.as_str(), "heure" | "date") { let r = self.scene.ram; self.refait(Some(r)) } }
         if n % 3 == 0 { let m = self.mo; self.pese(); if m != self.mo { let r = self.scene.ram; self.refait(Some(r)); if self.cur().url == "neo://memoire" { self.sale = true } } self.veille(); self.arret(); if self.cur().url == "neo://telechargements" { self.sale = true } }
         if self.sauve.elapsed() > Duration::from_secs(30) { self.garde_session() }
         #[cfg(feature = "essai")] self.essaie();
     }
-    fn fin(&mut self) { self.menage(); if self.plein { self.plein_ecran(false) } unsafe { let mut p = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() }; if GetWindowPlacement(self.h, &mut p).is_ok() { let r = p.rcNormalPosition; self.st.write("fenetre.json", &[r.left, r.top, r.right - r.left, r.bottom - r.top, IsZoomed(self.h).as_bool() as i32]) } } if self.st.set.wipe { self.st.clear_history(); self.efface() } self.garde_session(); self.ong.clear(); unsafe { let _ = DestroyWindow(self.h); } let u = "neo://accueil"; self.ajoute(u, None, false); }
+    fn fin(&mut self) { self.plus_ferme(); self.menage(); if self.plein { self.plein_ecran(false) } unsafe { let mut p = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() }; if GetWindowPlacement(self.h, &mut p).is_ok() { let r = p.rcNormalPosition; self.st.write("fenetre.json", &[r.left, r.top, r.right - r.left, r.bottom - r.top, IsZoomed(self.h).as_bool() as i32]) } } if self.st.set.wipe { self.st.clear_history(); self.efface() } self.garde_session(); self.ong.clear(); unsafe { let _ = DestroyWindow(self.h); } let u = "neo://accueil"; self.ajoute(u, None, false); }
     #[cfg(not(feature = "essai"))] fn note(&self, _: &str) {}
     #[cfg(feature = "essai")] fn note(&self, s: &str) { use std::io::Write; if let Some(d) = &self.essai { if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(d.join("journal.txt")) { let _ = writeln!(f, "{} {s}", store::now()); } } }
-    /// Essais : « essai/ordres.txt » contient des ordres de l'interface, une « capture nom » ou « js code ».
+    /// Trials: "essai/ordres.txt" holds interface orders, a "capture name" or "js code".
     #[cfg(feature = "essai")] fn essaie(&mut self) {
         let Some(d) = self.essai.clone() else { return }; let f = d.join("ordres.txt"); let Ok(s) = std::fs::read_to_string(&f) else { return }; if s.trim().is_empty() { return } let _ = std::fs::write(&f, "");
         for l in s.lines().map(str::trim).filter(|l| !l.is_empty()) { self.note(&format!("> {l}")); let (o, a) = l.split_once(' ').unwrap_or((l, "")); let nom: String = a.chars().filter(|c| c.is_alphanumeric()).collect(); match o {
             "capture" => self.capture(&d.join(format!("{nom}.png"))), "interface" => self.photo(&d.join(format!("{nom}.png"))),
             "survol" | "clic" => { let v: Vec<f32> = a.split(' ').filter_map(|v| v.parse().ok()).collect(); if v.len() == 2 { self.souris(Sou::Bouge, v[0], v[1]); if o == "clic" { self.souris(Sou::Bas, v[0], v[1]); self.souris(Sou::Haut, v[0], v[1]) } } } "agit" => self.agit(&a.replacen(' ', "\t", 1)), "tape" => { self.champ(); unsafe { let _ = SetWindowTextW(self.edit, &w(a)); } self.suggere(a) }
-            // « taille 800 600 volet » : dimensions logiques de la fenêtre, puis du volet
+            // "taille 800 600 panel": logical size of the window, then of the panel
             "taille" => { let v: Vec<f32> = a.split(' ').filter_map(|v| v.parse().ok()).collect(); if v.len() >= 2 { let k = self.k(); if let Some(x) = v.get(2) { if matches!(self.st.set.volet.as_str(), "haut" | "bas") { self.st.set.volet_h = *x } else { self.st.set.volet_l = *x } } unsafe { let _ = SetWindowPos(self.h, None, 0, 0, (v[0] * k) as i32, (v[1] * k) as i32, SWP_NOMOVE | SWP_NOZORDER); } self.refait(None) } }
             "js" => { let x = self.cur().vue.as_ref().map(|v| v.web.clone()); let d = d.clone(); if let Some(x) = x { unsafe { let _ = x.ExecuteScript(&w(a), &ExecuteScriptCompletedHandler::create(Box::new(move |_, r| { use std::io::Write; if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(d.join("journal.txt")) { let _ = writeln!(f, "= {}", r.chars().take(3000).collect::<String>()); } Ok(()) }))); } } }
             "cible" => if let Some(x) = self.cur().vue.as_ref().and_then(|v| v.web.cast::<ICoreWebView2_19>().ok()) { unsafe { let _ = x.SetMemoryUsageTargetLevel(if a == "basse" { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL }); } }
-            // Relance ce même programme, pour comparer des réglages du moteur
+            // Restarts this same program, to compare engine settings
             "relance" => { if let Ok(p) = std::env::current_exe() { let _ = std::process::Command::new(p).env("SOUFFLE_ATTEND", "1").spawn(); } envoie(Msg::Fin) }
             "barre" => unsafe { let mut i = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() }; let _ = GetMonitorInfoW(MonitorFromWindow(self.h, MONITOR_DEFAULTTONEAREST), &mut i); let mut r = RECT::default(); if let Ok(t) = FindWindowW(w!("Shell_TrayWnd"), None) { let _ = GetWindowRect(t, &mut r); } let mut d = APPBARDATA { cbSize: size_of::<APPBARDATA>() as u32, ..Default::default() }; let e = SHAppBarMessage(ABM_GETSTATE, &mut d); self.note(&format!("ecran {:?} travail {:?} barre {:?} etat {e} visible {} marge {}", i.rcMonitor, i.rcWork, r, IsWindowVisible(FindWindowW(w!("Shell_TrayWnd"), None).unwrap_or_default()).as_bool(), barre(&i))) },
             "etat" => { self.pese(); let v: Vec<String> = self.ong.iter().map(|t| format!("{}{} {} {:.60}", t.id, if t.id == self.act { "*" } else { "" }, if t.vue.is_none() { "dechargee" } else if t.gele { "gelee" } else { "vive" }, t.url)).collect(); self.note(&format!("memoire {} Mo, engagee {} Mo {:?}\n  {}", self.mo, self.engage, self.mem, v.join("\n  "))) }
@@ -409,27 +415,27 @@ impl App {
     }
 }
 
-fn titre_interne(u: &str) -> String { match u.trim_start_matches("neo://").split(['?', '/']).next().unwrap_or("") { "accueil" => "Accueil".into(), "bienvenue" => "Bienvenue".into(), "boutons" => "Boutons du volet".into(), "reglages" => "Réglages".into(), "historique" => "Historique".into(), "favoris" => "Favoris".into(), "telechargements" => "Téléchargements".into(), "memoire" => "Mémoire".into(), "parefeu" => "Pare-feu".into(), "importer" => "Reprendre un navigateur".into(), "motsdepasse" => "Mots de passe".into(), "imprimer" => "Imprimer".into(), "nonchiffre" => "Connexion non chiffrée".into(), _ => hote(u) } }
+fn titre_interne(u: &str) -> String { match u.trim_start_matches("neo://").split(['?', '/']).next().unwrap_or("") { "accueil" => "Accueil".into(), "bienvenue" => "Bienvenue".into(), "boutons" => "Boutons du volet".into(), "reglages" => "Réglages".into(), "historique" => "Historique".into(), "favoris" => "Favoris".into(), "telechargements" => "Téléchargements".into(), "memoire" => "Mémoire".into(), "parefeu" => "Pare-feu".into(), "importer" => "Reprendre un navigateur".into(), "motsdepasse" => "Mots de passe".into(), "imprimer" => "Imprimer".into(), "nonchiffre" => "Connexion non chiffrée".into(), "droits" => "Autorisations des sites".into(), "extensions" => "Extensions".into(), _ => hote(u) } }
 fn copie(h: HWND, s: &str) { unsafe { let v: Vec<u16> = s.encode_utf16().chain([0]).collect(); if OpenClipboard(Some(h)).is_err() { return } let _ = EmptyClipboard(); if let Ok(m) = GlobalAlloc(GMEM_MOVEABLE, v.len() * 2) { let p = GlobalLock(m) as *mut u16; if !p.is_null() { std::ptr::copy_nonoverlapping(v.as_ptr(), p, v.len()); let _ = GlobalUnlock(m); let _ = SetClipboardData(13, Some(HANDLE(m.0))); } } let _ = CloseClipboard(); } }
 fn flux(s: &IStream, max: usize) -> Option<Vec<u8>> { let mut v = vec![]; let mut b = [0u8; 8192]; loop { let mut n = 0u32; if unsafe { s.Read(b.as_mut_ptr() as _, b.len() as u32, Some(&mut n)) }.is_err() || n == 0 { break } v.extend_from_slice(&b[..n as usize]); if v.len() > max { return None } } Some(v) }
 fn image(x: &ICoreWebView2, f: &std::path::Path) { unsafe { if let Ok(s) = SHCreateStreamOnFileEx(&w(&f.to_string_lossy()), (STGM_CREATE | STGM_WRITE).0, 0x80, true, None) { let g = s.clone(); let _ = x.CapturePreview(COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, &s, &CapturePreviewCompletedHandler::create(Box::new(move |_| { let _ = g.Commit(STGC_DEFAULT); Ok(()) }))); } } }
 
 fn raccourci(k: u32) -> Option<&'static str> { let bas = |v: VIRTUAL_KEY| unsafe { GetKeyState(v.0 as i32) } < 0; let (ctrl, maj, alt) = (bas(VK_CONTROL), bas(VK_SHIFT), bas(VK_MENU)); Some(match (ctrl, maj, alt, k) { (true, false, false, 0x54) => "new", (true, true, false, 0x4E) => "private", (true, false, false, 0x57 | 0x73) => "close-tab", (true, true, false, 0x54) => "reopen", (true, false, false, 9) => "suite", (true, true, false, 9) => "avant", (true, false, false, 0x4C) | (false, false, false, 0x75) => "address", (true, false, false, 0x46) => "find-open", (true, false, false, 0x44) => "star", (true, false, false, 0x48) => "history", (true, false, false, 0x4A) => "downloads", (true, true, false, 0x4F) => "bookmarks", (true, false, false, 0x53) => "save", (true, false, false, 0x50) => "print", (true, _, false, 0xBB | 0x6B) => "zoom+", (true, _, false, 0xBD | 0x6D) => "zoom-", (true, _, false, 0x30 | 0x60) => "zoom0", (false, false, false, 0x74) | (true, false, false, 0x52) => "reload", (false, false, false, 0x77) => "reader", (false, false, false, 0x78) => "side", (false, false, false, 0x7A) => "fullscreen", (false, false, false, 0x7B) | (true, true, false, 0x49) => "dev", (false, false, true, 0x25) => "back", (false, false, true, 0x27) => "fwd", (false, false, true, 0x24) => "home", (false, false, false, 0x1B) => "echap", _ => return None }) }
-/// Raccourcis, où que soit le focus.
+/// Shortcuts, wherever the focus is.
 fn touches(c: &ICoreWebView2Controller) -> R<()> { unsafe { let mut j = 0i64; c.add_AcceleratorKeyPressed(&AcceleratorKeyPressedEventHandler::create(Box::new(|_, a| {
     let Some(a) = a else { return Ok(()) }; let (mut g, mut k) = (COREWEBVIEW2_KEY_EVENT_KIND::default(), 0u32); a.KeyEventKind(&mut g)?; a.VirtualKey(&mut k)?; if g != COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN && g != COREWEBVIEW2_KEY_EVENT_KIND_SYSTEM_KEY_DOWN { return Ok(()) }
     let Some(o) = raccourci(k) else { return Ok(()) }; if o == "echap" { envoie(Msg::Touche(o)); return Ok(()) }
     a.SetHandled(true)?; envoie(Msg::Touche(o)); Ok(())
 })), &mut j) } }
 
-/// Relie une page neuve au pare-feu, aux réglages de sécurité et à la file de messages.
+/// Connects a new page to the firewall, the security settings and the message queue.
 fn branche(id: u64, c: &ICoreWebView2Controller, web: &ICoreWebView2, env: Option<ICoreWebView2Environment>, pf: Rc<RefCell<PareFeu>>, set: &Settings) -> R<()> { unsafe {
     let mut j = 0i64; let s = web.Settings()?;
-    // Une page ne parle jamais à Souffle : ni messages, ni objets de l'hôte
+    // A page never talks to Souffle: no messages, no host objects
     s.SetIsWebMessageEnabled(false)?; s.SetAreHostObjectsAllowed(false)?; s.SetIsStatusBarEnabled(true)?;
-    if let Ok(s) = s.cast::<ICoreWebView2Settings4>() { let _ = s.SetIsPasswordAutosaveEnabled(set.passwords); let _ = s.SetIsGeneralAutofillEnabled(set.passwords); } if let Ok(s) = s.cast::<ICoreWebView2Settings8>() { let _ = s.SetIsReputationCheckingRequired(true); }
+    if let Ok(s) = s.cast::<ICoreWebView2Settings4>() { let _ = s.SetIsPasswordAutosaveEnabled(false); let _ = s.SetIsGeneralAutofillEnabled(false); } if let Ok(s) = s.cast::<ICoreWebView2Settings8>() { let _ = s.SetIsReputationCheckingRequired(true); }
     if let Ok(p) = web.cast::<ICoreWebView2_13>().and_then(|x| x.Profile()) { let _ = p.SetPreferredColorScheme(if set.dark { COREWEBVIEW2_PREFERRED_COLOR_SCHEME_DARK } else { COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT }); if let Ok(p) = p.cast::<ICoreWebView2Profile3>() { let _ = p.SetPreferredTrackingPreventionLevel(COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_BALANCED); } }
-    // Pare-feu : toutes les requêtes, celles des Workers comprises
+    // Firewall: every request, including those of Workers
     let tout = w!("*"); if web.cast::<ICoreWebView2_22>().and_then(|x| x.AddWebResourceRequestedFilterWithRequestSourceKinds(tout, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL, COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL)).is_err() { web.AddWebResourceRequestedFilter(tout, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)?; }
     let f = pf.clone(); web.add_WebResourceRequested(&WebResourceRequestedEventHandler::create(Box::new(move |_, a| { let Some(a) = a else { return Ok(()) }; let r = a.Request()?; let u = lis!(|p: &mut PWSTR| r.Uri(p)); let mut k = COREWEBVIEW2_WEB_RESOURCE_CONTEXT::default(); let _ = a.ResourceContext(&mut k);
         if f.borrow_mut().demande(id, &u, k == COREWEBVIEW2_WEB_RESOURCE_CONTEXT_IMAGE).is_err() { if let Some(e) = &env { let r = e.CreateWebResourceResponse(None, 403, w!("Bloque par Souffle"), w!("Access-Control-Allow-Origin: *"))?; a.SetResponse(&r)?; } } Ok(()) })), &mut j)?;
@@ -444,13 +450,14 @@ fn branche(id: u64, c: &ICoreWebView2Controller, web: &ICoreWebView2, env: Optio
     web.add_ContainsFullScreenElementChanged(&ContainsFullScreenElementChangedEventHandler::create(Box::new(move |_, _| { envoie(Msg::Plein(id)); Ok(()) })), &mut j)?;
     web.add_ProcessFailed(&ProcessFailedEventHandler::create(Box::new(move |_, a| { if let Some(a) = a { let mut k = COREWEBVIEW2_PROCESS_FAILED_KIND::default(); let _ = a.ProcessFailedKind(&mut k); if matches!(k, COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED | COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED) { envoie(Msg::Mort(id)) } } Ok(()) })), &mut j)?;
     web.add_WindowCloseRequested(&WindowCloseRequestedEventHandler::create(Box::new(move |_, _| { envoie(Msg::Ferme(id)); Ok(()) })), &mut j)?;
-    // Fenêtres surgissantes : seulement après un geste, et reliées à leur page d'origine (connexions Google, PayPal…)
+    // Popups: only after a user gesture, and linked to their opener (Google, PayPal sign-ins…)
     web.add_NewWindowRequested(&NewWindowRequestedEventHandler::create(Box::new(move |_, a| { if let Some(a) = a { a.SetHandled(true)?; if oui!(|b: &mut BOOL| a.IsUserInitiated(b)) { let fond = GetKeyState(VK_CONTROL.0 as i32) < 0 || GetKeyState(VK_MBUTTON.0 as i32) < 0; let d = a.GetDeferral()?; envoie(Msg::Nouvelle(id, a, d, !fond)) } else { envoie(Msg::Dire("Fenêtre surgissante bloquée".into())) } } Ok(()) })), &mut j)?;
     if let Ok(x) = web.cast::<ICoreWebView2_15>() { let _ = x.add_FaviconChanged(&FaviconChangedEventHandler::create(Box::new(move |_, _| { envoie(Msg::Icone(id)); Ok(()) })), &mut j); }
     if let Ok(x) = web.cast::<ICoreWebView2_8>() { let _ = x.add_IsDocumentPlayingAudioChanged(&IsDocumentPlayingAudioChangedEventHandler::create(Box::new(move |_, _| { envoie(Msg::Son(id)); Ok(()) })), &mut j); }
     if let Ok(x) = web.cast::<ICoreWebView2_4>() { let _ = x.add_DownloadStarting(&DownloadStartingEventHandler::create(Box::new(move |_, a| { if let Some(o) = a.and_then(|a| a.DownloadOperation().ok()) { envoie(Msg::Charge(o)) } Ok(()) })), &mut j); }
+    plus::ecoute_droits(id, web)?;
     c.add_GotFocus(&FocusChangedEventHandler::create(Box::new(|_, _| { envoie(Msg::Touche("ui:ferme")); Ok(()) })), &mut j)?;
-    web.AddScriptToExecuteOnDocumentCreated(&w(include_str!("listes.js")), None)?;
+    web.AddScriptToExecuteOnDocumentCreated(&w(include_str!("lists.js")), None)?;
     if let Ok(c) = c.cast::<ICoreWebView2Controller2>() { let _ = c.SetDefaultBackgroundColor(COREWEBVIEW2_COLOR { A: 255, R: 255, G: 255, B: 255 }); }
     touches(c)
 } }

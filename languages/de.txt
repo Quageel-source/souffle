@@ -506,3 +506,157 @@ GitHub ne répond pas, ou aucune version n’est publiée	GitHub antwortet nicht
 Le téléchargement a échoué	Der Download ist fehlgeschlagen
 Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé	Die Datei stimmt nicht mit der Prüfsumme überein: nichts wurde installiert
 page	Seite
+Ajouter une extension	Erweiterung hinzufügen
+Allemand	Deutsch
+Anglais	Englisch
+Arabe	Arabisch
+Arrêter la traduction	Übersetzung anhalten
+Aucun choix enregistré	Keine gespeicherte Auswahl
+Aucun site n’a d’autorisation permanente.	Keine Website hat eine dauerhafte Berechtigung.
+Aucune extension	Keine Erweiterungen
+Aucune pour ce site	Keine für diese Website
+Aucune traduction disponible pour cette langue	Für diese Sprache ist keine Übersetzung verfügbar
+Autorisations	Berechtigungen
+Autorisations des sites	Website-Berechtigungen
+Autoriser les extensions	Erweiterungen erlauben
+Autoriser les extensions ?	Erweiterungen erlauben?
+Une extension peut lire et modifier les pages que tu ouvres, et utiliser le réseau sans passer par le pare-feu de Souffle. N’ajoute que celles dont tu connais l’auteur.	Eine Erweiterung kann die geöffneten Seiten lesen und ändern und das Netz an der Firewall von Souffle vorbei nutzen. Füge nur solche hinzu, deren Autor du kennst.
+Elles prennent aussi de la mémoire.	Sie brauchen außerdem Speicher.
+Autorisé	Erlaubt
+autorisé	erlaubt
+Refusé	Verweigert
+refusé	verweigert
+Bulgare	Bulgarisch
+Caméra	Kamera
+Caméra, micro, position, notifications	Kamera, Mikrofon, Standort, Benachrichtigungen
+Capteurs	Sensoren
+Catalan	Katalanisch
+Ce fichier ne contient pas une extension lisible	Diese Datei enthält keine lesbare Erweiterung
+Ce moteur est trop ancien pour les extensions	Diese Engine ist zu alt für Erweiterungen
+Cette fois	Dieses Mal
+Cette page est déjà dans ta langue	Diese Seite ist bereits in deiner Sprache
+Cette page ne peut pas être traduite	Diese Seite kann nicht übersetzt werden
+Chinois	Chinesisch
+Choisis un fichier zip ou crx fourni par son auteur, ou le manifest.json d’un dossier.	Wähle eine zip- oder crx-Datei des Autors oder die manifest.json eines Ordners.
+Coréen	Koreanisch
+Coupé, tous les sites sont refusés sans te déranger	Ausgeschaltet werden alle Websites ohne Nachfrage abgelehnt
+Danois	Dänisch
+Dans ce coffre, chiffré avec ton compte Windows	In diesem Tresor, mit deinem Windows-Konto verschlüsselt
+Dans la fenêtre de Windows, choisis Souffle pour HTTP et HTTPS	Wähle im Windows-Fenster Souffle für HTTP und HTTPS
+Droits demandés : {}	Angeforderte Berechtigungen: {}
+Désactivées tant que tu ne les autorises pas	Aus, bis du sie erlaubst
+EasyList, EasyPrivacy et Liste FR, relues tous les quatre jours	EasyList, EasyPrivacy und Liste FR, alle vier Tage aktualisiert
+{#} domaines, relues {}	{} Domains, aktualisiert {}
+Elle pourra lire et modifier toutes les pages.	Sie kann alle Seiten lesen und ändern.
+Elles échappent en partie au pare-feu et prennent de la mémoire	Sie umgehen teilweise die Firewall und brauchen Speicher
+Espagnol	Spanisch
+Estonien	Estnisch
+Extensions	Erweiterungen
+Extensions autorisées	Erweiterungen erlaubt
+Extensions coupées	Erweiterungen ausgeschaltet
+Extension (zip, crx, manifest.json)	Erweiterung (zip, crx, manifest.json)
+Favoris triés par nom	Favoriten nach Namen sortiert
+Finnois	Finnisch
+Français	Französisch
+Garder	Behalten
+Garder ce mot de passe ?	Dieses Passwort behalten?
+Grec	Griechisch
+Gérer	Verwalten
+Hindi	Hindi
+Hongrois	Ungarisch
+Hors dossier	Ohne Ordner
+Hébreu	Hebräisch
+Indonésien	Indonesisch
+Italien	Italienisch
+Jamais ici	Hier nie
+Japonais	Japanisch
+La traduction n’a pas pu démarrer	Die Übersetzung konnte nicht starten
+La traduction s’est interrompue	Die Übersetzung wurde unterbrochen
+Le Chrome Web Store n’est pas accessible depuis Souffle, et les extensions n’ont pas d’icône dans la barre : le bouton Ouvrir montre leur page. Les pages privées n’en chargent aucune.	Der Chrome Web Store ist in Souffle nicht verfügbar, und Erweiterungen haben kein Symbol in der Leiste: Öffnen zeigt ihre Seite. Private Seiten laden keine.
+Le moteur a refusé cette extension	Die Engine hat diese Erweiterung abgelehnt
+Le téléchargement a échoué. Réessaie plus tard.	Der Download ist fehlgeschlagen. Versuche es später erneut.
+Les listes n’ont pas pu être relues : les anciennes restent actives	Die Listen konnten nicht aktualisiert werden: die alten bleiben aktiv
+Listes du bloqueur à jour	Blocker-Listen aktuell
+Listes publiques du bloqueur	Öffentliche Blocker-Listen
+L’extension n’a pas pu être copiée	Die Erweiterung konnte nicht kopiert werden
+Mettre à jour	Aktualisieren
+Mettre à jour le mot de passe ?	Passwort aktualisieren?
+Micro	Mikrofon
+Mise à jour en cours…	Wird aktualisiert…
+Mot de passe gardé dans le coffre	Passwort im Tresor gespeichert
+Mots de passe jamais proposés	Passwörter, die nie angeboten werden
+Navigateur par défaut	Standardbrowser
+Nom du dossier, puis Entrée	Ordnername, dann Enter
+Notifications	Benachrichtigungen
+Nouveau dossier	Neuer Ordner
+Nouveau nom du dossier, puis Entrée	Neuer Ordnername, dann Enter
+Néerlandais	Niederländisch
+Ouvre d’abord une page web pour démarrer l’extension	Öffne zuerst eine Webseite, um die Erweiterung zu starten
+Ouvre une page web pour la traduire	Öffne eine Webseite, um sie zu übersetzen
+Page traduite : {} → {}	Seite übersetzt: {} → {}
+Pas maintenant	Nicht jetzt
+Persan	Persisch
+Peuvent demander	Dürfen fragen
+Polices installées	Installierte Schriften
+Polonais	Polnisch
+Portugais	Portugiesisch
+Position	Standort
+Presse-papiers	Zwischenablage
+Pris en compte au prochain chargement de la page	Gilt ab dem nächsten Laden der Seite
+Pris en compte au prochain lancement de Souffle	Gilt ab dem nächsten Start von Souffle
+Ranger	Einordnen
+Refuser	Ablehnen
+Renommer	Umbenennen
+Replier	Einklappen
+Revenir au texte d’origine	Zurück zum Originaltext
+Roumain	Rumänisch
+Russe	Russisch
+Sera chargée avec la prochaine page web	Wird mit der nächsten Webseite geladen
+Slovaque	Slowakisch
+Slovène	Slowenisch
+Souffle ouvre les liens de Windows	Souffle öffnet die Links von Windows
+Supprimer	Löschen
+Supprimer le dossier « {} » ?	Ordner „{}“ löschen?
+Ses favoris sont gardés, dans le dossier au-dessus.	Seine Favoriten bleiben im übergeordneten Ordner erhalten.
+Suédois	Schwedisch
+Tchèque	Tschechisch
+Texte d’origine rétabli	Originaltext wiederhergestellt
+Thaï	Thailändisch
+Toujours	Immer
+Traduction arrêtée	Übersetzung angehalten
+Traduction des pages	Seitenübersetzung
+Sur ce PC, sans envoyer le texte des pages	Auf diesem PC, ohne den Seitentext zu senden
+{#} langues, {#} Mo sur ce PC	{} Sprachen, {} MB auf diesem PC
+Traduction en cours : clique pour l’arrêter	Übersetzung läuft: zum Anhalten klicken
+Traductions supprimées de ce PC	Übersetzungen von diesem PC entfernt
+Traduire	Übersetzen
+Traduire la page	Seite übersetzen
+Traduire la page, ou revenir à l’original	Seite übersetzen oder zum Original zurück
+Traduire {} → {} ?	{} → {} übersetzen?
+Souffle doit d’abord télécharger environ {} Mo auprès de Mozilla et de npm, une seule fois.	Souffle muss zuerst einmalig etwa {} MB von Mozilla und npm laden.
+La traduction se fait ensuite sur ce PC : le texte des pages n’est envoyé à personne.	Übersetzt wird danach auf diesem PC: Der Seitentext wird an niemanden gesendet.
+Trier par nom	Nach Namen sortieren
+Turc	Türkisch
+Téléchargement de la traduction…	Übersetzung wird geladen…
+Téléchargements multiples	Mehrere Downloads
+Ukrainien	Ukrainisch
+Une page doit toujours demander. Les choix que tu fais « toujours » sont listés ici, et tu peux revenir dessus.	Eine Seite muss immer fragen. Was du mit „Immer“ entscheidest, steht hier und lässt sich ändern.
+Version {}	Version {}
+Vietnamien	Vietnamesisch
+Windows a refusé l’inscription de Souffle	Windows hat die Anmeldung von Souffle abgelehnt
+Windows te demandera de confirmer	Windows bittet dich um Bestätigung
+Choisir Souffle	Souffle wählen
+veut connaître ta position	möchte deinen Standort wissen
+veut lire les capteurs de mouvement	möchte die Bewegungssensoren lesen
+veut lire ton presse-papiers	möchte deine Zwischenablage lesen
+veut télécharger plusieurs fichiers	möchte mehrere Dateien herunterladen
+veut t’envoyer des notifications	möchte dir Benachrichtigungen senden
+veut utiliser ta caméra	möchte deine Kamera nutzen
+veut utiliser ton micro	möchte dein Mikrofon nutzen
+veut voir la liste de tes polices	möchte deine Schriftenliste sehen
+veut placer des fenêtres sur tes écrans	möchte Fenster auf deinen Bildschirmen platzieren
+{#} choix enregistrés	{} gespeicherte Auswahlen
+Écrans	Bildschirme
+1 favori	1 Favorit
+Ajouter « {} » {} ?	„{}“ {} hinzufügen?
+Retirer « {} » ?	„{}“ entfernen?

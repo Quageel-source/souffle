@@ -1,4 +1,4 @@
-//! Réglages, favoris, historique, session et stockage local, sur disque.
+//! Settings, bookmarks, history, session and local storage, on disk.
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, path::PathBuf};
 
@@ -16,7 +16,6 @@ pub struct Settings {
     pub restore: bool,
     pub adblock: bool,
     pub scripts: bool,
-    pub passwords: bool,
     pub live_max: u32,
     pub images: bool,
     pub keep_history: bool,
@@ -46,21 +45,28 @@ pub struct Settings {
     pub acc_cadran: bool,
     pub acc_reprendre: bool,
     pub acc_etat: bool,
+    pub listes: bool,
+    pub listes_vue: u64,
+    pub retenir: bool,
+    pub mdp_jamais: Vec<String>,
+    pub droits_non: Vec<String>,
+    pub fav_ouverts: Vec<String>,
+    pub extensions: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
         Settings {
             dark: false, accent: "#3e547d".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 64.0, engine: "duckduckgo".into(), home: "neo://accueil".into(),
-            restore: true, adblock: true, scripts: true, passwords: false, live_max: 3, images: true, keep_history: true,
-            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), maj_auto: true, maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true,
+            restore: true, adblock: true, scripts: true, live_max: 3, images: true, keep_history: true,
+            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), maj_auto: true, maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false,
         }
     }
 }
 pub fn outils_defaut() -> Vec<String> { ["new", "private", "home", "downloads", "history", "settings"].map(String::from).to_vec() }
 impl Settings {
-    /// Adresse ouverte à la place de l'accueil : « moteur » suit le moteur de recherche choisi.
+    /// Address opened instead of the home page: "moteur" follows the chosen search engine.
     pub fn accueil(&self) -> String { if self.home == "moteur" { racine(&self.engine).into() } else { self.home.clone() } }
-    /// Page d'accueil restée telle quelle : inutile de la garder dans la session, le prochain lancement l'ouvrira.
+    /// Home page left as it was: no need to keep it in the session, the next start will open it.
     pub fn est_accueil(&self, u: &str) -> bool {
         let a = self.accueil(); if u == a { return true } let (Ok(a), Ok(u)) = (url::Url::parse(&a), url::Url::parse(u)) else { return false };
         let h = |u: &url::Url| u.host_str().unwrap_or("").trim_start_matches("www.").to_string(); self.home == "moteur" && h(&a) == h(&u) && u.path().len() <= 5 && !u.query_pairs().any(|(k, _)| k == "q" || k == "query" || k == "search")
@@ -84,7 +90,13 @@ pub fn search_on(engine: &str, q: &str) -> String {
     }
 }
 #[derive(Serialize, Deserialize, Clone)]
-pub struct Bookmark { pub url: String, pub title: String }
+pub struct Bookmark { pub url: String, pub title: String, #[serde(default, skip_serializing_if = "String::is_empty")] pub dossier: String }
+/// Choice kept for a site: "camera", "micro", "lieu"…
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
+pub struct Droit { pub site: String, pub quoi: String, pub oui: bool }
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct Extension { pub id: String, pub nom: String, pub version: String, pub dossier: String, pub page: String, pub actif: bool, pub retire: bool }
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Visit { pub url: String, pub title: String, pub t: u64 }
 #[derive(Serialize, Deserialize, Clone)]
@@ -117,9 +129,9 @@ impl Store {
         let _ = std::fs::create_dir_all(&dir);
         let mut s = Store { dir, ..Default::default() };
         s.set = s.read("reglages.json").unwrap_or_default();
-        // Première version : l'orange était la couleur par défaut, le bleu du logo le remplace une seule fois
+        // First version: orange was the default color, the blue of the logo replaces it once
         if s.read::<serde_json::Value>("reglages.json").is_some_and(|v| v.get("rev").is_none()) && s.set.accent == "#c2571a" { s.set.accent = "#3e547d".into() }
-        // Profil d'avant le parcours de premier lancement : déjà configuré
+        // Profile older than the first-run tour: already configured
         if s.read::<serde_json::Value>("reglages.json").is_some_and(|v| v.get("accueilli").is_none()) { s.set.accueilli = true }
         if s.set.rev < 2 { s.set.rev = 2; if s.set.sleep_min == 5 { s.set.sleep_min = 2 } }
         s.marks = s.read("favoris.json").unwrap_or_default();
@@ -131,7 +143,7 @@ impl Store {
         serde_json::from_slice(&crate::sec::open(std::fs::read(self.dir.join(f)).ok()?)?).ok()
     }
     pub fn write<T: Serialize>(&self, f: &str, v: &T) {
-        // écriture atomique : jamais de fichier à moitié écrit
+        // atomic write: never a half-written file
         if let Ok(b) = serde_json::to_vec(v) {
             let b = crate::sec::seal(b);
             let tmp = self.dir.join(format!("{f}.tmp"));
@@ -153,6 +165,8 @@ impl Store {
     pub fn oublie(&mut self, u: &str) { self.hist.retain(|v| v.url != u); self.hist_dirty = true; self.flush() }
     pub fn range_historique(&mut self) { self.hist.sort_by_key(|h| h.t); let n = self.hist.len().saturating_sub(4000); self.hist.drain(..n); self.hist_dirty = true; self.flush() }
     pub fn clear_history(&mut self) { self.hist.clear(); self.hist_dirty = true; self.flush() }
+    /// Bookmark folders, in alphabetical order, parents included.
+    pub fn dossiers(&self) -> Vec<String> { let mut v = std::collections::BTreeSet::new(); for m in &self.marks { let mut c = String::new(); for p in m.dossier.split(crate::import::SEP).filter(|p| !p.is_empty()) { c = crate::import::sous(&c, p); v.insert(c.clone()); } } let mut v: Vec<String> = v.into_iter().collect(); v.sort_by_key(|d| d.to_lowercase()); v }
     pub fn is_marked(&self, url: &str) -> bool { self.marks.iter().any(|b| b.url == url) }
 }
 

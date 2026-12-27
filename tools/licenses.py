@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rassemble les licences des bibliothèques livrées avec Souffle."""
+"""Gathers the licenses of the libraries shipped with Souffle."""
 import json, pathlib, subprocess, sys
 d = json.loads(subprocess.run(['cargo', 'metadata', '--format-version', '1', '--locked', '--filter-platform', 'x86_64-pc-windows-gnu'], capture_output=True, text=True, check=True).stdout)
 print("Souffle utilise ces bibliothèques. / Souffle uses these libraries.\n")
