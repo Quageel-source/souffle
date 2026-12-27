@@ -24,6 +24,8 @@ The engine itself is still Microsoft's: what it sends follows your Windows priva
 
 Download `Installer-Souffle.exe` from the [releases](../../releases) and run it. No administrator rights are needed.
 
+It works on Windows 10 and 11. The same installer holds the x64 and ARM64 versions and picks the one made for your PC, for updates too. The ARM64 version is new and has not been tested on a real ARM PC yet: if it does not start, the x64 version is installed in its place.
+
 The file is not signed, so Windows may show a warning the first time you start it.
 
 ## What it does
@@ -73,7 +75,7 @@ The WebView2 engine follows the Windows settings.
 
 ## Build
 
-From Linux, with Rust, the `x86_64-pc-windows-gnu` target, mingw-w64, NSIS and Python 3:
+From Linux, with Rust and its `x86_64-pc-windows-gnu` and `aarch64-pc-windows-gnullvm` targets, mingw-w64, LLVM, NSIS, Python 3, and `pip install ziglang cargo-zigbuild` for ARM64:
 
 ```sh
 tools/build.sh

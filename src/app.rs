@@ -67,7 +67,9 @@ pub fn lance() {
     sec::harden();
     #[cfg(feature = "essai")] if std::env::var_os("SOUFFLE_ATTEND").is_some() { std::thread::sleep(Duration::from_secs(5)) }
     // The installer registers Souffle with Windows, or removes that registration
-    let arg = std::env::args().nth(1).unwrap_or_default(); match arg.as_str() { "--enregistre" => { crate::lien::enregistre(); return } "--oublie" => return crate::lien::oublie(), _ => {} } let lien = crate::lien::recu(&arg);
+    let arg = std::env::args().nth(1).unwrap_or_default(); match arg.as_str() { "--enregistre" => { crate::lien::enregistre(); return } "--oublie" => return crate::lien::oublie(),
+        // The installer asks whether this build runs on this PC, before keeping it
+        "--controle" => { let mut v = PWSTR::null(); unsafe { let _ = GetAvailableCoreWebView2BrowserVersionString(PCWSTR::null(), &mut v); } std::process::exit(0) } _ => {} } let lien = crate::lien::recu(&arg);
     // Souffle restarting itself: the previous window and its engine leave first
     if arg == "--relance" { for _ in 0..100 { if unsafe { FindWindowW(w!("Souffle"), None) }.is_err() { break } std::thread::sleep(Duration::from_millis(100)) } std::thread::sleep(Duration::from_millis(1500)) }
     // Single instance: the window already open comes back to the front

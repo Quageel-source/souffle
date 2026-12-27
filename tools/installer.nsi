@@ -1,8 +1,18 @@
 ; Souffle installer: a single file, no administrator rights.
-; makensis -DVERSION=x.y.z -DSOURCE=folder -DSORTIE=file.exe tools/installer.nsi
-Target amd64-unicode
+; It holds the x64 and ARM64 builds and installs the one made for this PC, so an update can never be the wrong one.
+; makensis -DVERSION=x.y.z -DSOURCE=folder -DARM=folder -DSORTIE=file.exe tools/installer.nsi
+; The installer itself is 32-bit: the only kind that starts on every Windows 10 and 11, ARM included
+Target x86-unicode
 !include MUI2.nsh
 !include FileFunc.nsh
+!include LogicLib.nsh
+!include x64.nsh
+; -DESSAI_ARM: takes the ARM path on any PC, to test the way back to x64
+!ifdef ESSAI_ARM
+!define SurArm '1 = 1'
+!else
+!define SurArm '${IsNativeARM64}'
+!endif
 ; /MAJ: started by Souffle to update itself, waits for it to close then reopens it
 Var Maj
 Name "Souffle"
@@ -94,8 +104,20 @@ Section "Souffle"
   Goto +2
   Call attendFermeture
   SetOutPath "$INSTDIR"
-  File "${SOURCE}/Souffle.exe"
-  File "${SOURCE}/WebView2Loader.dll"
+  StrCpy $2 1
+  ${If} ${SurArm}
+    File "${ARM}/Souffle.exe"
+    File "${ARM}/WebView2Loader.dll"
+    ; If this build does not start here, the x64 one takes its place
+    ClearErrors
+    ExecWait '"$INSTDIR\Souffle.exe" --controle' $2
+    IfErrors 0 +2
+    StrCpy $2 1
+  ${EndIf}
+  ${If} $2 != 0
+    File "${SOURCE}/Souffle.exe"
+    File "${SOURCE}/WebView2Loader.dll"
+  ${EndIf}
   File "${SOURCE}/LICENCE.txt"
   File "${SOURCE}/LICENCES-TIERS.txt"
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
@@ -108,7 +130,7 @@ Section "Souffle"
   WriteRegStr HKCU "${DESINSTALLE}" "DisplayIcon" "$INSTDIR\Souffle.exe"
   WriteRegStr HKCU "${DESINSTALLE}" "UninstallString" '"$INSTDIR\Desinstaller.exe"'
   WriteRegStr HKCU "${DESINSTALLE}" "InstallLocation" "$INSTDIR"
-  WriteRegDWORD HKCU "${DESINSTALLE}" "EstimatedSize" 2600
+  WriteRegDWORD HKCU "${DESINSTALLE}" "EstimatedSize" 3100
   WriteRegDWORD HKCU "${DESINSTALLE}" "NoModify" 1
   WriteRegDWORD HKCU "${DESINSTALLE}" "NoRepair" 1
 SectionEnd
