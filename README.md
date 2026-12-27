@@ -31,6 +31,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 ## What it does
 
 - **Tab groups**: pages opened from the same page stay together. A folded group becomes a tile with its first icons and a counter; one click unfolds it. Give it a name and a color, or put all its pages to sleep at once. Drop a page on a group to add it, or group everything by site.
+- **Spaces**: personal, work, games… each with its own pages, groups, colors and background. Switch with one click or Ctrl+Alt+→. Spaces share the same cookies and history: they tidy, they do not isolate.
 - **Firewall**: ads, trackers, local network access and unusual ports are refused, site by site or in strict mode.
 - **Public blocking lists**: EasyList, EasyPrivacy and Liste FR, refreshed every four days. Ad networks, ad addresses and the frames they leave behind are all handled.
 - **Side by side**: two pages in the same window, with a handle to share the space.

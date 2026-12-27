@@ -1,3 +1,5 @@
+Ses pages ne sont pas fermées : elles rejoignent « {} ».	As suas páginas não são fechadas: passam para «{}».
+Envoyé dans {}	Enviado para {}
 Version {}, puis {} au prochain lancement	Versão {}, depois {} no próximo início
 Extension ajoutée : {}	Extensão adicionada: {}
 Mettre à jour « {} » ?	Atualizar «{}»?
@@ -788,3 +790,13 @@ Orange	Laranja
 Rouge	Vermelho
 Rose	Rosa
 Violet	Roxo
+Espaces	Espaços
+Nouvel espace	Novo espaço
+Renommer cet espace	Mudar o nome deste espaço
+Retirer cet espace	Remover este espaço
+Envoyer dans un autre espace	Enviar para outro espaço
+Nom de l’espace, puis Entrée	Nome do espaço e depois Enter
+Perso	Pessoal
+Affiché	Visível
+1 page	1 página
+{} pages	{} páginas

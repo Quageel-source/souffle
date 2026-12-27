@@ -1,3 +1,5 @@
+Ses pages ne sont pas fermées : elles rejoignent « {} ».	Seine Seiten werden nicht geschlossen: Sie wechseln zu „{}“.
+Envoyé dans {}	An {} gesendet
 Version {}, puis {} au prochain lancement	Version {}, dann {} beim nächsten Start
 Extension ajoutée : {}	Erweiterung hinzugefügt: {}
 Mettre à jour « {} » ?	„{}“ aktualisieren?
@@ -789,3 +791,13 @@ Orange	Orange
 Rouge	Rot
 Rose	Rosa
 Violet	Violett
+Espaces	Bereiche
+Nouvel espace	Neuer Bereich
+Renommer cet espace	Diesen Bereich umbenennen
+Retirer cet espace	Diesen Bereich entfernen
+Envoyer dans un autre espace	In einen anderen Bereich senden
+Nom de l’espace, puis Entrée	Name des Bereichs, dann Eingabe
+Perso	Privat
+Affiché	Angezeigt
+1 page	1 Seite
+{} pages	{} Seiten

@@ -108,7 +108,14 @@ pub struct Extension { pub id: String, pub nom: String, pub version: String, pub
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Visit { pub url: String, pub title: String, pub t: u64 }
 #[derive(Serialize, Deserialize, Clone)]
-pub struct SavedTab { pub url: String, pub title: String, pub thread: u64, pub pinned: bool }
+pub struct SavedTab { pub url: String, pub title: String, pub thread: u64, pub pinned: bool, #[serde(default)] pub espace: u32 }
+/// A space: its own pages, groups and colors. `act`: the page last seen there, while Souffle is open.
+#[derive(Serialize, Deserialize, Clone, Default)]
+#[serde(default)]
+pub struct Espace { pub id: u32, pub nom: String, pub ton: String, pub accent: String, pub ambiance: String, pub fond: String, #[serde(skip)] pub act: u64 }
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Espaces { pub ici: u32, pub liste: Vec<Espace> }
 /// What you chose for a tab group: its name, its color (0: none), folded or not (nothing: only the one being read is open).
 #[derive(Serialize, Deserialize, Clone, Default)]
 #[serde(default)]

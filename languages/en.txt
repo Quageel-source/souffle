@@ -1,3 +1,5 @@
+Ses pages ne sont pas fermées : elles rejoignent « {} ».	Its pages are not closed: they join “{}”.
+Envoyé dans {}	Sent to {}
 Version {}, puis {} au prochain lancement	Version {}, then {} at the next start
 Extension ajoutée : {}	Extension added: {}
 Mettre à jour « {} » ?	Update “{}”?
@@ -788,3 +790,13 @@ Orange	Orange
 Rouge	Red
 Rose	Pink
 Violet	Purple
+Espaces	Spaces
+Nouvel espace	New space
+Renommer cet espace	Rename this space
+Retirer cet espace	Remove this space
+Envoyer dans un autre espace	Send to another space
+Nom de l’espace, puis Entrée	Space name, then Enter
+Perso	Personal
+Affiché	On screen
+1 page	1 page
+{} pages	{} pages

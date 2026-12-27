@@ -126,7 +126,7 @@ impl App {
         if a.is_empty() && self.paire().is_some() { self.x.deux = None; self.place(); return } if interne(&self.cur().url) { return self.dire("Ouvre d’abord une page web") } if self.scene.trou[2] < 520.0 { return self.dire("La fenêtre est trop étroite pour deux pages") } let act = self.act;
         if a == "neuve" { let u = store::racine(&self.st.set.engine); let (f, p) = { let t = self.cur(); (t.fil, t.prive) }; let id = self.ajoute(u, Some(f), p); self.x.deux = Some((act, id)); self.sale = true; return self.apres_cote() }
         if let Ok(n) = a.parse::<u64>() { if n == act || self.ong.iter().find(|t| t.id == n).is_none_or(|t| interne(&t.url)) { return self.dire("Choisis une autre page web") } self.x.deux = Some((act, n)); return self.apres_cote() }
-        let mut l = vec![ent("cote\tneuve", "Nouvelle recherche à côté", "", "loupe")]; for t in self.ong.iter().filter(|t| t.id != act && !interne(&t.url)).take(12) { l.push(ent(&format!("cote\t{}", t.id), &titre_vu(t), &hote(&t.url), "deux")) } let (w, h) = self.taille(); self.ouvre_pan(Pan::Liste(l), w - 300.0, h - 70.0)
+        let mut l = vec![ent("cote\tneuve", "Nouvelle recherche à côté", "", "loupe")]; for t in self.ong.iter().filter(|t| t.id != act && t.esp == self.esp && !interne(&t.url)).take(12) { l.push(ent(&format!("cote\t{}", t.id), &titre_vu(t), &hote(&t.url), "deux")) } let (w, h) = self.taille(); self.ouvre_pan(Pan::Liste(l), w - 300.0, h - 70.0)
     }
     pub fn apres_cote(&mut self) { self.x.part = 0.5; self.sale = true; self.vues(); self.place() }
 
