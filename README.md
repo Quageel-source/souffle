@@ -8,6 +8,8 @@
 
 Souffle is not a new engine. Web pages are shown by WebView2, the Chromium engine already present in Windows; everything around them (tabs, menus, settings, firewall, vault) is drawn and run by a single Rust program of under 3 MB. With no web page open, the engine is stopped and only the interface remains in memory.
 
+Souffle is co-developed with AI: its author decides what it does, tests it and steers the design, and much of the code is written with Claude, Anthropic's AI assistant.
+
 ## Install
 
 Download `Installer-Souffle.exe` from the [releases](../../releases) and run it. No administrator rights are needed.
