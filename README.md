@@ -52,12 +52,42 @@ A light web browser for Windows with a neumorphic interface.
 
 ![Home page](docs/home-en.png)
 
-Souffle draws its own interface and leaves web pages to WebView2, the Chromium engine that ships with Windows. With no web page open, the engine is stopped and the interface alone takes a few megabytes.
+Souffle draws its own interface and leaves web pages to WebView2, the Chromium engine already present in Windows. With no web page open, the engine is stopped and the interface alone takes a few megabytes.
 
-**Install:** download `Installer-Souffle.exe` from the [releases](../../releases) and run it. No administrator rights needed. The file is not signed, so Windows may show a warning.
+### Install
 
-**Features:** threads that keep related pages together, a built-in firewall and ad blocker, a memory limit that unloads idle pages, import from other browsers, a password vault encrypted by Windows, a print module with real preview, and six languages.
+Download `Installer-Souffle.exe` from the [releases](../../releases) and run it. No administrator rights are needed.
 
-**Build:** from Linux with Rust, the `x86_64-pc-windows-gnu` target, mingw-w64, NSIS and Python 3, run `outils/construire.sh`.
+The file is not signed, so Windows may show a warning the first time you start it.
 
-**License:** Copyright (C) 2026 Quageel-source. Free software under the [GNU General Public License](LICENSE), version 3 or later, without any warranty.
+### What it does
+
+- **Threads**: pages opened from the same page stay together and can be folded.
+- **Firewall**: ads, trackers, local network access and unusual ports are refused, site by site or in strict mode.
+- **Memory**: pages you leave are frozen, then unloaded beyond the limit you choose.
+- **Import**: favorites, history and tabs from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
+- **Passwords**: a vault encrypted by Windows, filled from a CSV export.
+- **Printing**: real preview, page selection, two-sided printing, PDF.
+- **Languages**: French, English, Spanish, German, Italian and Portuguese.
+
+Your data stays on the PC, in `%APPDATA%\Souffle` and `%LOCALAPPDATA%\Souffle`. Souffle sends no statistics; the WebView2 engine follows the Windows settings.
+
+### Build
+
+From Linux, with Rust, the `x86_64-pc-windows-gnu` target, mingw-w64, NSIS and Python 3:
+
+```sh
+outils/construire.sh
+```
+
+The installer is written to `target/livraison`.
+
+### Add a language
+
+Copy `langues/en.txt`, translate the part after the tab, then add the language to the `LANGUES` list in `src/langue.rs`. `cargo test` reports any missing line.
+
+### License
+
+Copyright (C) 2026 Quageel-source.
+
+Souffle is free software under the [GNU General Public License](LICENSE), version 3 or later: you may use, study, modify and redistribute it. If you redistribute a modified version, its code must be provided under the same license. Souffle comes without any warranty.
