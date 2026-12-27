@@ -64,7 +64,9 @@ pub const OUTILS: [(&str, &str, &str, &str, bool); 22] = [("new", "plus", "Nouve
     ("sleep-all", "veille", "Décharger", "Décharger les autres pages", false), ("shield", "shield", "Pare-feu", "Pare-feu", false), ("importer", "import", "Importer", "Importer depuis un autre navigateur", false), ("dark", "moon", "Thème", "Thème clair ou sombre", false), ("cut", "coupe", "Réseau", "Couper ou rétablir le réseau", false), ("dev", "code", "Outils", "Outils de développement", true)];
 impl App {
     fn outils(&self) -> Vec<&'static (&'static str, &'static str, &'static str, &'static str, bool)> { self.st.set.outils.iter().filter_map(|o| OUTILS.iter().find(|x| x.0 == o)).collect() }
-    pub fn marges(&self) -> (f32, f32, f32, f32) { let s = &self.st.set; let (l, h) = (self.volet_x.get(), s.volet_h.clamp(60.0, (self.taille().1 * 0.36).max(60.0))); match (self.volet, s.volet.as_str()) { (false, _) => (12.0, 12.0, 12.0, 74.0), (_, "droite") => (12.0, 12.0, l, 74.0), (_, "haut") => (12.0, h, 12.0, 74.0), (_, "bas") => (12.0, 12.0, 12.0, 74.0 + h), _ => (l, 12.0, 12.0, 74.0) } }
+    pub fn marges(&self) -> (f32, f32, f32, f32) { let s = &self.st.set; let (l, h) = (self.volet_x.get(), s.volet_h.clamp(60.0, (self.taille().1 * 0.36).max(60.0))); match (self.volet, s.volet.as_str()) { (false, _) => (0.0, 0.0, 0.0, 74.0), (_, "droite") => (0.0, 0.0, l, 74.0), (_, "haut") => (0.0, h, 0.0, 74.0), (_, "bas") => (0.0, 0.0, 0.0, 74.0 + h), _ => (l, 0.0, 0.0, 74.0) } }
+    /// Côtés où la page touche le bord de la fenêtre : gauche, haut, droite.
+    pub fn libres(&self) -> (bool, bool, bool) { let m = self.marges(); (m.0 == 0.0, m.1 == 0.0, m.2 == 0.0) }
     /// Largeur du volet qui laisse assez de place à la page. Entre galets et titres, il n'y a rien de lisible : il choisit.
     fn volet_cible(&self, l: f32) -> f32 { let v = self.st.set.volet_l.min(l - 470.0).min(l * 0.42); if v < 150.0 { 74.0 } else { v.clamp(176.0, 460.0) } }
     fn cur_ref(&self) -> &Onglet { &self.ong[self.i(self.act).unwrap_or(0)] }
@@ -76,7 +78,8 @@ impl App {
         let trou = [il, it, (l - il - ir).max(40.0), (h - it - ib).max(40.0)]; p.s.trou = trou; let place = self.st.set.volet.clone();
         if self.volet { match place.as_str() { "haut" => self.volet_h(&mut p, [0.0, 0.0, l, it]), "bas" => self.volet_h(&mut p, [0.0, h - ib, l, ib - 74.0]), "droite" => self.volet_v(&mut p, [l - ir, 0.0, ir, h]), _ => self.volet_v(&mut p, [0.0, 0.0, il, h]) } }
         let (dx, dl) = if self.volet && place == "gauche" { (il - 8.0, l - il + 8.0) } else if self.volet && place == "droite" { (0.0, l - ir + 8.0) } else { (0.0, l) }; self.dock(&mut p, [dx, h - 74.0, dl, 74.0]);
-        p.relief([trou[0] - 1.0, trou[1] - 1.0, trou[2] + 2.0, trou[3] + 2.0], 19.0, true, 3.4); let i = self.i(self.act).unwrap_or(0);
+        { // Le creux déborde de la fenêtre là où rien ne l'entoure : ni liseré ni coin de ce côté
+            let e = |b: bool| if b { 40.0 } else { 1.0 }; let (g, u, d) = self.libres(); let (g, u, d) = (e(g), e(u), e(d)); p.relief([trou[0] - g, trou[1] - u, trou[2] + g + d, trou[3] + u + 1.0], 19.0, true, 3.4) } let i = self.i(self.act).unwrap_or(0);
         if interne(&self.ong[i].url) { let c = [trou[0] + 2.0, trou[1] + 2.0, trou[2] - 4.0, trou[3] - 4.0]; p.couper(Some(c)); self.page(&mut p, c); p.couper(None);
             if p.s.haut > c[3] { let (a, b) = (c[3] / p.s.haut, self.defile / p.s.haut); p.s.d.push(D::Rond([c[0] + c[2] - 9.0, c[1] + 10.0 + b * (c[3] - 20.0), 4.0, a * (c[3] - 20.0)], 2.0, mele(t.bg, t.mu, 0.45))) } } self.ani.borrow_mut().range(); p.s
     }

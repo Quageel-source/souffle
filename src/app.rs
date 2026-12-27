@@ -120,7 +120,8 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRES
     WM_COMMAND => { match (wp.0 >> 16) as u32 { 0x300 => envoie(Msg::Saisi), 0x200 => envoie(Msg::FinSaisie), _ => {} } LRESULT(0) }
     WM_CTLCOLOREDIT => { let (t, b, q) = FOND.get(); let d = HDC(wp.0 as _); let c = |c: u32| COLORREF((c & 255) << 16 | c & 0xff00 | c >> 16 & 255); SetTextColor(d, c(t)); SetBkColor(d, c(b)); LRESULT(q) }
     FILE => { vide(); LRESULT(0) }
-    WM_NCCALCSIZE if wp.0 != 0 => { if IsZoomed(h).as_bool() { let p = &mut *(lp.0 as *mut NCCALCSIZE_PARAMS); let mut i = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() }; if GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut i).as_bool() { p.rgrc[0] = i.rcWork; p.rgrc[0].bottom -= barre(&i) } } LRESULT(0) }
+    // Plein écran : tout l'écran, même si la fenêtre était agrandie. Sinon les bords à tirer passent dehors, invisibles, et la page touche le bord
+    WM_NCCALCSIZE if wp.0 != 0 => { if GetWindowLongPtrW(h, GWL_STYLE) as u32 & WS_CAPTION.0 != WS_CAPTION.0 { return LRESULT(0) } if !IsZoomed(h).as_bool() { let p = &mut *(lp.0 as *mut NCCALCSIZE_PARAMS); let m = cadre(h); p.rgrc[0].left += m; p.rgrc[0].right -= m; p.rgrc[0].bottom -= m } else { let p = &mut *(lp.0 as *mut NCCALCSIZE_PARAMS); let mut i = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() }; if GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut i).as_bool() { p.rgrc[0] = i.rcWork; p.rgrc[0].bottom -= barre(&i) } } LRESULT(0) }
     WM_SIZE => { envoie(Msg::Taille); LRESULT(0) }
     WM_MOVE => { APP.with(|a| if let Ok(a) = a.try_borrow() { if let Some(a) = a.as_ref() { a.bouge() } }); LRESULT(0) }
     WM_SETFOCUS => { envoie(Msg::Touche("page")); LRESULT(0) }
@@ -131,6 +132,8 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRES
     WM_DESTROY => { PostQuitMessage(0); LRESULT(0) }
     _ => DefWindowProcW(h, m, wp, lp),
 } } }
+/// Épaisseur du bord invisible de Windows, hors de la partie visible de la fenêtre.
+fn cadre(h: HWND) -> i32 { unsafe { let d = GetDpiForWindow(h).max(96); GetSystemMetricsForDpi(SM_CXFRAME, d) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, d) } }
 /// Place prise en bas par une barre des tâches qui flotte sans réserver son espace ; 2 px si elle se masque, pour qu'elle puisse ressortir.
 fn barre(i: &MONITORINFO) -> i32 { unsafe {
     let mut d = APPBARDATA { cbSize: size_of::<APPBARDATA>() as u32, ..Default::default() }; let masque = SHAppBarMessage(ABM_GETSTATE, &mut d) as u32 & ABS_AUTOHIDE != 0;
@@ -182,7 +185,7 @@ impl App {
         let Some(v) = self.ong.iter().find(|t| t.id == self.act).and_then(|t| t.vue.as_ref()) else { return }; let r = self.client(); let k = self.k(); let t = self.scene.trou; if t[2] <= 0.0 { return }
         let (x, y, l, h) = if self.plein { (0, 0, r.right, r.bottom) } else { ((t[0] * k).round() as i32, (t[1] * k).round() as i32, (t[2] * k).round() as i32, (t[3] * k).round() as i32) }; let ray = (18.0 * k) as i32; let (x, l) = if !self.plein && self.imp.as_ref().is_some_and(|i| i.tab == self.act) { let d = (imp_l(t[2]) * k) as i32; (x + d, (l - d).max(40)) } else { (x, l) };
         let _ = SetWindowPos(v.h, Some(HWND_TOP), x, y, l.max(1), h.max(1), SWP_NOACTIVATE | SWP_SHOWWINDOW); let _ = v.ctl.SetBounds(RECT { left: 0, top: 0, right: l.max(1), bottom: h.max(1) });
-        if self.plein { let _ = SetWindowRgn(v.h, None, true); } else { let _ = SetWindowRgn(v.h, Some(CreateRoundRectRgn(0, 0, l + 1, h + 1, ray * 2, ray * 2)), true); }
+        if self.plein { let _ = SetWindowRgn(v.h, None, true); } else { let _ = SetWindowRgn(v.h, Some({ let (g, u, d) = self.libres(); let g = g && !self.imp.as_ref().is_some_and(|i| i.tab == self.act); CreateRoundRectRgn(if g { -2 * ray } else { 0 }, if u { -2 * ray } else { 0 }, l + 1 + if d { 2 * ray } else { 0 }, h + 1, ray * 2, ray * 2) }), true); }
     } }
 
     // --- Vie des pages
