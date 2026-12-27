@@ -460,3 +460,49 @@ Revoir le parcours du premier lancement	Die Einführung erneut ansehen
 Revoir	Erneut ansehen
 Ctrl+{}	Strg+{}
 Logiciel libre, licence GNU GPL version 3 ou ultérieure, sans garantie	Freie Software, GNU GPL Version 3 oder neuer, ohne Gewährleistung
+Boutons du volet	Schaltflächen der Leiste
+Imprimer, capture, lecture… à toi de choisir	Drucken, Screenshot, Lesen… du entscheidest
+Choisir	Auswählen
+Cadran du volet	Anzeige der Leiste
+Un clic droit dessus le change aussi	Auch per Rechtsklick änderbar
+Animations	Animationen
+Elles s’arrêtent aussi quand Windows les désactive	Sie enden auch, wenn Windows sie ausschaltet
+Dans le volet	In der Leiste
+Clique pour retirer, fais glisser pour ranger	Klicken zum Entfernen, ziehen zum Sortieren
+À ajouter	Verfügbar
+Clique pour ajouter, douze boutons au plus	Klicken zum Hinzufügen, höchstens zwölf
+Douze boutons au plus	Höchstens zwölf Schaltflächen
+Remettre les boutons d’origine	Ursprüngliche Schaltflächen wiederherstellen
+L’heure	Uhrzeit
+La date	Datum
+Requêtes bloquées	Blockierte Anfragen
+Pages ouvertes	Offene Seiten
+Rien	Nichts
+bloquées	blockiert
+pages	Seiten
+Rouvrir	Wieder öffnen
+Thème	Design
+Réseau	Netzwerk
+Chercher une mise à jour	Nach Updates suchen
+Chercher les mises à jour	Automatisch nach Updates suchen
+Une fois par jour, auprès de GitHub seulement	Einmal täglich, nur bei GitHub
+Souffle {} est disponible	Souffle {} ist verfügbar
+Souffle est à jour	Souffle ist aktuell
+Tu as la version {}	Du hast Version {}
+Téléchargement et vérification en cours…	Wird geladen und geprüft…
+Recherche en cours…	Suche läuft…
+Publié sur GitHub, licence libre	Auf GitHub veröffentlicht, freie Lizenz
+Installer	Installieren
+Installer Souffle {} ?	Souffle {} installieren?
+Installer Souffle {}	Souffle {} installieren
+Souffle va se fermer, puis se rouvrir avec tes pages. Ce que tu écris dans un formulaire sera perdu.	Souffle wird geschlossen und mit deinen Seiten wieder geöffnet. Eingaben in Formularen gehen verloren.
+L’installation n’a pas pu démarrer	Die Installation konnte nicht gestartet werden
+Réponse de GitHub illisible	Unlesbare Antwort von GitHub
+Cette version n’a pas d’installateur	Diese Version hat kein Installationsprogramm
+Adresse de téléchargement inattendue	Unerwartete Download-Adresse
+GitHub ne donne pas l’empreinte du fichier	GitHub liefert keine Prüfsumme der Datei
+Taille de fichier inattendue	Unerwartete Dateigröße
+GitHub ne répond pas, ou aucune version n’est publiée	GitHub antwortet nicht, oder es gibt keine veröffentlichte Version
+Le téléchargement a échoué	Der Download ist fehlgeschlagen
+Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé	Die Datei stimmt nicht mit der Prüfsumme überein: nichts wurde installiert
+page	Seite

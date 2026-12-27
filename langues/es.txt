@@ -459,3 +459,49 @@ Premiers réglages	Primeros ajustes
 Revoir le parcours du premier lancement	Volver a ver el recorrido inicial
 Revoir	Volver a ver
 Logiciel libre, licence GNU GPL version 3 ou ultérieure, sans garantie	Software libre, GNU GPL versión 3 o posterior, sin garantía
+Boutons du volet	Botones del panel
+Imprimer, capture, lecture… à toi de choisir	Imprimir, captura, lectura… tú eliges
+Choisir	Elegir
+Cadran du volet	Esfera del panel
+Un clic droit dessus le change aussi	También cambia con clic derecho
+Animations	Animaciones
+Elles s’arrêtent aussi quand Windows les désactive	También se detienen si Windows las desactiva
+Dans le volet	En el panel
+Clique pour retirer, fais glisser pour ranger	Clic para quitar, arrastra para ordenar
+À ajouter	Disponibles
+Clique pour ajouter, douze boutons au plus	Clic para añadir, doce botones como máximo
+Douze boutons au plus	Doce botones como máximo
+Remettre les boutons d’origine	Restaurar los botones originales
+L’heure	La hora
+La date	La fecha
+Requêtes bloquées	Peticiones bloqueadas
+Pages ouvertes	Páginas abiertas
+Rien	Nada
+bloquées	bloqueos
+pages	páginas
+Rouvrir	Reabrir
+Thème	Tema
+Réseau	Red
+Chercher une mise à jour	Buscar actualizaciones
+Chercher les mises à jour	Buscar actualizaciones automáticamente
+Une fois par jour, auprès de GitHub seulement	Una vez al día, solo en GitHub
+Souffle {} est disponible	Souffle {} está disponible
+Souffle est à jour	Souffle está actualizado
+Tu as la version {}	Tienes la versión {}
+Téléchargement et vérification en cours…	Descargando y verificando…
+Recherche en cours…	Buscando…
+Publié sur GitHub, licence libre	Publicado en GitHub, licencia libre
+Installer	Instalar
+Installer Souffle {} ?	¿Instalar Souffle {}?
+Installer Souffle {}	Instalar Souffle {}
+Souffle va se fermer, puis se rouvrir avec tes pages. Ce que tu écris dans un formulaire sera perdu.	Souffle se cerrará y volverá a abrirse con tus páginas. Lo escrito en formularios se perderá.
+L’installation n’a pas pu démarrer	No se pudo iniciar la instalación
+Réponse de GitHub illisible	Respuesta de GitHub ilegible
+Cette version n’a pas d’installateur	Esta versión no tiene instalador
+Adresse de téléchargement inattendue	Dirección de descarga inesperada
+GitHub ne donne pas l’empreinte du fichier	GitHub no da la huella del archivo
+Taille de fichier inattendue	Tamaño de archivo inesperado
+GitHub ne répond pas, ou aucune version n’est publiée	GitHub no responde o no hay ninguna versión publicada
+Le téléchargement a échoué	La descarga ha fallado
+Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé	El archivo recibido no coincide con la huella: no se ha instalado nada
+page	página

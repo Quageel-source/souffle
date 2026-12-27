@@ -459,3 +459,49 @@ Premiers réglages	First-time setup
 Revoir le parcours du premier lancement	See the first-start tour again
 Revoir	See again
 Logiciel libre, licence GNU GPL version 3 ou ultérieure, sans garantie	Free software, GNU GPL version 3 or later, without warranty
+Boutons du volet	Panel buttons
+Imprimer, capture, lecture… à toi de choisir	Print, screenshot, reader… your choice
+Choisir	Choose
+Cadran du volet	Panel dial
+Un clic droit dessus le change aussi	Right-clicking it also changes it
+Animations	Animations
+Elles s’arrêtent aussi quand Windows les désactive	They also stop when Windows turns them off
+Dans le volet	In the panel
+Clique pour retirer, fais glisser pour ranger	Click to remove, drag to reorder
+À ajouter	Available
+Clique pour ajouter, douze boutons au plus	Click to add, twelve buttons at most
+Douze boutons au plus	Twelve buttons at most
+Remettre les boutons d’origine	Restore the original buttons
+L’heure	Time
+La date	Date
+Requêtes bloquées	Blocked requests
+Pages ouvertes	Open pages
+Rien	Nothing
+bloquées	blocked
+pages	pages
+Rouvrir	Reopen
+Thème	Theme
+Réseau	Network
+Chercher une mise à jour	Check for updates
+Chercher les mises à jour	Look for updates
+Une fois par jour, auprès de GitHub seulement	Once a day, from GitHub only
+Souffle {} est disponible	Souffle {} is available
+Souffle est à jour	Souffle is up to date
+Tu as la version {}	You have version {}
+Téléchargement et vérification en cours…	Downloading and checking…
+Recherche en cours…	Checking…
+Publié sur GitHub, licence libre	Published on GitHub, free license
+Installer	Install
+Installer Souffle {} ?	Install Souffle {}?
+Installer Souffle {}	Install Souffle {}
+Souffle va se fermer, puis se rouvrir avec tes pages. Ce que tu écris dans un formulaire sera perdu.	Souffle will close, then reopen with your pages. Anything typed in a form will be lost.
+L’installation n’a pas pu démarrer	The installation could not start
+Réponse de GitHub illisible	Unreadable answer from GitHub
+Cette version n’a pas d’installateur	This version has no installer
+Adresse de téléchargement inattendue	Unexpected download address
+GitHub ne donne pas l’empreinte du fichier	GitHub gives no fingerprint for the file
+Taille de fichier inattendue	Unexpected file size
+GitHub ne répond pas, ou aucune version n’est publiée	GitHub does not answer, or no version is published
+Le téléchargement a échoué	The download failed
+Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé	The received file does not match the fingerprint: nothing was installed
+page	page

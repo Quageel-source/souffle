@@ -30,6 +30,11 @@ pub struct Settings {
     pub block: Vec<String>,
     pub wipe: bool,
     pub langue: String,
+    pub maj_auto: bool,
+    pub maj_vue: u64,
+    pub anim: bool,
+    pub outils: Vec<String>,
+    pub cadran: String,
     pub accueilli: bool,
     pub acc_titre: String,
     pub acc_fond: String,
@@ -47,10 +52,11 @@ impl Default for Settings {
         Settings {
             dark: false, accent: "#3e547d".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 64.0, engine: "duckduckgo".into(), home: "neo://accueil".into(),
             restore: true, adblock: true, scripts: true, passwords: false, live_max: 3, images: true, keep_history: true,
-            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true,
+            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), maj_auto: true, maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true,
         }
     }
 }
+pub fn outils_defaut() -> Vec<String> { ["new", "private", "home", "downloads", "history", "settings"].map(String::from).to_vec() }
 impl Settings {
     /// Adresse ouverte à la place de l'accueil : « moteur » suit le moteur de recherche choisi.
     pub fn accueil(&self) -> String { if self.home == "moteur" { racine(&self.engine).into() } else { self.home.clone() } }

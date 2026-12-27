@@ -2,7 +2,9 @@
 //! Souffle : interface et garde-fous autour du moteur Chromium de Windows (WebView2).
 #![windows_subsystem = "windows"]
 #[cfg_attr(not(windows), allow(dead_code))] mod adblock;
+#[cfg_attr(not(windows), allow(dead_code))] mod anime;
 #[cfg_attr(not(windows), allow(dead_code))] mod langue;
+#[cfg_attr(not(windows), allow(dead_code))] mod maj;
 #[cfg_attr(not(windows), allow(dead_code))] mod pages;
 #[cfg_attr(not(windows), allow(dead_code))] mod parefeu;
 #[cfg_attr(not(windows), allow(dead_code))] mod import;

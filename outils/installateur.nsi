@@ -2,6 +2,9 @@
 ; makensis -DVERSION=x.y.z -DSOURCE=dossier -DSORTIE=fichier.exe outils/installateur.nsi
 Target amd64-unicode
 !include MUI2.nsh
+!include FileFunc.nsh
+; /MAJ : lancé par Souffle pour se mettre à jour, il attend sa fermeture puis le rouvre
+Var Maj
 Name "Souffle"
 OutFile "${SORTIE}"
 InstallDir "$LOCALAPPDATA\Programs\Souffle"
@@ -59,8 +62,36 @@ FunctionEnd
 !macroend
 !insertmacro FERME ""
 !insertmacro FERME "un."
+Function .onInit
+  StrCpy $Maj 0
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/MAJ" $R1
+  IfErrors +2
+  StrCpy $Maj 1
+FunctionEnd
+Function attendMaj
+  StrCpy $1 0
+  encore:
+  FindWindow $0 "Souffle"
+  StrCmp $0 0 0 patiente
+  ClearErrors
+  Delete "$INSTDIR\Souffle.exe"
+  IfErrors patiente fini
+  patiente:
+  IntOp $1 $1 + 1
+  IntCmp $1 120 abandonne
+  Sleep 250
+  Goto encore
+  abandonne:
+  Quit
+  fini:
+FunctionEnd
 Section "Souffle"
   SectionIn RO
+  StrCmp $Maj 1 0 +3
+  Call attendMaj
+  Goto +2
   Call attendFermeture
   SetOutPath "$INSTDIR"
   File "${SOURCE}/Souffle.exe"
@@ -80,8 +111,14 @@ Section "Souffle"
   WriteRegDWORD HKCU "${DESINSTALLE}" "NoRepair" 1
 SectionEnd
 Section "$(S_BUREAU)"
+  StrCmp $Maj 1 fin
   CreateShortcut "$DESKTOP\Souffle.lnk" "$INSTDIR\Souffle.exe"
+  fin:
 SectionEnd
+Function .onInstSuccess
+  StrCmp $Maj 1 0 +2
+  Exec '"$INSTDIR\Souffle.exe"'
+FunctionEnd
 Section "un.Souffle"
   SectionIn RO
   Call un.attendFermeture

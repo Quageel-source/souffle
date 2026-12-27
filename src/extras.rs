@@ -6,7 +6,8 @@ use windows::Security::Credentials::UI::*; use windows::Win32::System::WinRT::IU
 
 #[derive(Clone, Copy, PartialEq, Default)] pub enum Inv { #[default] TuileUrl, TuileNom(usize), Titre, Filtre, Pages, Accueil }
 impl Inv { pub fn aide(self) -> &'static str { match self { Inv::TuileUrl => "Adresse du site à ajouter, puis Entrée", Inv::TuileNom(_) => "Nom de la tuile, puis Entrée", Inv::Titre => "Phrase d’accueil, puis Entrée", Inv::Accueil => "Adresse à ouvrir comme accueil, puis Entrée", Inv::Filtre => "Chercher un site ou un identifiant", Inv::Pages => "Par exemple 1-3, 5" } } }
-pub const IMP_L: f32 = 372.0;
+/// Largeur des réglages d'impression ; l'aperçu prend le reste.
+pub fn imp_l(l: f32) -> f32 { (l * 0.46).clamp(300.0, 372.0) }
 pub const PAPIERS: [(&str, f64, f64); 5] = [("A4", 8.27, 11.69), ("A5", 5.83, 8.27), ("A3", 11.69, 16.54), ("Lettre", 8.5, 11.0), ("Enveloppe DL", 4.33, 8.66)];
 pub struct Imp { pub src: u64, pub tab: u64, pub dest: Option<String>, pub liste: Vec<String>, pub copies: i32, pub pages: String, pub paysage: bool, pub papier: usize, pub couleur: bool, pub rv: u8, pub par: i32, pub ech: i32, pub marges: u8, pub entete: bool, pub fonds: bool, pub n: u32, pub total: Option<u32>, pub compte: bool, pub attend: bool, pub encours: bool, pub encore: bool, pub pdf: Option<std::path::PathBuf> }
 /// Remplit le formulaire de connexion visible, si la page est toujours celle attendue.
@@ -24,6 +25,14 @@ fn detruit(p: &std::path::Path) -> bool { if let Ok(m) = std::fs::metadata(p) { 
 impl App {
     fn tmp(&self) -> std::path::PathBuf { self.st.dir.join("tmp") }
     pub fn menage(&self) { let _ = std::fs::remove_dir_all(self.tmp()); }
+
+    // --- Mises à jour
+    pub fn maj_cherche(&mut self, dit: bool) { use crate::maj::Etat; if matches!(self.maj, Etat::Cherche | Etat::Recoit(_)) { return } if self.st.set.pare_feu == "coupe" { return self.dire("Réseau coupé") } if !matches!(self.maj, Etat::Dispo(_)) || dit { self.maj = Etat::Cherche } self.maj_dite = dit; self.st.set.maj_vue = store::now(); self.st.save_settings(); crate::maj::cherche(self.h.0 as isize, MAJ); self.sale = true }
+    pub fn maj_reponse(&mut self) { use crate::maj::{Etat, Reponse}; for r in crate::maj::reponses() { match r {
+        Reponse::Cherche(Ok(Some(v))) => { self.dire(&format!("Souffle {} est disponible", v.nom)); self.maj = Etat::Dispo(v) }
+        Reponse::Cherche(Ok(None)) => { if self.maj_dite { self.dire("Souffle est à jour") } self.maj = Etat::AJour } Reponse::Cherche(Err(e)) => { if self.maj_dite { self.dire(e) } self.maj = Etat::Echec(e) }
+        Reponse::Recu(Ok(f)) => if let Etat::Recoit(v) = self.maj.clone() { if crate::maj::lance(&f, &v) { envoie(Msg::Fin) } else { self.maj = Etat::Dispo(v); self.dire("L’installation n’a pas pu démarrer") } } Reponse::Recu(Err(e)) => { if let Etat::Recoit(v) = self.maj.clone() { self.maj = Etat::Dispo(v) } self.dire(e) } } } self.sale = true }
+    pub fn maj_installe(&mut self) { use crate::maj::Etat; let Etat::Dispo(v) = self.maj.clone() else { return }; if !oui_non(self.h, &format!("Installer Souffle {} ?\n\nSouffle va se fermer, puis se rouvrir avec tes pages. Ce que tu écris dans un formulaire sera perdu.", v.nom)) { return } self.maj = Etat::Recoit(v.clone()); crate::maj::recoit(self.h.0 as isize, MAJ, v, boite().join("maj")); self.sale = true }
 
     // --- Accueil
     pub fn invite(&mut self, i: Inv, texte: &str) { self.ferme_pan(); self.inv = i; self.ouvre_champ(Edite::Invite, texte) }
