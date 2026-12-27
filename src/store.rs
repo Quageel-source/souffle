@@ -1,0 +1,153 @@
+//! Réglages, favoris, historique, session et stockage local, sur disque.
+use serde::{Deserialize, Serialize};
+use std::{collections::HashMap, path::PathBuf};
+
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(default)]
+pub struct Settings {
+    pub dark: bool,
+    pub accent: String,
+    pub rev: u32,
+    pub volet: String,
+    pub volet_l: f32,
+    pub volet_h: f32,
+    pub engine: String,
+    pub home: String,
+    pub restore: bool,
+    pub adblock: bool,
+    pub scripts: bool,
+    pub passwords: bool,
+    pub live_max: u32,
+    pub images: bool,
+    pub keep_history: bool,
+    pub ram_limit: u64,
+    pub sleep_min: u64,
+    pub decorations: bool,
+    pub zoom: HashMap<String, f32>,
+    pub js_off: Vec<String>,
+    pub pare_feu: String,
+    pub allow: Vec<String>,
+    pub block: Vec<String>,
+    pub wipe: bool,
+    pub langue: String,
+    pub accueilli: bool,
+    pub acc_titre: String,
+    pub acc_fond: String,
+    pub acc_tuiles: String,
+    pub acc_logo: bool,
+    pub acc_favoris: bool,
+    pub acc_recents: bool,
+    pub acc_recherche: bool,
+    pub acc_cadran: bool,
+    pub acc_reprendre: bool,
+    pub acc_etat: bool,
+}
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            dark: false, accent: "#3e547d".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 64.0, engine: "duckduckgo".into(), home: "neo://accueil".into(),
+            restore: true, adblock: true, scripts: true, passwords: false, live_max: 3, images: true, keep_history: true,
+            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true,
+        }
+    }
+}
+impl Settings {
+    /// Adresse ouverte à la place de l'accueil : « moteur » suit le moteur de recherche choisi.
+    pub fn accueil(&self) -> String { if self.home == "moteur" { racine(&self.engine).into() } else { self.home.clone() } }
+    /// Page d'accueil restée telle quelle : inutile de la garder dans la session, le prochain lancement l'ouvrira.
+    pub fn est_accueil(&self, u: &str) -> bool {
+        let a = self.accueil(); if u == a { return true } let (Ok(a), Ok(u)) = (url::Url::parse(&a), url::Url::parse(u)) else { return false };
+        let h = |u: &url::Url| u.host_str().unwrap_or("").trim_start_matches("www.").to_string(); self.home == "moteur" && h(&a) == h(&u) && u.path().len() <= 5 && !u.query_pairs().any(|(k, _)| k == "q" || k == "query" || k == "search")
+    }
+    pub fn search_url(&self, q: &str) -> String { search_on(&self.engine, q) }
+}
+pub fn nom_moteur(e: &str) -> &'static str { match e { "brave" => "Brave", "bing" => "Bing", "qwant" => "Qwant", "wikipedia" => "Wikipédia", "google" => "Google", "startpage" => "Startpage", _ => "DuckDuckGo" } }
+fn racine(e: &str) -> &'static str { match e { "brave" => "https://search.brave.com/", "bing" => "https://www.bing.com/", "qwant" => "https://www.qwant.com/", "wikipedia" => "https://fr.wikipedia.org/", "google" => "https://www.google.com/", "startpage" => "https://www.startpage.com/", _ => "https://duckduckgo.com/" } }
+pub fn search_on(engine: &str, q: &str) -> String {
+    {
+        let q: String = url::form_urlencoded::byte_serialize(q.as_bytes()).collect();
+        match engine {
+            "brave" => format!("https://search.brave.com/search?q={q}"),
+            "bing" => format!("https://www.bing.com/search?q={q}"),
+            "qwant" => format!("https://www.qwant.com/?q={q}&t=web"),
+            "wikipedia" => format!("https://fr.wikipedia.org/w/index.php?search={q}"),
+            "google" => format!("https://www.google.com/search?q={q}"),
+            "startpage" => format!("https://www.startpage.com/do/search?q={q}"),
+            _ => format!("https://duckduckgo.com/?q={q}"),
+        }
+    }
+}
+#[derive(Serialize, Deserialize, Clone)]
+pub struct Bookmark { pub url: String, pub title: String }
+#[derive(Serialize, Deserialize, Clone)]
+pub struct Visit { pub url: String, pub title: String, pub t: u64 }
+#[derive(Serialize, Deserialize, Clone)]
+pub struct SavedTab { pub url: String, pub title: String, pub thread: u64, pub pinned: bool }
+
+#[derive(Default)]
+pub struct Store {
+    pub dir: PathBuf,
+    pub set: Settings,
+    pub marks: Vec<Bookmark>,
+    pub hist: Vec<Visit>,
+    hist_dirty: bool,
+}
+pub fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+fn env(k: &str) -> Option<PathBuf> { std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from) }
+pub fn home_dir() -> PathBuf { env("USERPROFILE").or_else(|| env("HOME")).unwrap_or_else(|| ".".into()) }
+pub fn download_dir() -> PathBuf {
+    let h = home_dir();
+    for n in ["Downloads", "Téléchargements"] { if h.join(n).is_dir() { return h.join(n); } }
+    let d = h.join("Downloads"); let _ = std::fs::create_dir_all(&d); d
+}
+impl Store {
+    pub fn open() -> Self {
+        let dir = env("SOUFFLE_PROFIL")
+            .or_else(|| env("APPDATA").map(|p| p.join("Souffle")))
+            .or_else(|| env("XDG_CONFIG_HOME").map(|p| p.join("souffle")))
+            .unwrap_or_else(|| home_dir().join(".config/souffle"));
+        let _ = std::fs::create_dir_all(&dir);
+        let mut s = Store { dir, ..Default::default() };
+        s.set = s.read("reglages.json").unwrap_or_default();
+        // Première version : l'orange était la couleur par défaut, le bleu du logo le remplace une seule fois
+        if s.read::<serde_json::Value>("reglages.json").is_some_and(|v| v.get("rev").is_none()) && s.set.accent == "#c2571a" { s.set.accent = "#3e547d".into() }
+        // Profil d'avant le parcours de premier lancement : déjà configuré
+        if s.read::<serde_json::Value>("reglages.json").is_some_and(|v| v.get("accueilli").is_none()) { s.set.accueilli = true }
+        if s.set.rev < 2 { s.set.rev = 2; if s.set.sleep_min == 5 { s.set.sleep_min = 2 } }
+        s.marks = s.read("favoris.json").unwrap_or_default();
+        s.hist = s.read("historique.json").unwrap_or_default();
+        let _ = std::fs::remove_file(s.dir.join("icones.json"));
+        s
+    }
+    pub fn read<T: serde::de::DeserializeOwned>(&self, f: &str) -> Option<T> {
+        serde_json::from_slice(&crate::sec::open(std::fs::read(self.dir.join(f)).ok()?)?).ok()
+    }
+    pub fn write<T: Serialize>(&self, f: &str, v: &T) {
+        // écriture atomique : jamais de fichier à moitié écrit
+        if let Ok(b) = serde_json::to_vec(v) {
+            let b = crate::sec::seal(b);
+            let tmp = self.dir.join(format!("{f}.tmp"));
+            if std::fs::write(&tmp, b).is_ok() { let _ = std::fs::rename(tmp, self.dir.join(f)); }
+        }
+    }
+    pub fn save_settings(&self) { self.write("reglages.json", &self.set) }
+    pub fn save_marks(&self) { self.write("favoris.json", &self.marks) }
+    pub fn flush(&mut self) {
+        if std::mem::take(&mut self.hist_dirty) { self.write("historique.json", &self.hist) }
+    }
+    pub fn visit(&mut self, url: &str, title: &str) {
+        if !self.set.keep_history || !url.starts_with("http") { return }
+        self.hist.retain(|v| v.url != url);
+        self.hist.push(Visit { url: url.into(), title: title.into(), t: now() });
+        if self.hist.len() > 5000 { self.hist.drain(..500); }
+        self.hist_dirty = true;
+    }
+    pub fn oublie(&mut self, u: &str) { self.hist.retain(|v| v.url != u); self.hist_dirty = true; self.flush() }
+    pub fn range_historique(&mut self) { self.hist.sort_by_key(|h| h.t); let n = self.hist.len().saturating_sub(4000); self.hist.drain(..n); self.hist_dirty = true; self.flush() }
+    pub fn clear_history(&mut self) { self.hist.clear(); self.hist_dirty = true; self.flush() }
+    pub fn is_marked(&self, url: &str) -> bool { self.marks.iter().any(|b| b.url == url) }
+}
+
+#[cfg(test)] mod tests { use super::*; #[test] fn accueil_moteur() { let mut s = Settings::default(); assert_eq!(s.accueil(), "neo://accueil"); assert!(!s.est_accueil("https://duckduckgo.com/")); s.home = "moteur".into(); s.engine = "google".into(); assert_eq!(s.accueil(), "https://www.google.com/"); assert!(s.est_accueil("https://www.google.com/?gws_rd=ssl")); assert!(!s.est_accueil("https://www.google.com/search?q=vin")); s.engine = "qwant".into(); assert!(s.est_accueil("https://www.qwant.com/")); assert!(!s.est_accueil("https://www.qwant.com/?q=vin&t=web")); } }

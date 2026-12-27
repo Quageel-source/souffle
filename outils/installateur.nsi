@@ -1,0 +1,102 @@
+; Installateur de Souffle : un seul fichier, sans droits d'administrateur.
+; makensis -DVERSION=x.y.z -DSOURCE=dossier -DSORTIE=fichier.exe outils/installateur.nsi
+Target amd64-unicode
+!include MUI2.nsh
+Name "Souffle"
+OutFile "${SORTIE}"
+InstallDir "$LOCALAPPDATA\Programs\Souffle"
+InstallDirRegKey HKCU "Software\Souffle" "Dossier"
+RequestExecutionLevel user
+ManifestDPIAware true
+SetCompressor /SOLID lzma
+BrandingText "Souffle ${VERSION}"
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey "ProductName" "Souffle"
+VIAddVersionKey "FileDescription" "Installateur de Souffle"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
+!define MUI_ICON "..\assets\souffle.ico"
+!define MUI_UNICON "..\assets\souffle.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "..\assets\installateur.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "..\assets\installateur.bmp"
+!define MUI_ABORTWARNING
+!define DESINSTALLE "Software\Microsoft\Windows\CurrentVersion\Uninstall\Souffle"
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_COMPONENTS
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\Souffle.exe"
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_COMPONENTS
+!insertmacro MUI_UNPAGE_INSTFILES
+!macro L N FR EN ES DE IT PT
+LangString ${N} ${LANG_FRENCH} "${FR}"
+LangString ${N} ${LANG_ENGLISH} "${EN}"
+LangString ${N} ${LANG_SPANISH} "${ES}"
+LangString ${N} ${LANG_GERMAN} "${DE}"
+LangString ${N} ${LANG_ITALIAN} "${IT}"
+LangString ${N} ${LANG_PORTUGUESEBR} "${PT}"
+!macroend
+!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "French"
+!insertmacro MUI_LANGUAGE "Spanish"
+!insertmacro MUI_LANGUAGE "German"
+!insertmacro MUI_LANGUAGE "Italian"
+!insertmacro MUI_LANGUAGE "PortugueseBR"
+!insertmacro L S_BUREAU "Raccourci sur le bureau" "Desktop shortcut" "Acceso directo en el escritorio" "Desktop-Verknüpfung" "Collegamento sul desktop" "Atalho na área de trabalho"
+!insertmacro L S_DONNEES "Supprimer aussi mes données (favoris, historique, mots de passe)" "Also delete my data (favorites, history, passwords)" "Eliminar también mis datos (favoritos, historial, contraseñas)" "Auch meine Daten löschen (Favoriten, Verlauf, Passwörter)" "Elimina anche i miei dati (preferiti, cronologia, password)" "Excluir também meus dados (favoritos, histórico, senhas)"
+!insertmacro L S_OUVERT "Souffle est ouvert. Ferme-le, puis clique sur Réessayer." "Souffle is running. Close it, then click Retry." "Souffle está abierto. Ciérralo y pulsa Reintentar." "Souffle läuft noch. Schließe es und klicke auf Wiederholen." "Souffle è aperto. Chiudilo e premi Riprova." "O Souffle está aberto. Feche-o e clique em Repetir."
+!macro FERME U
+Function ${U}attendFermeture
+  encore:
+  FindWindow $0 "Souffle"
+  StrCmp $0 0 libre
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(S_OUVERT)" /SD IDCANCEL IDRETRY encore
+  Abort
+  libre:
+FunctionEnd
+!macroend
+!insertmacro FERME ""
+!insertmacro FERME "un."
+Section "Souffle"
+  SectionIn RO
+  Call attendFermeture
+  SetOutPath "$INSTDIR"
+  File "${SOURCE}/Souffle.exe"
+  File "${SOURCE}/WebView2Loader.dll"
+  File "${SOURCE}/LICENCE.txt"
+  File "${SOURCE}/LICENCES-TIERS.txt"
+  WriteUninstaller "$INSTDIR\Desinstaller.exe"
+  CreateShortcut "$SMPROGRAMS\Souffle.lnk" "$INSTDIR\Souffle.exe"
+  WriteRegStr HKCU "Software\Souffle" "Dossier" "$INSTDIR"
+  WriteRegStr HKCU "${DESINSTALLE}" "DisplayName" "Souffle"
+  WriteRegStr HKCU "${DESINSTALLE}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "${DESINSTALLE}" "DisplayIcon" "$INSTDIR\Souffle.exe"
+  WriteRegStr HKCU "${DESINSTALLE}" "UninstallString" '"$INSTDIR\Desinstaller.exe"'
+  WriteRegStr HKCU "${DESINSTALLE}" "InstallLocation" "$INSTDIR"
+  WriteRegDWORD HKCU "${DESINSTALLE}" "EstimatedSize" 2300
+  WriteRegDWORD HKCU "${DESINSTALLE}" "NoModify" 1
+  WriteRegDWORD HKCU "${DESINSTALLE}" "NoRepair" 1
+SectionEnd
+Section "$(S_BUREAU)"
+  CreateShortcut "$DESKTOP\Souffle.lnk" "$INSTDIR\Souffle.exe"
+SectionEnd
+Section "un.Souffle"
+  SectionIn RO
+  Call un.attendFermeture
+  Delete "$INSTDIR\Souffle.exe"
+  Delete "$INSTDIR\WebView2Loader.dll"
+  Delete "$INSTDIR\LICENCE.txt"
+  Delete "$INSTDIR\LICENCES-TIERS.txt"
+  Delete "$INSTDIR\Desinstaller.exe"
+  RMDir "$INSTDIR"
+  Delete "$SMPROGRAMS\Souffle.lnk"
+  Delete "$DESKTOP\Souffle.lnk"
+  DeleteRegKey HKCU "${DESINSTALLE}"
+  DeleteRegKey HKCU "Software\Souffle"
+SectionEnd
+Section /o "un.$(S_DONNEES)"
+  RMDir /r "$APPDATA\Souffle"
+  RMDir /r "$LOCALAPPDATA\Souffle"
+SectionEnd

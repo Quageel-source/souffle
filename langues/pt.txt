@@ -1,0 +1,461 @@
+En cours	Em andamento
+Terminé	Concluído
+Interrompu	Interrompido
+Nouveau fil	Nova linha
+Nouvelle page	Nova página
+Page privée	Página privada
+Fermer la page	Fechar a página
+Rouvrir la page fermée	Reabrir a página fechada
+Rouvrir la dernière	Reabrir a última
+Décharger toutes les autres pages	Descarregar todas as outras páginas
+Décharger les autres pages	Descarregar as outras páginas
+Fermer les autres pages	Fechar as outras páginas
+Fermer ce fil	Fechar esta linha
+Dupliquer la page	Duplicar a página
+Épingler ou détacher la page	Fixar ou desafixar a página
+Ne jamais décharger cette page	Nunca descarregar esta página
+Ne jamais décharger	Nunca descarregar
+Peut être déchargée	Pode ser descarregada
+Décharger	Descarregar
+Rechercher dans la page	Localizar na página
+Mode lecture	Modo de leitura
+Mode lecture  F8	Modo de leitura  F8
+Imprimer	Imprimir
+Capture d’écran de la page	Captura da página
+Enregistrer la page	Salvar a página
+Outils de développement	Ferramentas do desenvolvedor
+Zoom avant	Aumentar zoom
+Zoom arrière	Diminuir zoom
+Zoom normal	Zoom normal
+Plein écran	Tela cheia
+Afficher ou masquer le volet	Mostrar ou ocultar o painel
+Masquer le volet	Ocultar o painel
+Favoris	Favoritos
+Favori	Favorito
+Historique	Histórico
+Téléchargements	Downloads
+Importer depuis un autre navigateur	Importar de outro navegador
+Mots de passe	Senhas
+Personnaliser l’accueil	Personalizar a página inicial
+Mémoire	Memória
+Pare-feu	Firewall
+Couper ou rétablir le réseau	Cortar ou restaurar a rede
+Couper le réseau	Cortar a rede
+Rétablir le réseau	Restaurar a rede
+Thème clair ou sombre	Tema claro ou escuro
+Thème clair	Tema claro
+Thème sombre	Tema escuro
+JavaScript pour ce site	JavaScript para este site
+Utiliser cette page comme accueil	Usar esta página como inicial
+Utiliser comme page d’accueil	Usar como página inicial
+Copier l’adresse	Copiar o endereço
+Réglages	Configurações
+Quitter	Sair
+Ouvrir la page de Microsoft pour l’installer ?	Abrir a página da Microsoft para instalá-lo?
+Souffle utilise le moteur WebView2 de Windows, qui n’a pas démarré.	O Souffle usa o motor WebView2 do Windows, que não iniciou.
+Moteur	Motor
+Pages et interface	Páginas e interface
+Affichage (GPU)	Exibição (GPU)
+Réseau et services	Rede e serviços
+Autre	Outro
+Ouvrir	Abrir
+Rechercher	Pesquisar
+Page ouverte	Página aberta
+Page déchargée	Página descarregada
+Commande	Comando
+Cette page ne sera jamais déchargée	Esta página nunca será descarregada
+Cette page peut de nouveau être déchargée	Esta página pode voltar a ser descarregada
+La page affichée ne peut pas être déchargée	A página exibida não pode ser descarregada
+Pages déchargées	Páginas descarregadas
+Ouvre une page web pour l’imprimer	Abra uma página da web para imprimi-la
+Ouvre une page web pour en faire une capture	Abra uma página da web para capturá-la
+Capture enregistrée : {}	Captura salva: {}
+JavaScript autorisé sur {}	JavaScript permitido em {}
+JavaScript bloqué sur {}	JavaScript bloqueado em {}
+JavaScript est coupé partout dans les réglages	O JavaScript está desativado nas configurações
+Réseau coupé	Rede cortada
+Réseau rétabli	Rede restaurada
+Page d’accueil enregistrée	Página inicial salva
+Adresse copiée	Endereço copiado
+Historique effacé	Histórico apagado
+Cookies, stockage et cache effacés	Cookies, armazenamento e cache apagados
+La page n’a pas pu s’ouvrir : {}	Não foi possível abrir a página: {}
+Cette page s’est arrêtée. Recharge-la pour la rouvrir.	Esta página parou. Recarregue-a para abri-la de novo.
+Accueil	Início
+Reprendre un navigateur	Importar de um navegador
+Connexion non chiffrée	Conexão não criptografada
+Connexion chiffrée	Conexão criptografada
+Fenêtre surgissante bloquée	Pop-up bloqueado
+Adresse du site à ajouter, puis Entrée	Endereço do site a adicionar e Enter
+Nom de la tuile, puis Entrée	Nome do bloco e Enter
+Phrase d’accueil, puis Entrée	Frase inicial e Enter
+Adresse à ouvrir comme accueil, puis Entrée	Endereço da página inicial e Enter
+Chercher un site ou un identifiant	Buscar um site ou usuário
+Par exemple 1-3, 5	Por exemplo 1-3, 5
+Lettre	Carta
+Enveloppe DL	Envelope DL
+Cette adresse n’est pas valide	Este endereço não é válido
+Écris des numéros, par exemple 1-3, 5	Digite números, por exemplo 1-3, 5
+Le document va de la page 1 à la page {}	O documento vai da página 1 à {}
+Le document n’a qu’une page	O documento só tem uma página
+{#} favoris importés	{} favoritos importados
+{#} favoris	{} favoritos
+{#} visites	{} visitas
+{#} onglets	{} abas
+Repris : {}.	Importado: {}.
+Illisible : {}. Ferme {} puis réessaie.	Ilegível: {}. Feche {} e tente de novo.
+favoris	favoritos
+historique	histórico
+onglets	abas
+Favoris (HTML)	Favoritos (HTML)
+Tous les fichiers	Todos os arquivos
+Document PDF	Documento PDF
+Enregistrer les favoris	Salvar os favoritos
+Favoris Souffle.html	Favoritos Souffle.html
+Favoris enregistrés	Favoritos salvos
+Le fichier n’a pas pu être écrit	Não foi possível gravar o arquivo
+Importer des favoris	Importar favoritos
+Aucun favori dans ce fichier	Nenhum favorito neste arquivo
+Windows n’a pas pu chiffrer le coffre : rien n’a été enregistré	O Windows não conseguiu criptografar o cofre: nada foi salvo
+Aucun identifiant pour ce site	Nenhum login para este site
+Sans identifiant	Sem usuário
+Identifiants remplis	Login preenchido
+Identifiant rempli : demande la suite du formulaire	Usuário preenchido: siga para a próxima etapa do formulário
+La page a changé : rien n’a été rempli	A página mudou: nada foi preenchido
+Aucun formulaire de connexion visible sur cette page	Nenhum formulário de login visível nesta página
+Fichier de mots de passe exporté	Arquivo de senhas exportado
+Mots de passe (CSV)	Senhas (CSV)
+Aucun mot de passe reconnu dans ce fichier	Nenhuma senha reconhecida neste arquivo
+{#} mots de passe ajoutés, {#} mis à jour.	{} senhas adicionadas, {} atualizadas.
+Le fichier choisi les contient toujours en clair : n’importe quel programme peut les lire.	O arquivo escolhido ainda as contém em texto aberto: qualquer programa pode lê-las.
+Le supprimer maintenant ?	Excluí-lo agora?
+Fichier supprimé	Arquivo excluído
+Le fichier n’a pas pu être supprimé : fais-le toi-même	Não foi possível excluir o arquivo: exclua-o você
+Souffle veut accéder à tes mots de passe	O Souffle quer acessar suas senhas
+Windows Hello n’est pas configuré sur ce PC : toute personne assise devant ta session peut faire ceci.	O Windows Hello não está configurado neste PC: qualquer pessoa na sua sessão pode fazer isto.
+Continuer ?	Continuar?
+Mot de passe copié : il sera effacé du presse-papiers dans 30 secondes	Senha copiada: será apagada da área de transferência em 30 segundos
+Exporter les mots de passe	Exportar as senhas
+Mots de passe Souffle.csv	Senhas Souffle.csv
+Exporté en clair : supprime ce fichier dès qu’il a servi	Exportado em texto aberto: exclua este arquivo assim que usá-lo
+Retirer l’identifiant de {} ?	Remover o login de {}?
+Supprimer tous les mots de passe du coffre ? Cette action est définitive.	Excluir todas as senhas do cofre? Esta ação é definitiva.
+Coffre vidé	Cofre esvaziado
+Le coffre était déjà vide	O cofre já estava vazio
+Imprimer {}	Imprimir {}
+Aperçu impossible avec ces réglages : {}	Prévia impossível com estas opções: {}
+L’aperçu n’a pas pu être préparé avec ces réglages	Não foi possível preparar a prévia com estas opções
+La page d’origine n’est plus ouverte	A página original não está mais aberta
+Enregistrer en PDF	Salvar como PDF
+Enregistrer le PDF	Salvar o PDF
+PDF enregistré : {}	PDF salvo: {}
+Le PDF n’a pas pu être enregistré	Não foi possível salvar o PDF
+Envoyé à {}	Enviado para {}
+{} est introuvable, éteinte ou en erreur	{} não encontrada, desligada ou com erro
+L’impression a échoué	A impressão falhou
+Impression en cours…	Imprimindo…
+Cette imprimante refuse ces réglages : {}	Esta impressora recusa estas opções: {}
+Domaine bloqué par toi	Domínio bloqueado por você
+Site en quarantaine	Site em quarentena
+Site mis en quarantaine	Site colocado em quarentena
+Accès au réseau local	Acesso à rede local
+Port inhabituel	Porta incomum
+Images désactivées	Imagens desativadas
+Publicité ou traceur	Anúncio ou rastreador
+Adresse IP brute	Endereço IP direto
+Site tiers (mode strict)	Site de terceiros (modo estrito)
+Où va-t-on ?	Para onde vamos?
+Alambic	Alambique
+Vigne	Vinha
+Fleuve	Rio
+Paille	Palha
+à l’instant	agora mesmo
+il y a {#} min	há {} min
+il y a {#} h	há {} h
+il y a {#} j	há {} d
+Mo	MB
+Go	GB
+{#} Mo	{} MB
+{#} Go	{} GB
+{#} Ko	{} KB
+{#} pages sur {#}	{} páginas de {}
+{#} page sur {#}	{} página de {}
+{#} sur {#}	{} de {}
+{#} pages	{} páginas
+{#} page	{} página
+ sur {}	 de {}
+Déplier ce fil	Expandir esta linha
+Replier ce fil	Recolher esta linha
+Mémoire utilisée	Memória usada
+Réduire	Minimizar
+Restaurer	Restaurar
+Agrandir	Maximizar
+Précédent  Alt+←	Voltar  Alt+←
+Suivant  Alt+→	Avançar  Alt+→
+Précédent	Anterior
+Suivant	Próximo
+Arrêter	Parar
+Recharger  F5	Recarregar  F5
+Menu	Menu
+Réglages de ce site	Configurações deste site
+Fermer	Fechar
+Aucun	Nenhum
+Entrée pour valider	Enter para confirmar
+Retirer des favoris	Remover dos favoritos
+Ajouter aux favoris  Ctrl+D	Adicionar aos favoritos  Ctrl+D
+Remplir l’identifiant enregistré	Preencher o login salvo
+Revenir à 100 %	Voltar a 100%
+Adresse, recherche, page ouverte ou commande	Endereço, pesquisa, página aberta ou comando
+Apparence	Aparência
+S’applique aussi aux sites qui le proposent	Também vale para os sites que o oferecem
+Couleur	Cor
+Accueil de Souffle	Início do Souffle
+Tuiles, fond, titre et sections	Blocos, fundo, título e seções
+Personnaliser	Personalizar
+Place du volet	Posição do painel
+Tire son bord pour changer sa taille	Arraste a borda para mudar o tamanho
+Gauche	Esquerda
+Droite	Direita
+Haut	Topo
+Bas	Base
+Volet à gauche	Painel à esquerda
+Volet à droite	Painel à direita
+Volet en haut	Painel no topo
+Volet en bas	Painel na base
+Limite de mémoire	Limite de memória
+Au-delà, les pages quittées depuis le plus longtemps sont déchargées	Acima disso, as páginas mais antigas são descarregadas
+Pages gardées prêtes	Páginas prontas
+Gelées, elles reviennent sans se recharger	Congeladas, voltam sem recarregar
+Processus par processus	Processo por processo
+Voir le détail	Ver detalhes
+Navigation	Navegação
+Moteur de recherche	Mecanismo de busca
+Reprendre les pages au lancement	Restaurar páginas ao iniciar
+Elles reviennent déchargées, sans démarrer le moteur	Voltam descarregadas, sem iniciar o motor
+Confidentialité	Privacidade
+Bloqueur de publicités et traceurs	Bloqueador de anúncios e rastreadores
+Refuse les régies et traceurs connus	Recusa redes de anúncios e rastreadores conhecidos
+Se règle aussi site par site, depuis le cadenas	Também por site, pelo cadeado
+Images	Imagens
+Désactive-les pour économiser données et mémoire	Desative-as para economizar dados e memória
+Coffre de mots de passe	Cofre de senhas
+Importe ceux de ton ancien navigateur	Importe as do seu navegador anterior
+Proposer d’enregistrer les nouveaux	Oferecer salvar as novas
+Gardés par le moteur, chiffrés avec ton compte Windows	Guardadas pelo motor, criptografadas com sua conta do Windows
+Garder l’historique	Manter o histórico
+Les pages privées n’y figurent jamais	As páginas privadas nunca aparecem nele
+Tout effacer en quittant	Apagar tudo ao sair
+Historique, cookies, stockage et cache	Histórico, cookies, armazenamento e cache
+Données	Dados
+Reprendre un autre navigateur	Vir de outro navegador
+Favoris, historique, onglets et mots de passe	Favoritos, histórico, abas e senhas
+Importer	Importar
+Exporter	Exportar
+Fichier HTML lisible par tous les navigateurs	Arquivo HTML que qualquer navegador lê
+Efface toutes les visites	Apaga todas as visitas
+Effacer	Apagar
+Cookies, stockage et cache	Cookies, armazenamento e cache
+Te déconnecte des sites	Encerra suas sessões nos sites
+Souffle {}, moteur Chromium à l’arrêt	Souffle {}, motor Chromium parado
+Souffle {}, moteur Chromium {} mis à jour par Windows	Souffle {}, motor Chromium {} atualizado pelo Windows
+Aucune visite enregistrée	Nenhuma visita registrada
+Les pages que tu ouvres apparaîtront ici.	As páginas que você abrir aparecerão aqui.
+Aujourd’hui	Hoje
+Hier	Ontem
+Cette semaine	Esta semana
+Plus ancien	Mais antigo
+Oublier	Esquecer
+Voir plus ancien	Ver mais antigo
+Choisis ce que Souffle doit reprendre. Rien n’est modifié dans l’autre navigateur ; ferme-le d’abord si une lecture échoue.	Escolha o que o Souffle deve trazer. Nada muda no outro navegador; feche-o antes se alguma leitura falhar.
+Aucun autre navigateur trouvé	Nenhum outro navegador encontrado
+Tu peux quand même importer des favoris ou des mots de passe depuis un fichier.	Você ainda pode importar favoritos ou senhas de um arquivo.
+Sur ce PC	Neste PC
+Onglets	Abas
+Tout reprendre	Trazer tudo
+Les navigateurs verrouillent leurs mots de passe : seul toi peux les faire sortir. Dans l’ancien, ouvre les réglages, puis Mots de passe, puis Exporter. Choisis ensuite ici le fichier CSV obtenu : Souffle le chiffre dans son coffre et te propose de le supprimer.	Os navegadores trancam suas senhas: só você pode retirá-las. No antigo, abra Configurações, Senhas e Exportar. Depois escolha aqui o arquivo CSV: o Souffle o criptografa no cofre e oferece excluí-lo.
+Fichier de mots de passe	Arquivo de senhas
+CSV exporté par Chrome, Edge, Brave, Opera ou Firefox	CSV exportado do Chrome, Edge, Brave, Opera ou Firefox
+Choisir le fichier	Escolher arquivo
+Fichier de favoris	Arquivo de favoritos
+HTML exporté par n’importe quel navigateur	HTML exportado de qualquer navegador
+Le coffre est vide.	O cofre está vazio.
+{#} identifiants chiffrés avec ton compte Windows.	{} logins criptografados com sua conta do Windows.
+{#} identifiant chiffré avec ton compte Windows.	{} login criptografado com sua conta do Windows.
+Tout supprimer	Excluir tudo
+Chercher	Buscar
+Filtre : {}	Filtro: {}
+Importe tes identifiants	Importe seus logins
+Une clé apparaîtra dans la barre d’adresse des sites connus : elle remplit le formulaire d’un clic.	Uma chave aparecerá na barra dos sites conhecidos: um clique preenche o formulário.
+Copier le mot de passe	Copiar senha
+Retirer	Remover
+Aucun résultat	Nenhum resultado
+Change ou efface le filtre.	Mude ou apague o filtro.
+Voir la suite	Ver mais
+Aucun favori	Nenhum favorito
+L’étoile de la barre d’adresse ajoute la page en cours.	A estrela da barra adiciona a página atual.
+Monter	Subir
+Rien de téléchargé	Nada baixado
+Les fichiers téléchargés depuis le lancement apparaîtront ici.	Os arquivos baixados desde o início aparecerão aqui.
+Ouvrir le dossier	Abrir pasta
+{#} Mo utilisés, {#} Mo réservés auprès de Windows.	{} MB usados, {} MB reservados no Windows.
+Processus {}	Processo {}
+Pages	Páginas
+Affichée	Exibida
+Page de Souffle	Página do Souffle
+Déchargée, elle se rechargera	Descarregada, será recarregada
+Active, car elle joue du son	Ativa porque reproduz som
+Gelée, prête à revenir	Congelada, pronta para voltar
+Protection	Proteção
+Strict refuse aussi tout contenu venu d’un autre site	Estrita recusa também todo conteúdo de outro site
+Normale	Normal
+Stricte	Estrita
+Tout couper	Cortar tudo
+En quarantaine jusqu’à la fermeture	Em quarentena até fechar
+Libérer	Liberar
+Toujours bloqué	Sempre bloqueado
+Autorisé par toi	Permitido por você
+Tes règles	Suas regras
+Bloqué récemment	Bloqueado recentemente
+Rien de bloqué	Nada bloqueado
+Rien de bloqué ici	Nada bloqueado aqui
+Les publicités, traceurs et accès anormaux refusés s’afficheront ici.	Anúncios, rastreadores e acessos anormais recusados aparecerão aqui.
+ demandé par {}	, pedido por {}
+, {#} fois	, {} vezes
+Autoriser	Permitir
+Bloquer	Bloquear
+Vider la liste	Limpar a lista
+{} n’utilise pas HTTPS. Une personne sur le même réseau pourrait lire ou modifier cette page. N’y saisis ni mot de passe ni carte bancaire.	{} não usa HTTPS. Alguém na mesma rede poderia ler ou alterar esta página. Não digite senhas nem cartões bancários.
+Réessayer en HTTPS	Tentar de novo com HTTPS
+Continuer pour cette session	Continuar nesta sessão
+Aperçu en cours…	Preparando prévia…
+Préparation de l’aperçu…	Preparando a prévia…
+Imprimante	Impressora
+Copies	Cópias
+Toutes, ou par exemple 1-3, 5	Todas, ou por exemplo 1-3, 5
+Toutes	Todas
+Impaires	Ímpares
+Paires	Pares
+Sens	Orientação
+Portrait	Retrato
+Paysage	Paisagem
+Papier	Papel
+Noir et blanc	Preto e branco
+Recto verso	Frente e verso
+Non	Não
+Bord long	Borda longa
+Bord court	Borda curta
+Pages par feuille	Páginas por folha
+Échelle	Escala
+Marges	Margens
+Normales	Normais
+Fines	Finas
+Aucune	Nenhuma
+Date et adresse	Data e endereço
+Couleurs de fond	Cores de fundo
+Fenêtre d’impression de Windows	Janela de impressão do Windows
+Annuler	Cancelar
+Page d’accueil	Página inicial
+{} s’ouvre au lancement et à chaque nouvelle page	{} abre ao iniciar e em cada nova página
+L’accueil de Souffle, sans démarrer le moteur web	O início do Souffle, sem iniciar o motor web
+Historique, cookies et cache ne sont pas gardés : ils disparaissent quand la dernière page privée se ferme. Ton fournisseur d’accès et les sites visités peuvent toujours voir ta connexion.	Histórico, cookies e cache não são mantidos: somem quando a última página privada é fechada. Seu provedor e os sites visitados ainda podem ver sua conexão.
+Sans titre	Sem título
+Une recherche ou une adresse	Uma pesquisa ou um endereço
+Changer de moteur	Mudar de buscador
+Choisi	Escolhido
+Titre	Título
+Laisse vide pour ne rien afficher	Deixe vazio para não mostrar nada
+Modifier	Editar
+Fond	Fundo
+Vagues	Ondas
+Galaxie	Galáxia
+Coteaux	Encostas
+Uni	Liso
+Taille des tuiles	Tamanho dos blocos
+Petites	Pequenos
+Moyennes	Médios
+Grandes	Grandes
+Clique une tuile pour la renommer, fais-la glisser pour la ranger	Clique em um bloco para renomear, arraste para mover
+Sites récents	Sites recentes
+Champ de recherche	Campo de pesquisa
+Cadran	Mostrador
+L’heure, et tes visites du jour tout autour	A hora, com as visitas de hoje em volta
+Reprendre	Retomar
+Les dernières pages lues	As últimas páginas lidas
+Protection et mémoire	Proteção e memória
+Tes favoris et tes sites récents apparaîtront ici. L’étoile de la barre d’adresse ajoute la page en cours aux favoris.	Seus favoritos e sites recentes aparecerão aqui. A estrela da barra adiciona a página atual aos favoritos.
+Tout voir	Ver tudo
+Ajouter	Adicionar
+Dimanche	Domingo
+Lundi	Segunda-feira
+Mardi	Terça-feira
+Mercredi	Quarta-feira
+Jeudi	Quinta-feira
+Vendredi	Sexta-feira
+Samedi	Sábado
+{#} janvier	{} de janeiro
+{#} février	{} de fevereiro
+{#} mars	{} de março
+{#} avril	{} de abril
+{#} mai	{} de maio
+{#} juin	{} de junho
+{#} juillet	{} de julho
+{#} août	{} de agosto
+{#} septembre	{} de setembro
+{#} octobre	{} de outubro
+{#} novembre	{} de novembro
+{#} décembre	{} de dezembro
+Tes visites du jour, heure par heure	Suas visitas de hoje, hora a hora
+Voir l’historique	Ver o histórico
+Ouvrir le pare-feu	Abrir o firewall
+requêtes bloquées depuis le lancement	solicitações bloqueadas desde o início
+requête bloquée depuis le lancement	solicitação bloqueada desde o início
+Mode strict actif	Modo estrito ativo
+Pubs, traceurs et accès suspects surveillés	Anúncios, rastreadores e acessos vigiados
+Aucune page web ouverte	Nenhuma página da web aberta
+Pages web ouvertes : {#}, déchargées : {#}	Páginas da web abertas: {}, descarregadas: {}
+Limite fixée à {#} Mo	Limite definido em {} MB
+Zoom	Zoom
+Lecture	Leitura
+Capture	Captura
+Enregistrer	Salvar
+Dupliquer	Duplicar
+Outils	Ferramentas
+Détacher	Desafixar
+Épingler	Fixar
+1 élément bloqué	1 item bloqueado
+{#} éléments bloqués	{} itens bloqueados
+Voir	Ver
+Ce site	Este site
+Refuser toute connexion	Recusar toda conexão
+{}, déchargée	{}, descarregada
+{}, gelée	{}, congelada
+Ctrl+Maj+{}	Ctrl+Shift+{}
+Navigateur	Navegador
+Bienvenue	Boas-vindas
+Bienvenue dans Souffle	Boas-vindas ao Souffle
+Quelques choix rapides, que tu pourras changer à tout moment dans les réglages.	Algumas escolhas rápidas, que você pode mudar quando quiser nas configurações.
+Langue	Idioma
+Celle de Windows	O do Windows
+Les sites web suivront au prochain lancement	Os sites seguirão na próxima inicialização
+À ton goût	Do seu jeito
+Tout se voit aussitôt. Choisis ce qui repose tes yeux.	Tudo aparece na hora. Escolha o que descansa seus olhos.
+Tes recherches	Suas pesquisas
+Le moteur utilisé quand tu écris dans la barre du bas, et la page qui s’ouvre au lancement.	O buscador usado ao digitar na barra de baixo e a página que abre ao iniciar.
+Ta protection	Sua proteção
+Le pare-feu examine chaque requête avant qu’elle parte.	O firewall examina cada solicitação antes de ela sair.
+Niveau du pare-feu	Nível do firewall
+Ton ancien navigateur	Seu navegador anterior
+Tout est prêt	Tudo pronto
+Quatre gestes à connaître pour commencer.	Quatro gestos para começar.
+Écrire une adresse ou une recherche	Digitar um endereço ou uma pesquisa
+Ouvrir une nouvelle page	Abrir uma nova página
+Ouvrir une page privée	Abrir uma página privada
+Imprimer la page	Imprimir a página
+Commencer à naviguer	Começar a navegar
+Continuer	Continuar
+Retour	Voltar
+Passer le parcours	Pular o tour
+Premiers réglages	Primeiros ajustes
+Revoir le parcours du premier lancement	Rever o tour da primeira inicialização
+Revoir	Rever
+Logiciel libre, licence GNU GPL version 3 ou ultérieure, sans garantie	Software livre, GNU GPL versão 3 ou posterior, sem garantia

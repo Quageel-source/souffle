@@ -1,0 +1,461 @@
+En cours	In progress
+Terminé	Done
+Interrompu	Interrupted
+Nouveau fil	New thread
+Nouvelle page	New page
+Page privée	Private page
+Fermer la page	Close page
+Rouvrir la page fermée	Reopen closed page
+Rouvrir la dernière	Reopen last
+Décharger toutes les autres pages	Unload all other pages
+Décharger les autres pages	Unload other pages
+Fermer les autres pages	Close other pages
+Fermer ce fil	Close this thread
+Dupliquer la page	Duplicate page
+Épingler ou détacher la page	Pin or unpin page
+Ne jamais décharger cette page	Never unload this page
+Ne jamais décharger	Never unload
+Peut être déchargée	May be unloaded
+Décharger	Unload
+Rechercher dans la page	Find in page
+Mode lecture	Reader mode
+Mode lecture  F8	Reader mode  F8
+Imprimer	Print
+Capture d’écran de la page	Screenshot of the page
+Enregistrer la page	Save page
+Outils de développement	Developer tools
+Zoom avant	Zoom in
+Zoom arrière	Zoom out
+Zoom normal	Reset zoom
+Plein écran	Full screen
+Afficher ou masquer le volet	Show or hide the panel
+Masquer le volet	Hide the panel
+Favoris	Favorites
+Favori	Favorite
+Historique	History
+Téléchargements	Downloads
+Importer depuis un autre navigateur	Import from another browser
+Mots de passe	Passwords
+Personnaliser l’accueil	Customize home page
+Mémoire	Memory
+Pare-feu	Firewall
+Couper ou rétablir le réseau	Cut or restore the network
+Couper le réseau	Cut the network
+Rétablir le réseau	Restore the network
+Thème clair ou sombre	Light or dark theme
+Thème clair	Light theme
+Thème sombre	Dark theme
+JavaScript pour ce site	JavaScript for this site
+Utiliser cette page comme accueil	Use this page as home
+Utiliser comme page d’accueil	Use as home page
+Copier l’adresse	Copy address
+Réglages	Settings
+Quitter	Quit
+Ouvrir la page de Microsoft pour l’installer ?	Open Microsoft’s page to install it?
+Souffle utilise le moteur WebView2 de Windows, qui n’a pas démarré.	Souffle uses the Windows WebView2 engine, which did not start.
+Moteur	Engine
+Pages et interface	Pages and interface
+Affichage (GPU)	Display (GPU)
+Réseau et services	Network and services
+Autre	Other
+Ouvrir	Open
+Rechercher	Search
+Page ouverte	Open page
+Page déchargée	Unloaded page
+Commande	Command
+Cette page ne sera jamais déchargée	This page will never be unloaded
+Cette page peut de nouveau être déchargée	This page may be unloaded again
+La page affichée ne peut pas être déchargée	The visible page cannot be unloaded
+Pages déchargées	Pages unloaded
+Ouvre une page web pour l’imprimer	Open a web page to print it
+Ouvre une page web pour en faire une capture	Open a web page to capture it
+Capture enregistrée : {}	Screenshot saved: {}
+JavaScript autorisé sur {}	JavaScript allowed on {}
+JavaScript bloqué sur {}	JavaScript blocked on {}
+JavaScript est coupé partout dans les réglages	JavaScript is turned off everywhere in settings
+Réseau coupé	Network cut
+Réseau rétabli	Network restored
+Page d’accueil enregistrée	Home page saved
+Adresse copiée	Address copied
+Historique effacé	History cleared
+Cookies, stockage et cache effacés	Cookies, storage and cache cleared
+La page n’a pas pu s’ouvrir : {}	The page could not open: {}
+Cette page s’est arrêtée. Recharge-la pour la rouvrir.	This page stopped. Reload it to open it again.
+Accueil	Home
+Reprendre un navigateur	Import from a browser
+Connexion non chiffrée	Connection not encrypted
+Connexion chiffrée	Encrypted connection
+Fenêtre surgissante bloquée	Pop-up blocked
+Adresse du site à ajouter, puis Entrée	Address of the site to add, then Enter
+Nom de la tuile, puis Entrée	Tile name, then Enter
+Phrase d’accueil, puis Entrée	Welcome text, then Enter
+Adresse à ouvrir comme accueil, puis Entrée	Address to open as home, then Enter
+Chercher un site ou un identifiant	Search a site or a username
+Par exemple 1-3, 5	For example 1-3, 5
+Lettre	Letter
+Enveloppe DL	DL envelope
+Cette adresse n’est pas valide	This address is not valid
+Écris des numéros, par exemple 1-3, 5	Type numbers, for example 1-3, 5
+Le document va de la page 1 à la page {}	The document runs from page 1 to page {}
+Le document n’a qu’une page	The document has only one page
+{#} favoris importés	{} favorites imported
+{#} favoris	{} favorites
+{#} visites	{} visits
+{#} onglets	{} tabs
+Repris : {}.	Imported: {}.
+Illisible : {}. Ferme {} puis réessaie.	Could not read: {}. Close {} and try again.
+favoris	favorites
+historique	history
+onglets	tabs
+Favoris (HTML)	Favorites (HTML)
+Tous les fichiers	All files
+Document PDF	PDF document
+Enregistrer les favoris	Save favorites
+Favoris Souffle.html	Souffle favorites.html
+Favoris enregistrés	Favorites saved
+Le fichier n’a pas pu être écrit	The file could not be written
+Importer des favoris	Import favorites
+Aucun favori dans ce fichier	No favorites in this file
+Windows n’a pas pu chiffrer le coffre : rien n’a été enregistré	Windows could not encrypt the vault: nothing was saved
+Aucun identifiant pour ce site	No login for this site
+Sans identifiant	No username
+Identifiants remplis	Login filled in
+Identifiant rempli : demande la suite du formulaire	Username filled in: go to the next step of the form
+La page a changé : rien n’a été rempli	The page changed: nothing was filled in
+Aucun formulaire de connexion visible sur cette page	No visible login form on this page
+Fichier de mots de passe exporté	Exported password file
+Mots de passe (CSV)	Passwords (CSV)
+Aucun mot de passe reconnu dans ce fichier	No password recognized in this file
+{#} mots de passe ajoutés, {#} mis à jour.	{} passwords added, {} updated.
+Le fichier choisi les contient toujours en clair : n’importe quel programme peut les lire.	The chosen file still contains them in plain text: any program can read them.
+Le supprimer maintenant ?	Delete it now?
+Fichier supprimé	File deleted
+Le fichier n’a pas pu être supprimé : fais-le toi-même	The file could not be deleted: please delete it yourself
+Souffle veut accéder à tes mots de passe	Souffle wants to access your passwords
+Windows Hello n’est pas configuré sur ce PC : toute personne assise devant ta session peut faire ceci.	Windows Hello is not set up on this PC: anyone sitting at your session can do this.
+Continuer ?	Continue?
+Mot de passe copié : il sera effacé du presse-papiers dans 30 secondes	Password copied: it will be cleared from the clipboard in 30 seconds
+Exporter les mots de passe	Export passwords
+Mots de passe Souffle.csv	Souffle passwords.csv
+Exporté en clair : supprime ce fichier dès qu’il a servi	Exported in plain text: delete this file once you have used it
+Retirer l’identifiant de {} ?	Remove the login for {}?
+Supprimer tous les mots de passe du coffre ? Cette action est définitive.	Delete every password in the vault? This cannot be undone.
+Coffre vidé	Vault emptied
+Le coffre était déjà vide	The vault was already empty
+Imprimer {}	Print {}
+Aperçu impossible avec ces réglages : {}	No preview with these settings: {}
+L’aperçu n’a pas pu être préparé avec ces réglages	The preview could not be prepared with these settings
+La page d’origine n’est plus ouverte	The original page is no longer open
+Enregistrer en PDF	Save as PDF
+Enregistrer le PDF	Save PDF
+PDF enregistré : {}	PDF saved: {}
+Le PDF n’a pas pu être enregistré	The PDF could not be saved
+Envoyé à {}	Sent to {}
+{} est introuvable, éteinte ou en erreur	{} is missing, turned off or in error
+L’impression a échoué	Printing failed
+Impression en cours…	Printing…
+Cette imprimante refuse ces réglages : {}	This printer refuses these settings: {}
+Domaine bloqué par toi	Domain blocked by you
+Site en quarantaine	Site in quarantine
+Site mis en quarantaine	Site quarantined
+Accès au réseau local	Local network access
+Port inhabituel	Unusual port
+Images désactivées	Images turned off
+Publicité ou traceur	Ad or tracker
+Adresse IP brute	Raw IP address
+Site tiers (mode strict)	Third-party site (strict mode)
+Où va-t-on ?	Where to?
+Alambic	Copper still
+Vigne	Vine
+Fleuve	River
+Paille	Straw
+à l’instant	just now
+il y a {#} min	{} min ago
+il y a {#} h	{} h ago
+il y a {#} j	{} d ago
+Mo	MB
+Go	GB
+{#} Mo	{} MB
+{#} Go	{} GB
+{#} Ko	{} KB
+{#} pages sur {#}	{} pages of {}
+{#} page sur {#}	{} page of {}
+{#} sur {#}	{} of {}
+{#} pages	{} pages
+{#} page	{} page
+ sur {}	 of {}
+Déplier ce fil	Unfold this thread
+Replier ce fil	Fold this thread
+Mémoire utilisée	Memory used
+Réduire	Minimize
+Restaurer	Restore
+Agrandir	Maximize
+Précédent  Alt+←	Back  Alt+←
+Suivant  Alt+→	Forward  Alt+→
+Précédent	Previous
+Suivant	Next
+Arrêter	Stop
+Recharger  F5	Reload  F5
+Menu	Menu
+Réglages de ce site	Settings for this site
+Fermer	Close
+Aucun	None
+Entrée pour valider	Press Enter
+Retirer des favoris	Remove from favorites
+Ajouter aux favoris  Ctrl+D	Add to favorites  Ctrl+D
+Remplir l’identifiant enregistré	Fill in the saved login
+Revenir à 100 %	Back to 100%
+Adresse, recherche, page ouverte ou commande	Address, search, open page or command
+Apparence	Appearance
+S’applique aussi aux sites qui le proposent	Also applies to sites that support it
+Couleur	Color
+Accueil de Souffle	Souffle home page
+Tuiles, fond, titre et sections	Tiles, background, title and sections
+Personnaliser	Customize
+Place du volet	Panel position
+Tire son bord pour changer sa taille	Drag its edge to resize it
+Gauche	Left
+Droite	Right
+Haut	Top
+Bas	Bottom
+Volet à gauche	Panel on the left
+Volet à droite	Panel on the right
+Volet en haut	Panel at the top
+Volet en bas	Panel at the bottom
+Limite de mémoire	Memory limit
+Au-delà, les pages quittées depuis le plus longtemps sont déchargées	Beyond it, the pages left the longest are unloaded
+Pages gardées prêtes	Pages kept ready
+Gelées, elles reviennent sans se recharger	Frozen, they come back without reloading
+Processus par processus	Process by process
+Voir le détail	See details
+Navigation	Browsing
+Moteur de recherche	Search engine
+Reprendre les pages au lancement	Restore pages at startup
+Elles reviennent déchargées, sans démarrer le moteur	They come back unloaded, without starting the engine
+Confidentialité	Privacy
+Bloqueur de publicités et traceurs	Ad and tracker blocker
+Refuse les régies et traceurs connus	Refuses known ad networks and trackers
+Se règle aussi site par site, depuis le cadenas	Can also be set per site, from the padlock
+Images	Images
+Désactive-les pour économiser données et mémoire	Turn them off to save data and memory
+Coffre de mots de passe	Password vault
+Importe ceux de ton ancien navigateur	Import those of your previous browser
+Proposer d’enregistrer les nouveaux	Offer to save new ones
+Gardés par le moteur, chiffrés avec ton compte Windows	Kept by the engine, encrypted with your Windows account
+Garder l’historique	Keep history
+Les pages privées n’y figurent jamais	Private pages never appear in it
+Tout effacer en quittant	Clear everything on exit
+Historique, cookies, stockage et cache	History, cookies, storage and cache
+Données	Data
+Reprendre un autre navigateur	Move from another browser
+Favoris, historique, onglets et mots de passe	Favorites, history, tabs and passwords
+Importer	Import
+Exporter	Export
+Fichier HTML lisible par tous les navigateurs	HTML file any browser can read
+Efface toutes les visites	Clears every visit
+Effacer	Clear
+Cookies, stockage et cache	Cookies, storage and cache
+Te déconnecte des sites	Signs you out of sites
+Souffle {}, moteur Chromium à l’arrêt	Souffle {}, Chromium engine stopped
+Souffle {}, moteur Chromium {} mis à jour par Windows	Souffle {}, Chromium engine {} updated by Windows
+Aucune visite enregistrée	No visits yet
+Les pages que tu ouvres apparaîtront ici.	The pages you open will appear here.
+Aujourd’hui	Today
+Hier	Yesterday
+Cette semaine	This week
+Plus ancien	Older
+Oublier	Forget
+Voir plus ancien	Show older
+Choisis ce que Souffle doit reprendre. Rien n’est modifié dans l’autre navigateur ; ferme-le d’abord si une lecture échoue.	Choose what Souffle should bring over. Nothing changes in the other browser; close it first if something cannot be read.
+Aucun autre navigateur trouvé	No other browser found
+Tu peux quand même importer des favoris ou des mots de passe depuis un fichier.	You can still import favorites or passwords from a file.
+Sur ce PC	On this PC
+Onglets	Tabs
+Tout reprendre	Bring everything
+Les navigateurs verrouillent leurs mots de passe : seul toi peux les faire sortir. Dans l’ancien, ouvre les réglages, puis Mots de passe, puis Exporter. Choisis ensuite ici le fichier CSV obtenu : Souffle le chiffre dans son coffre et te propose de le supprimer.	Browsers lock their passwords: only you can take them out. In the old one, open Settings, then Passwords, then Export. Then choose the CSV file here: Souffle encrypts it in its vault and offers to delete the file.
+Fichier de mots de passe	Password file
+CSV exporté par Chrome, Edge, Brave, Opera ou Firefox	CSV exported by Chrome, Edge, Brave, Opera or Firefox
+Choisir le fichier	Choose file
+Fichier de favoris	Favorites file
+HTML exporté par n’importe quel navigateur	HTML exported by any browser
+Le coffre est vide.	The vault is empty.
+{#} identifiants chiffrés avec ton compte Windows.	{} logins encrypted with your Windows account.
+{#} identifiant chiffré avec ton compte Windows.	{} login encrypted with your Windows account.
+Tout supprimer	Delete all
+Chercher	Search
+Filtre : {}	Filter: {}
+Importe tes identifiants	Import your logins
+Une clé apparaîtra dans la barre d’adresse des sites connus : elle remplit le formulaire d’un clic.	A key will appear in the address bar of known sites: one click fills in the form.
+Copier le mot de passe	Copy password
+Retirer	Remove
+Aucun résultat	No results
+Change ou efface le filtre.	Change or clear the filter.
+Voir la suite	Show more
+Aucun favori	No favorites
+L’étoile de la barre d’adresse ajoute la page en cours.	The star in the address bar adds the current page.
+Monter	Move up
+Rien de téléchargé	Nothing downloaded
+Les fichiers téléchargés depuis le lancement apparaîtront ici.	Files downloaded since startup will appear here.
+Ouvrir le dossier	Open folder
+{#} Mo utilisés, {#} Mo réservés auprès de Windows.	{} MB used, {} MB reserved from Windows.
+Processus {}	Process {}
+Pages	Pages
+Affichée	Visible
+Page de Souffle	Souffle page
+Déchargée, elle se rechargera	Unloaded, it will reload
+Active, car elle joue du son	Active because it plays sound
+Gelée, prête à revenir	Frozen, ready to come back
+Protection	Protection
+Strict refuse aussi tout contenu venu d’un autre site	Strict also refuses any content from another site
+Normale	Normal
+Stricte	Strict
+Tout couper	Cut everything
+En quarantaine jusqu’à la fermeture	In quarantine until you close Souffle
+Libérer	Release
+Toujours bloqué	Always blocked
+Autorisé par toi	Allowed by you
+Tes règles	Your rules
+Bloqué récemment	Recently blocked
+Rien de bloqué	Nothing blocked
+Rien de bloqué ici	Nothing blocked here
+Les publicités, traceurs et accès anormaux refusés s’afficheront ici.	Refused ads, trackers and abnormal access will show here.
+ demandé par {}	, requested by {}
+, {#} fois	, {} times
+Autoriser	Allow
+Bloquer	Block
+Vider la liste	Clear list
+{} n’utilise pas HTTPS. Une personne sur le même réseau pourrait lire ou modifier cette page. N’y saisis ni mot de passe ni carte bancaire.	{} does not use HTTPS. Someone on the same network could read or change this page. Do not enter a password or a bank card here.
+Réessayer en HTTPS	Retry with HTTPS
+Continuer pour cette session	Continue for this session
+Aperçu en cours…	Preparing preview…
+Préparation de l’aperçu…	Preparing preview…
+Imprimante	Printer
+Copies	Copies
+Toutes, ou par exemple 1-3, 5	All, or for example 1-3, 5
+Toutes	All
+Impaires	Odd
+Paires	Even
+Sens	Orientation
+Portrait	Portrait
+Paysage	Landscape
+Papier	Paper
+Noir et blanc	Black and white
+Recto verso	Two-sided
+Non	No
+Bord long	Long edge
+Bord court	Short edge
+Pages par feuille	Pages per sheet
+Échelle	Scale
+Marges	Margins
+Normales	Normal
+Fines	Narrow
+Aucune	None
+Date et adresse	Date and address
+Couleurs de fond	Background colors
+Fenêtre d’impression de Windows	Windows print dialog
+Annuler	Cancel
+Page d’accueil	Home page
+{} s’ouvre au lancement et à chaque nouvelle page	{} opens at startup and on every new page
+L’accueil de Souffle, sans démarrer le moteur web	Souffle’s own home page, without starting the web engine
+Historique, cookies et cache ne sont pas gardés : ils disparaissent quand la dernière page privée se ferme. Ton fournisseur d’accès et les sites visités peuvent toujours voir ta connexion.	History, cookies and cache are not kept: they vanish when the last private page closes. Your internet provider and the sites you visit can still see your connection.
+Sans titre	Untitled
+Une recherche ou une adresse	Search or enter an address
+Changer de moteur	Change search engine
+Choisi	Selected
+Titre	Title
+Laisse vide pour ne rien afficher	Leave empty to show nothing
+Modifier	Edit
+Fond	Background
+Vagues	Waves
+Galaxie	Galaxy
+Coteaux	Hillsides
+Uni	Plain
+Taille des tuiles	Tile size
+Petites	Small
+Moyennes	Medium
+Grandes	Large
+Clique une tuile pour la renommer, fais-la glisser pour la ranger	Click a tile to rename it, drag it to move it
+Sites récents	Recent sites
+Champ de recherche	Search field
+Cadran	Dial
+L’heure, et tes visites du jour tout autour	The time, with today’s visits around it
+Reprendre	Pick up again
+Les dernières pages lues	The last pages you read
+Protection et mémoire	Protection and memory
+Tes favoris et tes sites récents apparaîtront ici. L’étoile de la barre d’adresse ajoute la page en cours aux favoris.	Your favorites and recent sites will appear here. The star in the address bar adds the current page to favorites.
+Tout voir	See all
+Ajouter	Add
+Dimanche	Sunday
+Lundi	Monday
+Mardi	Tuesday
+Mercredi	Wednesday
+Jeudi	Thursday
+Vendredi	Friday
+Samedi	Saturday
+{#} janvier	January {}
+{#} février	February {}
+{#} mars	March {}
+{#} avril	April {}
+{#} mai	May {}
+{#} juin	June {}
+{#} juillet	July {}
+{#} août	August {}
+{#} septembre	September {}
+{#} octobre	October {}
+{#} novembre	November {}
+{#} décembre	December {}
+Tes visites du jour, heure par heure	Today’s visits, hour by hour
+Voir l’historique	See history
+Ouvrir le pare-feu	Open the firewall
+requêtes bloquées depuis le lancement	requests blocked since startup
+requête bloquée depuis le lancement	request blocked since startup
+Mode strict actif	Strict mode on
+Pubs, traceurs et accès suspects surveillés	Watching ads, trackers and odd access
+Aucune page web ouverte	No web page open
+Pages web ouvertes : {#}, déchargées : {#}	Web pages open: {}, unloaded: {}
+Limite fixée à {#} Mo	Limit set to {} MB
+Zoom	Zoom
+Lecture	Reader
+Capture	Capture
+Enregistrer	Save
+Dupliquer	Duplicate
+Outils	Tools
+Détacher	Unpin
+Épingler	Pin
+1 élément bloqué	1 item blocked
+{#} éléments bloqués	{} items blocked
+Voir	View
+Ce site	This site
+Refuser toute connexion	Refuse every connection
+{}, déchargée	{}, unloaded
+{}, gelée	{}, frozen
+Ctrl+Maj+{}	Ctrl+Shift+{}
+Navigateur	Browser
+Bienvenue	Welcome
+Bienvenue dans Souffle	Welcome to Souffle
+Quelques choix rapides, que tu pourras changer à tout moment dans les réglages.	A few quick choices. You can change them at any time in settings.
+Langue	Language
+Celle de Windows	Same as Windows
+Les sites web suivront au prochain lancement	Websites will follow at the next start
+À ton goût	Make it yours
+Tout se voit aussitôt. Choisis ce qui repose tes yeux.	Every change shows at once. Pick what is easy on your eyes.
+Tes recherches	Your searches
+Le moteur utilisé quand tu écris dans la barre du bas, et la page qui s’ouvre au lancement.	The engine used when you type in the bottom bar, and the page that opens at startup.
+Ta protection	Your protection
+Le pare-feu examine chaque requête avant qu’elle parte.	The firewall checks every request before it leaves.
+Niveau du pare-feu	Firewall level
+Ton ancien navigateur	Your previous browser
+Tout est prêt	All set
+Quatre gestes à connaître pour commencer.	Four things worth knowing to begin.
+Écrire une adresse ou une recherche	Type an address or a search
+Ouvrir une nouvelle page	Open a new page
+Ouvrir une page privée	Open a private page
+Imprimer la page	Print the page
+Commencer à naviguer	Start browsing
+Continuer	Continue
+Retour	Back
+Passer le parcours	Skip the tour
+Premiers réglages	First-time setup
+Revoir le parcours du premier lancement	See the first-start tour again
+Revoir	See again
+Logiciel libre, licence GNU GPL version 3 ou ultérieure, sans garantie	Free software, GNU GPL version 3 or later, without warranty
