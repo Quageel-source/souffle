@@ -53,13 +53,14 @@ pub struct Settings {
     pub droits_non: Vec<String>,
     pub fav_ouverts: Vec<String>,
     pub extensions: bool,
+    pub ext_vue: u64,
 }
 impl Default for Settings {
     fn default() -> Self {
         Settings {
             dark: false, accent: "#3e547d".into(), ton: "brume".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 64.0, engine: "duckduckgo".into(), home: "neo://accueil".into(),
             restore: true, adblock: true, scripts: true, live_max: 3, images: true, keep_history: true,
-            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), maj_auto: true, maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false,
+            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), maj_auto: true, maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
         }
     }
 }
@@ -97,7 +98,11 @@ pub struct Bookmark { pub url: String, pub title: String, #[serde(default, skip_
 pub struct Droit { pub site: String, pub quoi: String, pub oui: bool }
 #[derive(Serialize, Deserialize, Clone, Default, Debug)]
 #[serde(default)]
-pub struct Extension { pub id: String, pub nom: String, pub version: String, pub dossier: String, pub page: String, pub actif: bool, pub retire: bool }
+pub struct Extension { pub id: String, pub nom: String, pub version: String, pub dossier: String, pub page: String, pub actif: bool, pub retire: bool,
+    /// Store it comes from and its identifier there; small window of its button; settings page; icon; rights accepted.
+    pub magasin: String, pub mid: String, pub popup: String, pub options: String, pub icone: String, pub droits: Vec<String>,
+    /// Newer version received, put in place at the next start; `attend` if it asks for more rights.
+    pub neuve: String, pub attend: bool }
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Visit { pub url: String, pub title: String, pub t: u64 }
 #[derive(Serialize, Deserialize, Clone)]

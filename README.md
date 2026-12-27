@@ -1,4 +1,6 @@
-<h1 align="center">Souffle</h1>
+<h1 align="center">Souffle (Breeze)</h1>
+
+<p align="center"><i>In French, a souffle is a breath of air: something light, to sail the waves of the internet.</i></p>
 
 <p align="center">A light web browser for Windows with a neumorphic interface,<br>a built-in firewall and an encrypted password vault.</p>
 
@@ -9,6 +11,14 @@
 Souffle is not a new engine. Web pages are shown by WebView2, the Chromium engine already present in Windows; everything around them (tabs, menus, settings, firewall, vault) is drawn and run by a single Rust program of under 3 MB. With no web page open, the engine is stopped and only the interface remains in memory.
 
 Souffle is co-developed with AI: its author decides what it does, tests it and steers the design, and much of the code is written with Claude, Anthropic's AI assistant.
+
+## Why Souffle
+
+Edge has good features. To my taste, it also carries too much telemetry and too many side services, and they add to the memory it uses. I wanted a browser with a structure of its own, as light as possible, without giving up performance or design.
+
+So Souffle keeps the engine, which is fast and compatible, and replaces everything around it. It has no account, no news feed, no shopping assistant and no statistics. Pages you leave are frozen, then unloaded. On my PC, with 163 pages in the list and 162 of them unloaded, it uses 17 MB.
+
+The engine itself is still Microsoft's: what it sends follows your Windows privacy settings, not Souffle's.
 
 ## Install
 
@@ -27,7 +37,8 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Backup**: settings, favorites and passwords in one file, encrypted with a passphrase (AES-256-GCM, PBKDF2 with 600,000 rounds).
 - **Translation**: pages are translated on your PC, by the engine and models Firefox uses. The text of pages is sent to no one.
 - **Favorites**: folders, sorting, and import and export in the format every browser reads.
-- **Extensions**: off by default; unpacked, zip or crx extensions can be added.
+- **Extensions**: added from the Chrome Web Store or Edge Add-ons with one button in the address bar, or from a file. The store's signature is checked, permissions are explained before anything is installed, and an update that wants more of them waits for your approval. Off by default.
+- **Right click**: translate the page, open a link beside it, search for the selected text, reading mode, screenshot and more. Translate a second time to get the original text back at once.
 - **Default browser**: Souffle can open the links and web documents of Windows.
 - **Memory**: pages you leave are frozen, then unloaded beyond the limit you choose.
 - **Import**: favorites with their folders, history and tabs from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
@@ -44,7 +55,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 
 - Rules that inject scripts into pages or read their text are ignored, so ads served by the site itself, such as those inside YouTube videos, can remain.
 - Passwords are checked on your PC only: Souffle does not look them up in lists of leaked passwords.
-- Extensions cannot be installed from the Chrome Web Store and have no toolbar icon. Their own requests may not go through Souffle's firewall.
+- Extensions share one button and open in a small window above it. Those that rely on side panels, on a click without a window, or on browser features WebView2 lacks may not work fully. Their own requests may not go through Souffle's firewall.
 - Translating uses a few hundred megabytes of memory while it runs, then gives them back.
 
 ## What leaves your PC
@@ -54,6 +65,7 @@ Your data stays on the PC, in `%APPDATA%\Souffle` and `%LOCALAPPDATA%\Souffle`. 
 | Server | Why | When |
 |---|---|---|
 | GitHub | look for a newer version | once a day, can be turned off |
+| Chrome Web Store, Edge Add-ons | extensions you added from there, and their updates | when you add one, then once a day if extensions are on; can be turned off |
 | easylist.to, easylist-downloads.adblockplus.org | blocking lists | every four days, can be turned off |
 | npm registry, Mozilla's model storage | translation engine and models | the first time you translate a language, after asking you |
 

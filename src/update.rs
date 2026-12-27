@@ -23,11 +23,15 @@ pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static
     pub fn reponses() -> Vec<Reponse> { BOITE.lock().map(|mut b| std::mem::take(&mut *b)).unwrap_or_default() }
     struct H(*mut c_void); impl Drop for H { fn drop(&mut self) { if !self.0.is_null() { unsafe { let _ = WinHttpCloseHandle(self.0); } } } }
     /// Bounded HTTPS read, through the Windows library.
-    pub fn lit_web(url: &str, max: usize, en: &str) -> Option<Vec<u8>> { unsafe {
+    pub fn lit_web(url: &str, max: usize, en: &str) -> Option<Vec<u8>> { lit_(url, max, en, false) }
+    /// Same, but the server may send elsewhere, even without encryption: only for files whose signature is checked afterwards.
+    pub fn lit_web_libre(url: &str, max: usize) -> Option<Vec<u8>> { lit_(url, max, "", true) }
+    fn lit_(url: &str, max: usize, en: &str, libre: bool) -> Option<Vec<u8>> { unsafe {
         let u = url::Url::parse(url).ok()?; let sur = u.scheme() == "https"; if !sur && !cfg!(feature = "essai") { return None }
         let s = H(WinHttpOpen(&HSTRING::from(concat!("Souffle/", env!("CARGO_PKG_VERSION"))), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0)); if s.0.is_null() { return None } let _ = WinHttpSetTimeouts(s.0, 10_000, 10_000, 15_000, 30_000);
         let c = H(WinHttpConnect(s.0, &HSTRING::from(u.host_str()?), u.port_or_known_default()?, 0)); if c.0.is_null() { return None } let ch = match u.query() { Some(q) => format!("{}?{q}", u.path()), None => u.path().into() };
         let r = H(WinHttpOpenRequest(c.0, w!("GET"), &HSTRING::from(ch), PCWSTR::null(), PCWSTR::null(), std::ptr::null(), if sur { WINHTTP_FLAG_SECURE } else { WINHTTP_OPEN_REQUEST_FLAGS(0) })); if r.0.is_null() { return None }
+        if libre { WinHttpSetOption(Some(r.0), WINHTTP_OPTION_REDIRECT_POLICY, Some(&WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS.to_le_bytes())).ok()?; }
         let e: Vec<u16> = en.encode_utf16().collect(); WinHttpSendRequest(r.0, (!e.is_empty()).then_some(&e[..]), None, 0, 0, 0).ok()?; WinHttpReceiveResponse(r.0, std::ptr::null_mut()).ok()?;
         let (mut code, mut n) = (0u32, 4u32); WinHttpQueryHeaders(r.0, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, PCWSTR::null(), Some(&mut code as *mut _ as _), &mut n, std::ptr::null_mut()).ok()?; if code != 200 { return None }
         let mut v = vec![]; let mut b = vec![0u8; 65536]; loop { let mut n = 0u32; WinHttpReadData(r.0, b.as_mut_ptr() as _, b.len() as u32, &mut n).ok()?; if n == 0 { return Some(v) } v.extend_from_slice(&b[..n as usize]); if v.len() > max { return None } }

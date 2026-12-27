@@ -1,3 +1,8 @@
+Version {}, puis {} au prochain lancement	Versione {}, poi {} al prossimo avvio
+Extension ajoutée : {}	Estensione aggiunta: {}
+Mettre à jour « {} » ?	Aggiornare «{}»?
+La version {} demande des droits en plus	La versione {} chiede altre autorizzazioni
+Chercher « {} »	Cerca «{}»
 En cours	In corso
 Terminé	Fatto
 Interrompu	Interrotto
@@ -509,7 +514,6 @@ Ajouter une extension	Aggiungi un’estensione
 Allemand	Tedesco
 Anglais	Inglese
 Arabe	Arabo
-Arrêter la traduction	Interrompi la traduzione
 Aucun choix enregistré	Nessuna scelta salvata
 Aucun site n’a d’autorisation permanente.	Nessun sito ha un’autorizzazione permanente.
 Aucune extension	Nessuna estensione
@@ -536,17 +540,14 @@ Cette fois	Questa volta
 Cette page est déjà dans ta langue	Questa pagina è già nella tua lingua
 Cette page ne peut pas être traduite	Questa pagina non può essere tradotta
 Chinois	Cinese
-Choisis un fichier zip ou crx fourni par son auteur, ou le manifest.json d’un dossier.	Scegli un file zip o crx fornito dall’autore, o il manifest.json di una cartella.
 Coréen	Coreano
 Coupé, tous les sites sont refusés sans te déranger	Se disattivato, tutti i siti sono rifiutati senza disturbarti
 Danois	Danese
 Dans ce coffre, chiffré avec ton compte Windows	In questa cassaforte, cifrata con il tuo account Windows
 Dans la fenêtre de Windows, choisis Souffle pour HTTP et HTTPS	Nella finestra di Windows, scegli Souffle per HTTP e HTTPS
-Droits demandés : {}	Autorizzazioni richieste: {}
 Désactivées tant que tu ne les autorises pas	Disattivate finché non le consenti
 EasyList, EasyPrivacy et Liste FR, relues tous les quatre jours	EasyList, EasyPrivacy e Liste FR, aggiornate ogni quattro giorni
 {#} domaines, relues {}	{} domini, aggiornati {}
-Elle pourra lire et modifier toutes les pages.	Potrà leggere e modificare tutte le pagine.
 Elles échappent en partie au pare-feu et prennent de la mémoire	Sfuggono in parte al firewall e occupano memoria
 Espagnol	Spagnolo
 Estonien	Estone
@@ -571,7 +572,6 @@ Jamais ici	Mai qui
 Japonais	Giapponese
 La traduction n’a pas pu démarrer	La traduzione non è partita
 La traduction s’est interrompue	La traduzione si è interrotta
-Le Chrome Web Store n’est pas accessible depuis Souffle, et les extensions n’ont pas d’icône dans la barre : le bouton Ouvrir montre leur page. Les pages privées n’en chargent aucune.	Il Chrome Web Store non è disponibile da Souffle e le estensioni non hanno un’icona nella barra: il pulsante Apri mostra la loro pagina. Le pagine private non ne caricano nessuna.
 Le moteur a refusé cette extension	Il motore ha rifiutato questa estensione
 Le téléchargement a échoué. Réessaie plus tard.	Il download non è riuscito. Riprova più tardi.
 Les listes n’ont pas pu être relues : les anciennes restent actives	Non è stato possibile aggiornare le liste: restano attive le precedenti
@@ -622,11 +622,9 @@ Tchèque	Ceco
 Texte d’origine rétabli	Testo originale ripristinato
 Thaï	Thailandese
 Toujours	Sempre
-Traduction arrêtée	Traduzione interrotta
 Traduction des pages	Traduzione delle pagine
 Sur ce PC, sans envoyer le texte des pages	Su questo PC, senza inviare il testo delle pagine
 {#} langues, {#} Mo sur ce PC	{} lingue, {} MB su questo PC
-Traduction en cours : clique pour l’arrêter	Traduzione in corso: clicca per fermarla
 Traductions supprimées de ce PC	Traduzioni rimosse da questo PC
 Traduire	Traduci
 Traduire la page	Traduci la pagina
@@ -707,3 +705,47 @@ Faibles : {#}. Utilisés sur plusieurs sites : {#}.	Deboli: {}. Usate su più si
 faible	debole
 utilisé sur plusieurs sites	usata su più siti
 faible et utilisé sur plusieurs sites	debole e usata su più siti
+Voir l’adresse et le titre de tes pages	Vedere indirizzo e titolo delle tue pagine
+Lire et modifier ton historique	Leggere e modificare la cronologia
+Lire et modifier les cookies	Leggere e modificare i cookie
+Lire et modifier les favoris du moteur	Leggere e modificare i preferiti del motore
+Gérer les téléchargements	Gestire i download
+Parler à des programmes de ce PC	Comunicare con programmi di questo PC
+Contrôler entièrement les pages	Controllare completamente le pagine
+Changer le chemin du réseau	Cambiare il percorso della rete
+Lire ton presse-papiers	Leggere gli appunti
+Gérer les autres extensions	Gestire le altre estensioni
+Voir ou bloquer les requêtes des pages	Vedere o bloccare le richieste delle pagine
+Lire et modifier toutes les pages	Leggere e modificare tutte le pagine
+Lire et modifier :	Leggere e modificare:
+Relancer Souffle maintenant ?	Riavviare Souffle ora?
+Les extensions s’activent au démarrage. Tes pages reviendront.	Le estensioni si attivano all’avvio. Le tue pagine torneranno.
+Les extensions s’activent au démarrage.	Le estensioni si attivano all’avvio.
+Elle pourra :	Potrà:
+Une mise à jour attend ton accord	Un aggiornamento attende il tuo consenso
+Mises à jour prêtes pour le prochain lancement	Aggiornamenti pronti per il prossimo avvio
+Un magasin n’a pas répondu. Réessaie plus tard.	Uno store non ha risposto. Riprova più tardi.
+Extensions à jour	Estensioni aggiornate
+Aucune extension ne vient d’un magasin	Nessuna estensione proviene da uno store
+Téléchargement déjà en cours	Download già in corso
+Téléchargement de l’extension…	Download dell’estensione…
+Téléchargement…	Download…
+Cette version demande des droits en plus :	Questa versione chiede altre autorizzazioni:
+Ce fichier n’est garanti par aucun magasin.	Nessuno store garantisce questo file.
+Gérer les extensions	Gestisci estensioni
+La fenêtre de l’extension n’a pas pu s’ouvrir	Impossibile aprire la finestra dell’estensione
+Cette extension n’a pas de fenêtre : elle agit seule sur les pages	Questa estensione non ha finestra: agisce da sola sulle pagine
+Ouvrir dans un nouvel onglet	Apri in una nuova scheda
+Ouvrir en page privée	Apri in pagina privata
+Le magasin n’a pas donné cette extension	Lo store non ha fornito questa estensione
+Signature incorrecte : rien n’a été installé	Firma errata: non è stato installato nulla
+Les thèmes ne sont pas pris en charge	I temi non sono supportati
+Déjà ajoutée	Già aggiunta
+Ajouter à Souffle	Aggiungi a Souffle
+Traduction en cours : clique pour revenir au texte d’origine	Traduzione in corso: fai clic per tornare al testo originale
+Extensions d’Edge	Componenti di Edge
+Depuis un fichier	Da un file
+Ouvre un magasin, choisis une extension, puis clique sur « Ajouter à Souffle » dans la barre d’adresse.	Apri uno store, scegli un’estensione, poi fai clic su «Aggiungi a Souffle» nella barra degli indirizzi.
+La signature de chaque extension d’un magasin est vérifiée avant l’installation. Les mises à jour se posent au lancement suivant. Si une version veut plus de droits, elle attend ton accord. Les pages privées ne chargent aucune extension.	La firma di ogni estensione di uno store viene verificata prima dell’installazione. Gli aggiornamenti si applicano all’avvio successivo. Se una versione vuole altre autorizzazioni, attende il tuo consenso. Le pagine private non caricano estensioni.
+Relancer	Riavvia
+Oui	Sì

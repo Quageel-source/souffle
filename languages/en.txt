@@ -1,3 +1,8 @@
+Version {}, puis {} au prochain lancement	Version {}, then {} at the next start
+Extension ajoutée : {}	Extension added: {}
+Mettre à jour « {} » ?	Update “{}”?
+La version {} demande des droits en plus	Version {} asks for more permissions
+Chercher « {} »	Search for “{}”
 En cours	In progress
 Terminé	Done
 Interrompu	Interrupted
@@ -509,7 +514,6 @@ Ajouter une extension	Add an extension
 Allemand	German
 Anglais	English
 Arabe	Arabic
-Arrêter la traduction	Stop translating
 Aucun choix enregistré	No saved choices
 Aucun site n’a d’autorisation permanente.	No site has a permanent permission.
 Aucune extension	No extensions
@@ -536,17 +540,14 @@ Cette fois	This time
 Cette page est déjà dans ta langue	This page is already in your language
 Cette page ne peut pas être traduite	This page cannot be translated
 Chinois	Chinese
-Choisis un fichier zip ou crx fourni par son auteur, ou le manifest.json d’un dossier.	Pick a zip or crx file provided by its author, or the manifest.json of a folder.
 Coréen	Korean
 Coupé, tous les sites sont refusés sans te déranger	When off, every site is denied without bothering you
 Danois	Danish
 Dans ce coffre, chiffré avec ton compte Windows	In this vault, encrypted with your Windows account
 Dans la fenêtre de Windows, choisis Souffle pour HTTP et HTTPS	In the Windows window, choose Souffle for HTTP and HTTPS
-Droits demandés : {}	Permissions requested: {}
 Désactivées tant que tu ne les autorises pas	Off until you allow them
 EasyList, EasyPrivacy et Liste FR, relues tous les quatre jours	EasyList, EasyPrivacy and Liste FR, refreshed every four days
 {#} domaines, relues {}	{} domains, refreshed {}
-Elle pourra lire et modifier toutes les pages.	It will be able to read and change every page.
 Elles échappent en partie au pare-feu et prennent de la mémoire	They partly escape the firewall and use memory
 Espagnol	Spanish
 Estonien	Estonian
@@ -571,7 +572,6 @@ Jamais ici	Never here
 Japonais	Japanese
 La traduction n’a pas pu démarrer	The translation could not start
 La traduction s’est interrompue	The translation was interrupted
-Le Chrome Web Store n’est pas accessible depuis Souffle, et les extensions n’ont pas d’icône dans la barre : le bouton Ouvrir montre leur page. Les pages privées n’en chargent aucune.	The Chrome Web Store is not available from Souffle, and extensions have no toolbar icon: the Open button shows their page. Private pages load none.
 Le moteur a refusé cette extension	The engine refused this extension
 Le téléchargement a échoué. Réessaie plus tard.	The download failed. Try again later.
 Les listes n’ont pas pu être relues : les anciennes restent actives	The lists could not be refreshed: the previous ones stay active
@@ -622,11 +622,9 @@ Tchèque	Czech
 Texte d’origine rétabli	Original text restored
 Thaï	Thai
 Toujours	Always
-Traduction arrêtée	Translation stopped
 Traduction des pages	Page translation
 Sur ce PC, sans envoyer le texte des pages	On this PC, without sending the text of pages
 {#} langues, {#} Mo sur ce PC	{} languages, {} MB on this PC
-Traduction en cours : clique pour l’arrêter	Translating: click to stop
 Traductions supprimées de ce PC	Translations removed from this PC
 Traduire	Translate
 Traduire la page	Translate the page
@@ -707,3 +705,47 @@ Faibles : {#}. Utilisés sur plusieurs sites : {#}.	Weak: {}. Used on several si
 faible	weak
 utilisé sur plusieurs sites	used on several sites
 faible et utilisé sur plusieurs sites	weak and used on several sites
+Voir l’adresse et le titre de tes pages	See the address and title of your pages
+Lire et modifier ton historique	Read and change your history
+Lire et modifier les cookies	Read and change cookies
+Lire et modifier les favoris du moteur	Read and change the engine’s bookmarks
+Gérer les téléchargements	Manage downloads
+Parler à des programmes de ce PC	Talk to programs on this PC
+Contrôler entièrement les pages	Fully control pages
+Changer le chemin du réseau	Change the network route
+Lire ton presse-papiers	Read your clipboard
+Gérer les autres extensions	Manage other extensions
+Voir ou bloquer les requêtes des pages	See or block the requests of pages
+Lire et modifier toutes les pages	Read and change all pages
+Lire et modifier :	Read and change:
+Relancer Souffle maintenant ?	Restart Souffle now?
+Les extensions s’activent au démarrage. Tes pages reviendront.	Extensions are turned on at startup. Your pages will come back.
+Les extensions s’activent au démarrage.	Extensions are turned on at startup.
+Elle pourra :	It will be able to:
+Une mise à jour attend ton accord	An update is waiting for your approval
+Mises à jour prêtes pour le prochain lancement	Updates ready for the next start
+Un magasin n’a pas répondu. Réessaie plus tard.	A store did not answer. Try again later.
+Extensions à jour	Extensions up to date
+Aucune extension ne vient d’un magasin	No extension comes from a store
+Téléchargement déjà en cours	Download already in progress
+Téléchargement de l’extension…	Downloading the extension…
+Téléchargement…	Downloading…
+Cette version demande des droits en plus :	This version asks for more permissions:
+Ce fichier n’est garanti par aucun magasin.	No store vouches for this file.
+Gérer les extensions	Manage extensions
+La fenêtre de l’extension n’a pas pu s’ouvrir	The extension’s window could not open
+Cette extension n’a pas de fenêtre : elle agit seule sur les pages	This extension has no window: it works on pages by itself
+Ouvrir dans un nouvel onglet	Open in a new tab
+Ouvrir en page privée	Open in a private page
+Le magasin n’a pas donné cette extension	The store did not provide this extension
+Signature incorrecte : rien n’a été installé	Wrong signature: nothing was installed
+Les thèmes ne sont pas pris en charge	Themes are not supported
+Déjà ajoutée	Already added
+Ajouter à Souffle	Add to Souffle
+Traduction en cours : clique pour revenir au texte d’origine	Translating: click to go back to the original text
+Extensions d’Edge	Edge Add-ons
+Depuis un fichier	From a file
+Ouvre un magasin, choisis une extension, puis clique sur « Ajouter à Souffle » dans la barre d’adresse.	Open a store, choose an extension, then click “Add to Souffle” in the address bar.
+La signature de chaque extension d’un magasin est vérifiée avant l’installation. Les mises à jour se posent au lancement suivant. Si une version veut plus de droits, elle attend ton accord. Les pages privées ne chargent aucune extension.	The signature of every extension from a store is checked before it is installed. Updates are put in place at the next start. If a version wants more permissions, it waits for your approval. Private pages load no extension.
+Relancer	Restart
+Oui	Yes
