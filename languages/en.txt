@@ -15,7 +15,6 @@ Rouvrir la dernière	Reopen last
 Décharger toutes les autres pages	Unload all other pages
 Décharger les autres pages	Unload other pages
 Fermer les autres pages	Close other pages
-Fermer ce fil	Close this thread
 Dupliquer la page	Duplicate page
 Épingler ou détacher la page	Pin or unpin page
 Ne jamais décharger cette page	Never unload this page
@@ -189,8 +188,6 @@ Go	GB
 {#} pages	{} pages
 {#} page	{} page
  sur {}	 of {}
-Déplier ce fil	Unfold this thread
-Replier ce fil	Fold this thread
 Mémoire utilisée	Memory used
 Réduire	Minimize
 Restaurer	Restore
@@ -409,7 +406,6 @@ Samedi	Saturday
 {#} octobre	October {}
 {#} novembre	November {}
 {#} décembre	December {}
-Tes visites du jour, heure par heure	Today’s visits, hour by hour
 Voir l’historique	See history
 Ouvrir le pare-feu	Open the firewall
 requêtes bloquées depuis le lancement	requests blocked since startup
@@ -489,7 +485,6 @@ Thème	Theme
 Réseau	Network
 Chercher une mise à jour	Check for updates
 Chercher les mises à jour	Look for updates
-Une fois par jour, auprès de GitHub seulement	Once a day, from GitHub only
 Souffle {} est disponible	Souffle {} is available
 Souffle est à jour	Souffle is up to date
 Tu as la version {}	You have version {}
@@ -749,3 +744,32 @@ Ouvre un magasin, choisis une extension, puis clique sur « Ajouter à Souffle �
 La signature de chaque extension d’un magasin est vérifiée avant l’installation. Les mises à jour se posent au lancement suivant. Si une version veut plus de droits, elle attend ton accord. Les pages privées ne chargent aucune extension.	The signature of every extension from a store is checked before it is installed. Updates are put in place at the next start. If a version wants more permissions, it waits for your approval. Private pages load no extension.
 Relancer	Restart
 Oui	Yes
+Dès qu’une version paraît, auprès de GitHub seulement	As soon as a version is out, from GitHub only
+Nouveautés	What’s new
+Ambiance	Mood
+Une teinte et une couleur accordées, en un clic	A tint and an accent that go together, in one click
+Au fil des saisons	Follow the seasons
+Printemps	Spring
+Été	Summer
+Automne	Autumn
+Hiver	Winter
+Océan	Ocean
+Forêt	Forest
+Lavande	Lavender
+Crépuscule	Dusk
+Aurore	Aurora
+Braise	Ember
+Fêtes	Holidays
+Saison	Season
+Montagnes	Mountains
+Dunes	Dunes
+Constellations	Constellations
+Brume	Mist
+Reliefs	Reliefs
+Replier le groupe	Fold the group
+Déplier le groupe	Unfold the group
+Fermer le groupe	Close the group
+Dissocier les pages	Ungroup the pages
+Replier tous les groupes	Fold all groups
+Déplier tous les groupes	Unfold all groups
+Regrouper par site	Group by site

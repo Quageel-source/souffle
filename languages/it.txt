@@ -15,7 +15,6 @@ Rouvrir la dernière	Riapri l’ultima
 Décharger toutes les autres pages	Scarica dalla memoria le altre pagine
 Décharger les autres pages	Libera le altre pagine
 Fermer les autres pages	Chiudi le altre pagine
-Fermer ce fil	Chiudi questo filo
 Dupliquer la page	Duplica la pagina
 Épingler ou détacher la page	Fissa o sblocca la pagina
 Ne jamais décharger cette page	Non liberare mai questa pagina
@@ -189,8 +188,6 @@ Go	GB
 {#} pages	{} pagine
 {#} page	{} pagina
  sur {}	 su {}
-Déplier ce fil	Espandi questo filo
-Replier ce fil	Comprimi questo filo
 Mémoire utilisée	Memoria usata
 Réduire	Riduci a icona
 Restaurer	Ripristina
@@ -409,7 +406,6 @@ Samedi	Sabato
 {#} octobre	{} ottobre
 {#} novembre	{} novembre
 {#} décembre	{} dicembre
-Tes visites du jour, heure par heure	Le visite di oggi, ora per ora
 Voir l’historique	Vedi la cronologia
 Ouvrir le pare-feu	Apri il firewall
 requêtes bloquées depuis le lancement	richieste bloccate dall’avvio
@@ -489,7 +485,6 @@ Thème	Tema
 Réseau	Rete
 Chercher une mise à jour	Cerca aggiornamenti
 Chercher les mises à jour	Cerca gli aggiornamenti
-Une fois par jour, auprès de GitHub seulement	Una volta al giorno, solo su GitHub
 Souffle {} est disponible	Souffle {} è disponibile
 Souffle est à jour	Souffle è aggiornato
 Tu as la version {}	Hai la versione {}
@@ -749,3 +744,32 @@ Ouvre un magasin, choisis une extension, puis clique sur « Ajouter à Souffle �
 La signature de chaque extension d’un magasin est vérifiée avant l’installation. Les mises à jour se posent au lancement suivant. Si une version veut plus de droits, elle attend ton accord. Les pages privées ne chargent aucune extension.	La firma di ogni estensione di uno store viene verificata prima dell’installazione. Gli aggiornamenti si applicano all’avvio successivo. Se una versione vuole altre autorizzazioni, attende il tuo consenso. Le pagine private non caricano estensioni.
 Relancer	Riavvia
 Oui	Sì
+Dès qu’une version paraît, auprès de GitHub seulement	Appena esce una versione, solo da GitHub
+Nouveautés	Novità
+Ambiance	Atmosfera
+Une teinte et une couleur accordées, en un clic	Una tinta e un colore abbinati, con un clic
+Au fil des saisons	Seguendo le stagioni
+Printemps	Primavera
+Été	Estate
+Automne	Autunno
+Hiver	Inverno
+Océan	Oceano
+Forêt	Foresta
+Lavande	Lavanda
+Crépuscule	Crepuscolo
+Aurore	Aurora
+Braise	Brace
+Fêtes	Feste
+Saison	Stagione
+Montagnes	Montagne
+Dunes	Dune
+Constellations	Costellazioni
+Brume	Bruma
+Reliefs	Rilievi
+Replier le groupe	Comprimi il gruppo
+Déplier le groupe	Espandi il gruppo
+Fermer le groupe	Chiudi il gruppo
+Dissocier les pages	Separa le pagine
+Replier tous les groupes	Comprimi tutti i gruppi
+Déplier tous les groupes	Espandi tutti i gruppi
+Regrouper par site	Raggruppa per sito

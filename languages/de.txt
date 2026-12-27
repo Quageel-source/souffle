@@ -15,7 +15,6 @@ Rouvrir la dernière	Letzte wieder öffnen
 Décharger toutes les autres pages	Alle anderen Seiten entladen
 Décharger les autres pages	Andere Seiten entladen
 Fermer les autres pages	Andere Seiten schließen
-Fermer ce fil	Diesen Strang schließen
 Dupliquer la page	Seite duplizieren
 Épingler ou détacher la page	Seite anheften oder lösen
 Ne jamais décharger cette page	Diese Seite nie entladen
@@ -189,8 +188,6 @@ Go	GB
 {#} pages	{} Seiten
 {#} page	{} Seite
  sur {}	 von {}
-Déplier ce fil	Strang aufklappen
-Replier ce fil	Strang zuklappen
 Mémoire utilisée	Genutzter Speicher
 Réduire	Minimieren
 Restaurer	Wiederherstellen
@@ -409,7 +406,6 @@ Samedi	Samstag
 {#} octobre	{}. Oktober
 {#} novembre	{}. November
 {#} décembre	{}. Dezember
-Tes visites du jour, heure par heure	Deine heutigen Besuche, Stunde für Stunde
 Voir l’historique	Verlauf ansehen
 Ouvrir le pare-feu	Firewall öffnen
 requêtes bloquées depuis le lancement	Anfragen seit dem Start blockiert
@@ -490,7 +486,6 @@ Thème	Design
 Réseau	Netzwerk
 Chercher une mise à jour	Nach Updates suchen
 Chercher les mises à jour	Automatisch nach Updates suchen
-Une fois par jour, auprès de GitHub seulement	Einmal täglich, nur bei GitHub
 Souffle {} est disponible	Souffle {} ist verfügbar
 Souffle est à jour	Souffle ist aktuell
 Tu as la version {}	Du hast Version {}
@@ -750,3 +745,32 @@ Ouvre un magasin, choisis une extension, puis clique sur « Ajouter à Souffle �
 La signature de chaque extension d’un magasin est vérifiée avant l’installation. Les mises à jour se posent au lancement suivant. Si une version veut plus de droits, elle attend ton accord. Les pages privées ne chargent aucune extension.	Die Signatur jeder Erweiterung aus einem Store wird vor der Installation geprüft. Updates werden beim nächsten Start eingesetzt. Will eine Version mehr Rechte, wartet sie auf deine Zustimmung. Private Seiten laden keine Erweiterungen.
 Relancer	Neu starten
 Oui	Ja
+Dès qu’une version paraît, auprès de GitHub seulement	Sobald eine Version erscheint, nur bei GitHub
+Nouveautés	Neuigkeiten
+Ambiance	Stimmung
+Une teinte et une couleur accordées, en un clic	Ein Farbton und eine Akzentfarbe, die zusammenpassen, mit einem Klick
+Au fil des saisons	Mit den Jahreszeiten
+Printemps	Frühling
+Été	Sommer
+Automne	Herbst
+Hiver	Winter
+Océan	Ozean
+Forêt	Wald
+Lavande	Lavendel
+Crépuscule	Dämmerung
+Aurore	Polarlicht
+Braise	Glut
+Fêtes	Festtage
+Saison	Jahreszeit
+Montagnes	Berge
+Dunes	Dünen
+Constellations	Sternbilder
+Brume	Nebel
+Reliefs	Reliefs
+Replier le groupe	Gruppe zuklappen
+Déplier le groupe	Gruppe aufklappen
+Fermer le groupe	Gruppe schließen
+Dissocier les pages	Seiten trennen
+Replier tous les groupes	Alle Gruppen zuklappen
+Déplier tous les groupes	Alle Gruppen aufklappen
+Regrouper par site	Nach Website gruppieren

@@ -29,12 +29,18 @@ impl App {
     pub fn menage(&self) { let _ = std::fs::remove_dir_all(self.tmp()); }
 
     // --- Updates
-    pub fn maj_cherche(&mut self, dit: bool) { use crate::maj::Etat; if matches!(self.maj, Etat::Cherche | Etat::Recoit(_)) { return } if self.st.set.pare_feu == "coupe" { return self.dire("Réseau coupé") } if !matches!(self.maj, Etat::Dispo(_)) || dit { self.maj = Etat::Cherche } self.maj_dite = dit; self.st.set.maj_vue = store::now(); self.st.save_settings(); crate::maj::cherche(self.h.0 as isize, MAJ); self.sale = true }
-    pub fn maj_reponse(&mut self) { use crate::maj::{Etat, Reponse}; for r in crate::maj::reponses() { match r {
-        Reponse::Cherche(Ok(Some(v))) => { self.dire(&format!("Souffle {} est disponible", v.nom)); self.maj = Etat::Dispo(v) }
-        Reponse::Cherche(Ok(None)) => { if self.maj_dite { self.dire("Souffle est à jour") } self.maj = Etat::AJour } Reponse::Cherche(Err(e)) => { if self.maj_dite { self.dire(e) } self.maj = Etat::Echec(e) }
+    /// `dit`: asked by hand, the answer is said aloud. Otherwise nothing shows unless there is a new version.
+    pub fn maj_cherche(&mut self, dit: bool) { use crate::maj::Etat; if self.maj_cours && !dit || matches!(self.maj, Etat::Cherche | Etat::Recoit(_)) { return } if self.st.set.pare_feu == "coupe" { if dit { self.dire("Réseau coupé") } return } if dit { self.maj = Etat::Cherche; self.maj_lue.clear(); self.sale = true } self.maj_dite = dit; self.maj_cours = true; crate::maj::cherche(self.h.0 as isize, MAJ, dit) }
+    pub fn maj_reponse(&mut self) { use crate::maj::{Etat, Reponse}; for r in crate::maj::reponses() { if !matches!(r, Reponse::Recu(_)) { self.maj_cours = false; if matches!(self.maj, Etat::Recoit(_)) { continue } } match r {
+        Reponse::Pareil => if matches!(self.maj, Etat::Cherche) { self.maj = Etat::AJour },
+        Reponse::Cherche(Ok(Some(v))) => { let neuve = !matches!(&self.maj, Etat::Dispo(a) if a.nom == v.nom); self.maj = Etat::Dispo(v); if neuve { self.note("nouvelle version"); unsafe { if GetForegroundWindow() != self.h { let _ = FlashWindowEx(&FLASHWINFO { cbSize: size_of::<FLASHWINFO>() as u32, hwnd: self.h, dwFlags: FLASHW_TRAY | FLASHW_TIMERNOFG, uCount: 3, dwTimeout: 0 }); } } } }
+        Reponse::Cherche(Ok(None)) => { if self.maj_dite { self.dire("Souffle est à jour") } self.maj = Etat::AJour } Reponse::Cherche(Err(e)) => if self.maj_dite { self.dire(e); self.maj = Etat::Echec(e) },
         Reponse::Recu(Ok(f)) => if let Etat::Recoit(v) = self.maj.clone() { if crate::maj::lance(&f, &v) { envoie(Msg::Fin) } else { self.maj = Etat::Dispo(v); self.dire("L’installation n’a pas pu démarrer") } } Reponse::Recu(Err(e)) => { if let Etat::Recoit(v) = self.maj.clone() { self.maj = Etat::Dispo(v) } self.dire(e) } } } self.sale = true }
-    pub fn maj_installe(&mut self) { use crate::maj::Etat; let Etat::Dispo(v) = self.maj.clone() else { return }; if !self.confirme(&format!("Installer Souffle {} ?\n\nSouffle va se fermer, puis se rouvrir avec tes pages. Ce que tu écris dans un formulaire sera perdu.", v.nom)) { return } self.maj = Etat::Recoit(v.clone()); crate::maj::recoit(self.h.0 as isize, MAJ, v, boite().join("maj")); self.sale = true }
+    /// The news stays on screen until it is answered: above the menu, without taking the keyboard. It gives way to anything else that opens there.
+    pub fn maj_montre(&mut self) { let due = matches!(&self.maj, crate::maj::Etat::Dispo(v) if v.nom != self.maj_lue); if matches!(self.pan, Some(Pan::Maj)) { if !due { self.ferme_pan(); self.sale = false } return } if !due || self.pan.is_some() || self.edite != Edite::Non || self.plein || !self.st.set.accueilli || unsafe { IsIconic(self.h).as_bool() } { return } self.ouvre_pan(Pan::Maj, 0.0, 0.0) }
+    pub fn maj_plus_tard(&mut self) { if let crate::maj::Etat::Dispo(v) = &self.maj { self.maj_lue = v.nom.clone() } }
+    /// `su`: the consequences were already read in the notice.
+    pub fn maj_installe(&mut self, su: bool) { use crate::maj::Etat; let Etat::Dispo(v) = self.maj.clone() else { return }; if !su && !self.confirme(&format!("Installer Souffle {} ?\n\nSouffle va se fermer, puis se rouvrir avec tes pages. Ce que tu écris dans un formulaire sera perdu.", v.nom)) { return } self.maj = Etat::Recoit(v.clone()); self.dire("Téléchargement et vérification en cours…"); crate::maj::recoit(self.h.0 as isize, MAJ, v, boite().join("maj")); self.sale = true }
 
     // --- Home page
     pub fn invite(&mut self, i: Inv, texte: &str) { self.ferme_pan(); self.inv = i; self.ouvre_champ(Edite::Invite, texte) }

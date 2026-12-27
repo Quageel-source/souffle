@@ -17,5 +17,6 @@
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "storage.rs"] mod store;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "translate.rs"] mod traduit;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "webstore.rs"] mod magasin;
+#[cfg_attr(not(windows), allow(dead_code))] #[path = "scenery.rs"] mod paysage;
 #[cfg(windows)] mod app;
 fn main() { #[cfg(windows)] app::lance(); #[cfg(not(windows))] eprintln!("Souffle uses WebView2: Windows only."); }

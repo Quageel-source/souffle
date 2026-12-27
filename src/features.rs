@@ -58,9 +58,8 @@ impl App {
     pub fn defaut_choisit(&mut self) { if !lien::enregistre() { return self.dire("Windows a refusé l’inscription de Souffle") } unsafe { ShellExecuteW(None, w!("open"), w!("ms-settings:defaultapps?registeredAppUser=Souffle"), None, None, SW_SHOWNORMAL); } self.dire("Dans la fenêtre de Windows, choisis Souffle pour HTTP et HTTPS") }
 
     // --- Colors
-    /// Any color, through the Windows picker.
-    pub fn couleur_libre(&mut self, ton: bool) { use windows::Win32::UI::Controls::Dialogs::*; let s = &self.st.set; let k = |c: u32| (c & 255) << 16 | c & 0xff00 | c >> 16 & 255; let ici = if ton { crate::colors::lit(&s.ton).unwrap_or(0x9db8d6) } else { crate::colors::lit(&s.accent).unwrap_or(0x3e547d) }; let mut perso = [COLORREF(0xffffff); 16];
-        let mut c = CHOOSECOLORW { lStructSize: size_of::<CHOOSECOLORW>() as u32, hwndOwner: self.h, rgbResult: COLORREF(k(ici)), lpCustColors: perso.as_mut_ptr(), Flags: CC_RGBINIT | CC_FULLOPEN | CC_ANYCOLOR, ..Default::default() }; if !unsafe { ChooseColorW(&mut c) }.as_bool() { return } let v = format!("#{:06x}", k(c.rgbResult.0)); if ton { self.st.set.ton = v } else { self.st.set.accent = v } self.regle() }
+    /// Any color, through Souffle's own picker.
+    pub fn couleur_libre(&mut self, ton: bool) { let Some(v) = self.palette(ton) else { return }; let s = &mut self.st.set; if ton { s.ton = v } else { s.accent = v } s.ambiance.clear(); self.regle() }
 
     // --- Blocker lists
     fn listes_charge(&mut self) { self.pf.borrow_mut().listes = listes::Listes::ouvre(&boite().join("listes.bin")); }
@@ -78,7 +77,7 @@ impl App {
     fn demande(&mut self, tab: u64, site: String, q: Quoi) { self.x.n += 1; self.x.questions.push_back(Question { n: self.x.n, tab, site, q, t: Instant::now() }) }
     /// Shows the question of the visible page, or removes a panel that no longer applies.
     pub fn question_montre(&mut self) {
-        let Some((n, droit)) = self.question().map(|q| (q.n, matches!(q.q, Quoi::Droit(..)))) else { if matches!(self.pan, Some(Pan::Question)) { self.ferme_pan(); self.sale = false } return }; if self.edite != Edite::Non || self.pan.is_some() && (!matches!(self.pan, Some(Pan::Question)) || self.x.vue_q == n) { return }
+        let Some((n, droit)) = self.question().map(|q| (q.n, matches!(q.q, Quoi::Droit(..)))) else { if matches!(self.pan, Some(Pan::Question)) { self.ferme_pan(); self.sale = false } return }; if self.edite != Edite::Non || self.pan.is_some() && !matches!(self.pan, Some(Pan::Maj)) && (!matches!(self.pan, Some(Pan::Question)) || self.x.vue_q == n) { return }
         // In full screen a page could imitate Souffle: leave it before asking
         if self.plein { if !droit { return } self.plein_ecran(false) } if self.x.vue_q != n { self.x.vue_q = n; self.x.vu = Some(Instant::now()) } let t = self.scene.trou; self.ouvre_pan(Pan::Question, t[0] + 14.0, t[1] + 14.0)
     }

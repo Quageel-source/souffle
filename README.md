@@ -30,7 +30,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 
 ## What it does
 
-- **Threads**: pages opened from the same page stay together and can be folded.
+- **Tab groups**: pages opened from the same page stay together. A folded group becomes a tile with its first icons and a counter; one click unfolds it. Drop a page on a group to add it, or group everything by site.
 - **Firewall**: ads, trackers, local network access and unusual ports are refused, site by site or in strict mode.
 - **Public blocking lists**: EasyList, EasyPrivacy and Liste FR, refreshed every four days. Ad networks, ad addresses and the frames they leave behind are all handled.
 - **Side by side**: two pages in the same window, with a handle to share the space.
@@ -45,9 +45,11 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Memory**: pages you leave are frozen, then unloaded beyond the limit you choose.
 - **Import**: favorites with their folders, history and tabs from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
 - **Printing**: real preview, page selection, two-sided printing, PDF.
-- **Yours to arrange**: choose the panel's buttons and dial, compose the home page, pick one of sixteen accents and nine interface tints or any color of your own; the layout adapts to the window.
+- **Yours to arrange**: choose the panel's buttons and dial, compose the home page, pick one of ten landscapes for its background, one of twelve ready-made moods (or let the colors follow the seasons), or any color of your own with the built-in picker; the layout adapts to the window.
 - **Updates**: offered from the versions published here, checked by SHA-256 fingerprint, installed only if you accept.
 - **Languages**: English, French, Spanish, German, Italian and Portuguese.
+
+![Six moods and backgrounds of the home page](docs/moods.png)
 
 ![Home page, dark theme](docs/home-dark.png)
 
@@ -66,7 +68,7 @@ Your data stays on the PC, in `%APPDATA%\Souffle` and `%LOCALAPPDATA%\Souffle`. 
 
 | Server | Why | When |
 |---|---|---|
-| GitHub | look for a newer version | once a day, can be turned off |
+| GitHub | look for a newer version | at startup, then every five minutes while Souffle is open; can be turned off |
 | Chrome Web Store, Edge Add-ons | extensions you added from there, and their updates | when you add one, then once a day if extensions are on; can be turned off |
 | easylist.to, easylist-downloads.adblockplus.org | blocking lists | every four days, can be turned off |
 | npm registry, Mozilla's model storage | translation engine and models | the first time you translate a language, after asking you |

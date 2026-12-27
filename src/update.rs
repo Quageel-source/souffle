@@ -1,10 +1,11 @@
 //! Updates from the versions published on GitHub.
-//! At most one question a day, without any identifier. Nothing is installed without a click, and the received file
+//! One small question every few minutes while Souffle is open, without any identifier; GitHub answers "nothing new" in a few bytes. Nothing is installed without a click, and the received file
 //! must match the SHA-256 digest announced by GitHub. Everything goes through HTTPS, verified by Windows.
 pub const DEPOT: &str = "Quageel-source/souffle";
 #[derive(Clone, Debug, PartialEq)] pub struct Version { pub nom: String, pub url: String, pub sha: String, pub taille: u64 }
 #[derive(Clone, Default)] pub enum Etat { #[default] Rien, Cherche, AJour, Dispo(Version), Recoit(Version), Echec(&'static str) }
-pub enum Reponse { Cherche(Result<Option<Version>, &'static str>), Recu(Result<std::path::PathBuf, &'static str>) }
+/// `Pareil`: nothing changed since the last answer.
+pub enum Reponse { Pareil, Cherche(Result<Option<Version>, &'static str>), Recu(Result<std::path::PathBuf, &'static str>) }
 
 fn nombres(v: &str) -> Option<[u32; 3]> { let v = v.trim_start_matches('v'); let mut i = v.split('.').map(|x| x.parse::<u32>().ok()); let r = [i.next()??, i.next()??, i.next()??]; i.next().is_none().then_some(r) }
 /// Reads GitHub's answer; returns the version if it is newer and complete.
@@ -23,23 +24,28 @@ pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static
     pub fn reponses() -> Vec<Reponse> { BOITE.lock().map(|mut b| std::mem::take(&mut *b)).unwrap_or_default() }
     struct H(*mut c_void); impl Drop for H { fn drop(&mut self) { if !self.0.is_null() { unsafe { let _ = WinHttpCloseHandle(self.0); } } } }
     /// Bounded HTTPS read, through the Windows library.
-    pub fn lit_web(url: &str, max: usize, en: &str) -> Option<Vec<u8>> { lit_(url, max, en, false) }
+    pub fn lit_web(url: &str, max: usize, en: &str) -> Option<Vec<u8>> { lit_(url, max, en, false, None) }
     /// Same, but the server may send elsewhere, even without encryption: only for files whose signature is checked afterwards.
-    pub fn lit_web_libre(url: &str, max: usize) -> Option<Vec<u8>> { lit_(url, max, "", true) }
-    fn lit_(url: &str, max: usize, en: &str, libre: bool) -> Option<Vec<u8>> { unsafe {
+    pub fn lit_web_libre(url: &str, max: usize) -> Option<Vec<u8>> { lit_(url, max, "", true, None) }
+    /// `marque`: what the server gave last time to recognize its answer. If it is still valid, the answer is empty.
+    fn lit_(url: &str, max: usize, en: &str, libre: bool, marque: Option<&mut String>) -> Option<Vec<u8>> { unsafe {
         let u = url::Url::parse(url).ok()?; let sur = u.scheme() == "https"; if !sur && !cfg!(feature = "essai") { return None }
         let s = H(WinHttpOpen(&HSTRING::from(concat!("Souffle/", env!("CARGO_PKG_VERSION"))), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0)); if s.0.is_null() { return None } let _ = WinHttpSetTimeouts(s.0, 10_000, 10_000, 15_000, 30_000);
         let c = H(WinHttpConnect(s.0, &HSTRING::from(u.host_str()?), u.port_or_known_default()?, 0)); if c.0.is_null() { return None } let ch = match u.query() { Some(q) => format!("{}?{q}", u.path()), None => u.path().into() };
         let r = H(WinHttpOpenRequest(c.0, w!("GET"), &HSTRING::from(ch), PCWSTR::null(), PCWSTR::null(), std::ptr::null(), if sur { WINHTTP_FLAG_SECURE } else { WINHTTP_OPEN_REQUEST_FLAGS(0) })); if r.0.is_null() { return None }
         if libre { WinHttpSetOption(Some(r.0), WINHTTP_OPTION_REDIRECT_POLICY, Some(&WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS.to_le_bytes())).ok()?; }
         let e: Vec<u16> = en.encode_utf16().collect(); WinHttpSendRequest(r.0, (!e.is_empty()).then_some(&e[..]), None, 0, 0, 0).ok()?; WinHttpReceiveResponse(r.0, std::ptr::null_mut()).ok()?;
-        let (mut code, mut n) = (0u32, 4u32); WinHttpQueryHeaders(r.0, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, PCWSTR::null(), Some(&mut code as *mut _ as _), &mut n, std::ptr::null_mut()).ok()?; if code != 200 { return None }
+        let (mut code, mut n) = (0u32, 4u32); WinHttpQueryHeaders(r.0, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, PCWSTR::null(), Some(&mut code as *mut _ as _), &mut n, std::ptr::null_mut()).ok()?; if code == 304 && marque.is_some() { return Some(vec![]) } if code != 200 { return None }
+        if let Some(m) = marque { let mut b = [0u16; 200]; let mut n = 400u32; if WinHttpQueryHeaders(r.0, WINHTTP_QUERY_ETAG, PCWSTR::null(), Some(b.as_mut_ptr() as _), &mut n, std::ptr::null_mut()).is_ok() { *m = String::from_utf16_lossy(&b[..(n as usize / 2).min(200)]).chars().filter(|c| c.is_ascii_graphic()).collect() } }
         let mut v = vec![]; let mut b = vec![0u8; 65536]; loop { let mut n = 0u32; WinHttpReadData(r.0, b.as_mut_ptr() as _, b.len() as u32, &mut n).ok()?; if n == 0 { return Some(v) } v.extend_from_slice(&b[..n as usize]); if v.len() > max { return None } }
     } }
     pub fn empreinte(b: &[u8]) -> String { let mut h = [0u8; 32]; if unsafe { BCryptHash(BCRYPT_SHA256_ALG_HANDLE, None, b, &mut h) }.is_err() { return String::new() } h.iter().map(|x| format!("{x:02x}")).collect() }
     fn rend(h: isize, m: u32, r: Reponse) { if let Ok(mut b) = BOITE.lock() { b.push(r) } unsafe { let _ = PostMessageW(Some(HWND(h as _)), m, WPARAM(0), LPARAM(0)); } }
     fn adresse() -> (String, bool) { if cfg!(feature = "essai") { if let Ok(u) = std::env::var("SOUFFLE_MAJ") { return (u, true) } } (format!("https://api.github.com/repos/{DEPOT}/releases/latest"), false) }
-    pub fn cherche(h: isize, m: u32) { std::thread::spawn(move || { let (u, e) = adresse(); let r = lit_web(&u, 400_000, "Accept: application/vnd.github+json\r\nX-GitHub-Api-Version: 2022-11-28\r\n").ok_or("GitHub ne répond pas, ou aucune version n’est publiée").and_then(|b| lit(&b, env!("CARGO_PKG_VERSION"), e)); rend(h, m, Reponse::Cherche(r)) }); }
+    static MARQUE: Mutex<String> = Mutex::new(String::new());
+    /// `tout`: asks for a full answer even if nothing changed.
+    pub fn cherche(h: isize, m: u32, tout: bool) { std::thread::spawn(move || { let (u, e) = adresse(); let mut k = if tout { String::new() } else { MARQUE.lock().map(|k| k.clone()).unwrap_or_default() }; let vu = if k.is_empty() { String::new() } else { format!("If-None-Match: {k}\r\n") };
+        let r = lit_(&u, 400_000, &format!("Accept: application/vnd.github+json\r\nX-GitHub-Api-Version: 2022-11-28\r\n{vu}"), false, Some(&mut k)); if r.as_ref().is_some_and(|b| b.is_empty()) { return rend(h, m, Reponse::Pareil) } if let Ok(mut q) = MARQUE.lock() { *q = if r.is_some() { k } else { String::new() } } let r = r.ok_or("GitHub ne répond pas, ou aucune version n’est publiée").and_then(|b| lit(&b, env!("CARGO_PKG_VERSION"), e)); rend(h, m, Reponse::Cherche(r)) }); }
     pub fn recoit(h: isize, m: u32, v: Version, d: std::path::PathBuf) { std::thread::spawn(move || { let r = (|| { let b = lit_web(&v.url, v.taille as usize, "").ok_or("Le téléchargement a échoué")?; if b.len() as u64 != v.taille || empreinte(&b) != v.sha { return Err("Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé") } std::fs::create_dir_all(&d).map_err(|_| "Le fichier n’a pas pu être écrit")?; let f = d.join("Installer-Souffle.exe"); std::fs::write(&f, b).map_err(|_| "Le fichier n’a pas pu être écrit")?; Ok(f) })(); rend(h, m, Reponse::Recu(r)) }); }
     /// Reads the file again right before running it: it must not have changed in between.
     pub fn lance(f: &std::path::Path, v: &Version) -> bool {

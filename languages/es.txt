@@ -15,7 +15,6 @@ Rouvrir la dernière	Reabrir la última
 Décharger toutes les autres pages	Descargar de memoria las demás páginas
 Décharger les autres pages	Liberar las demás páginas
 Fermer les autres pages	Cerrar las demás páginas
-Fermer ce fil	Cerrar este hilo
 Dupliquer la page	Duplicar la página
 Épingler ou détacher la page	Fijar o soltar la página
 Ne jamais décharger cette page	No liberar nunca esta página
@@ -189,8 +188,6 @@ Go	GB
 {#} pages	{} páginas
 {#} page	{} página
  sur {}	 de {}
-Déplier ce fil	Desplegar este hilo
-Replier ce fil	Plegar este hilo
 Mémoire utilisée	Memoria usada
 Réduire	Minimizar
 Restaurer	Restaurar
@@ -409,7 +406,6 @@ Samedi	Sábado
 {#} octobre	{} de octubre
 {#} novembre	{} de noviembre
 {#} décembre	{} de diciembre
-Tes visites du jour, heure par heure	Tus visitas de hoy, hora a hora
 Voir l’historique	Ver el historial
 Ouvrir le pare-feu	Abrir el cortafuegos
 requêtes bloquées depuis le lancement	peticiones bloqueadas desde el inicio
@@ -489,7 +485,6 @@ Thème	Tema
 Réseau	Red
 Chercher une mise à jour	Buscar actualizaciones
 Chercher les mises à jour	Buscar actualizaciones automáticamente
-Une fois par jour, auprès de GitHub seulement	Una vez al día, solo en GitHub
 Souffle {} est disponible	Souffle {} está disponible
 Souffle est à jour	Souffle está actualizado
 Tu as la version {}	Tienes la versión {}
@@ -749,3 +744,32 @@ Ouvre un magasin, choisis une extension, puis clique sur « Ajouter à Souffle �
 La signature de chaque extension d’un magasin est vérifiée avant l’installation. Les mises à jour se posent au lancement suivant. Si une version veut plus de droits, elle attend ton accord. Les pages privées ne chargent aucune extension.	La firma de cada extensión de una tienda se comprueba antes de instalarla. Las actualizaciones se aplican en el siguiente inicio. Si una versión quiere más permisos, espera tu aprobación. Las páginas privadas no cargan ninguna extensión.
 Relancer	Reiniciar
 Oui	Sí
+Dès qu’une version paraît, auprès de GitHub seulement	En cuanto sale una versión, solo desde GitHub
+Nouveautés	Novedades
+Ambiance	Ambiente
+Une teinte et une couleur accordées, en un clic	Un tono y un color a juego, con un clic
+Au fil des saisons	Según la estación
+Printemps	Primavera
+Été	Verano
+Automne	Otoño
+Hiver	Invierno
+Océan	Océano
+Forêt	Bosque
+Lavande	Lavanda
+Crépuscule	Crepúsculo
+Aurore	Aurora
+Braise	Brasa
+Fêtes	Fiestas
+Saison	Estación
+Montagnes	Montañas
+Dunes	Dunas
+Constellations	Constelaciones
+Brume	Bruma
+Reliefs	Relieves
+Replier le groupe	Plegar el grupo
+Déplier le groupe	Desplegar el grupo
+Fermer le groupe	Cerrar el grupo
+Dissocier les pages	Separar las páginas
+Replier tous les groupes	Plegar todos los grupos
+Déplier tous les groupes	Desplegar todos los grupos
+Regrouper par site	Agrupar por sitio

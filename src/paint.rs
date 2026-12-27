@@ -9,7 +9,7 @@ pub struct Image { pub w: usize, pub h: usize, pub px: Vec<u8> }
 pub enum D {
     Fond(Rect, u32), Rond(Rect, f32, u32), Relief { r: Rect, ray: f32, creux: bool, f: f32 },
     Trait { p: Vec<(f32, f32)>, l: f32, c: u32, flou: f32 }, Anneau { x: f32, y: f32, ray: f32, l: f32, part: f32, c: u32 },
-    Texte { r: Rect, s: String, f: Police, c: u32, a: Cote, lignes: bool }, Img { r: Rect, i: Rc<Image>, op: f32 }, Coupe(Option<Rect>),
+    Texte { r: Rect, s: String, f: Police, c: u32, a: Cote, lignes: bool }, Img { r: Rect, i: Rc<Image>, op: f32 }, Coupe(Option<Rect>), Decor { r: Rect, i: Rc<crate::paysage::Decor> },
 }
 #[derive(Clone, Copy)] pub struct Teinte { pub bg: u32, pub lo: u32, pub hi: u32, pub tx: u32, pub mu: u32, pub ac: u32, pub a2: u32, pub ic: u32 }
 
@@ -23,14 +23,15 @@ fn fondu(d: f32, b: f32) -> f32 { let x = (0.5 - d / (2.0 * b)).clamp(0.0, 1.0);
 pub struct Bande<'a> { pub px: &'a mut [u32], pub w: i32, pub h: i32, pub x: i32, pub y: i32, pub k: f32, coupe: [i32; 4], masque: Vec<u8> }
 impl<'a> Bande<'a> {
     pub fn new(px: &'a mut [u32], w: i32, h: i32, x: i32, y: i32, k: f32) -> Self { Bande { px, w, h, x, y, k, coupe: [x, y, x + w, y + h], masque: vec![] } }
-    fn boite(&self, x: f32, y: f32, l: f32, h: f32) -> Option<[i32; 4]> { let b = [(x.floor() as i32).max(self.coupe[0]), (y.floor() as i32).max(self.coupe[1]), ((x + l).ceil() as i32).min(self.coupe[2]), ((y + h).ceil() as i32).min(self.coupe[3])]; (b[0] < b[2] && b[1] < b[3]).then_some(b) }
-    fn ligne(&mut self, y: i32, a: i32, b: i32) -> &mut [u32] { let i = ((y - self.y) * self.w) as usize; &mut self.px[i + (a - self.x) as usize..i + (b - self.x) as usize] }
+    pub fn boite(&self, x: f32, y: f32, l: f32, h: f32) -> Option<[i32; 4]> { let b = [(x.floor() as i32).max(self.coupe[0]), (y.floor() as i32).max(self.coupe[1]), ((x + l).ceil() as i32).min(self.coupe[2]), ((y + h).ceil() as i32).min(self.coupe[3])]; (b[0] < b[2] && b[1] < b[3]).then_some(b) }
+    pub fn ligne(&mut self, y: i32, a: i32, b: i32) -> &mut [u32] { let i = ((y - self.y) * self.w) as usize; &mut self.px[i + (a - self.x) as usize..i + (b - self.x) as usize] }
     pub fn coupe(&self) -> [i32; 4] { self.coupe }
     pub fn dessine(&mut self, d: &D, t: &Teinte) { let k = self.k; match d {
         D::Coupe(r) => { self.coupe = [self.x, self.y, self.x + self.w, self.y + self.h]; if let Some(r) = r { let c = [(r[0] * k) as i32, (r[1] * k) as i32, ((r[0] + r[2]) * k) as i32, ((r[1] + r[3]) * k) as i32]; self.coupe = [self.coupe[0].max(c[0]), self.coupe[1].max(c[1]), self.coupe[2].min(c[2]).max(self.coupe[0]), self.coupe[3].min(c[3]).max(self.coupe[1])] } }
         D::Fond(r, c) => if let Some(b) = self.boite(r[0] * k, r[1] * k, r[2] * k, r[3] * k) { for y in b[1]..b[3] { self.ligne(y, b[0], b[2]).fill(*c) } }
         D::Rond(r, ray, c) => self.rond(r, *ray, *c, 1.0),
         D::Relief { r, ray, creux, f } => self.relief(r, *ray, *creux, *f, t),
+        D::Decor { r, i } => i.dessine(self, r),
         D::Trait { p, l, c, flou } => self.trait_(p, *l, *c, *flou),
         D::Anneau { x, y, ray, l, part, c } => { let (cx, cy, ra, li) = (x * k, y * k, ray * k, l * k / 2.0); let e = ra + li + 2.0; if let Some(b) = self.boite(cx - e, cy - e, e * 2.0, e * 2.0) { let fin = part.clamp(0.0, 1.0) * std::f32::consts::TAU;
             for y in b[1]..b[3] { let py = y as f32 + 0.5 - cy; for (i, q) in self.ligne(y, b[0], b[2]).iter_mut().enumerate() { let px = (b[0] + i as i32) as f32 + 0.5 - cx; let ds = (px * px + py * py).sqrt(); let mut an = px.atan2(-py); if an < 0.0 { an += std::f32::consts::TAU }
