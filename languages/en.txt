@@ -659,3 +659,6 @@ veut placer des fenêtres sur tes écrans	wants to place windows on your screens
 1 favori	1 favorite
 Ajouter « {} » {} ?	Add “{}” {}?
 Retirer « {} » ?	Remove “{}”?
+Boutons actifs, icônes et repères	Active buttons, icons and markers
+Teinte de l’interface	Interface tint
+Colore le fond et les reliefs, en clair comme en sombre	Colors the background and reliefs, in light and dark

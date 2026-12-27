@@ -660,3 +660,6 @@ veut placer des fenêtres sur tes écrans	möchte Fenster auf deinen Bildschirme
 1 favori	1 Favorit
 Ajouter « {} » {} ?	„{}“ {} hinzufügen?
 Retirer « {} » ?	„{}“ entfernen?
+Boutons actifs, icônes et repères	Aktive Schaltflächen, Symbole und Markierungen
+Teinte de l’interface	Farbton der Oberfläche
+Colore le fond et les reliefs, en clair comme en sombre	Färbt Hintergrund und Reliefs, hell wie dunkel

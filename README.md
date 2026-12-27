@@ -28,7 +28,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Memory**: pages you leave are frozen, then unloaded beyond the limit you choose.
 - **Import**: favorites with their folders, history and tabs from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
 - **Printing**: real preview, page selection, two-sided printing, PDF.
-- **Yours to arrange**: choose the panel's buttons and dial, compose the home page; the layout adapts to the window.
+- **Yours to arrange**: choose the panel's buttons and dial, compose the home page, pick one of sixteen accents and nine interface tints or any color of your own; the layout adapts to the window.
 - **Updates**: offered from the versions published here, checked by SHA-256 fingerprint, installed only if you accept.
 - **Languages**: English, French, Spanish, German, Italian and Portuguese.
 

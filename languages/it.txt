@@ -659,3 +659,6 @@ veut placer des fenêtres sur tes écrans	vuole posizionare finestre sui tuoi sc
 1 favori	1 preferito
 Ajouter « {} » {} ?	Aggiungere «{}» {}?
 Retirer « {} » ?	Rimuovere «{}»?
+Boutons actifs, icônes et repères	Pulsanti attivi, icone e indicatori
+Teinte de l’interface	Tinta dell’interfaccia
+Colore le fond et les reliefs, en clair comme en sombre	Colora lo sfondo e i rilievi, in chiaro e in scuro

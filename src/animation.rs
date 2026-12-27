@@ -4,8 +4,8 @@ type Rect = [f32; 4];
 struct Ressort { x: f32, v: f32, cible: f32, raide: f32, r: Rect, vu: bool }
 #[derive(Default)] pub struct Anime { m: HashMap<u64, Ressort>, pub on: bool, vivant: bool, pub t: Option<Instant> }
 fn repos(x: f32, v: f32, c: f32) -> bool { let e = if c.abs() > 3.0 || x.abs() > 3.0 { 0.2 } else { 0.006 }; (x - c).abs() < e && v.abs() < e * 12.0 }
-/// One spring step, slightly under-damped: it barely overshoots its target, then settles.
-pub fn pas(x: &mut f32, v: &mut f32, c: f32, raide: f32, dt: f32) { let (k, d) = (400.0 * raide, 29.0 * raide.sqrt()); let n = 4; let h = dt / n as f32; for _ in 0..n { *v += (k * (c - *x) - d * *v) * h; *x += *v * h } if repos(*x, *v, c) { *x = c; *v = 0.0 } }
+/// One spring step, barely under-damped: it drifts to its target like something carried by the air.
+pub fn pas(x: &mut f32, v: &mut f32, c: f32, raide: f32, dt: f32) { let (k, d) = (210.0 * raide, 25.5 * raide.sqrt()); let n = 4; let h = dt / n as f32; for _ in 0..n { *v += (k * (c - *x) - d * *v) * h; *x += *v * h } if repos(*x, *v, c) { *x = c; *v = 0.0 } }
 pub fn cle<K: Hash>(k: K) -> u64 { let mut h = DefaultHasher::new(); k.hash(&mut h); h.finish() }
 impl Anime {
     /// Current value towards this target, and its speed. A new item starts from `depart`.
@@ -22,5 +22,5 @@ impl Anime {
     }
 }
 #[cfg(test)] mod tests { use super::*;
-    #[test] fn se_pose() { let mut a = Anime { on: true, ..Default::default() }; let r = [0.0, 0.0, 10.0, 10.0]; assert_eq!(a.vers(1, 1.0, 0.0, 1.0, r).0, 1.0); a.range(); assert_eq!(a.vers(1, 5.0, 0.0, 1.0, r).0, 1.0); assert_eq!(a.vers(2, 5.0, 0.0, 1.0, r).0, 0.0); let mut n = 0; let mut max = 0f32; while a.bouge() { a.avance(0.016); max = max.max(a.vers(1, 5.0, 0.0, 1.0, r).0); n += 1; assert!(n < 80) } assert!(max > 5.0 && max < 5.6, "{max}"); a.range(); a.range(); assert!(a.m.is_empty()); a.on = false; assert_eq!(a.vers(3, 7.0, 0.0, 1.0, r).0, 7.0) }
+    #[test] fn se_pose() { let mut a = Anime { on: true, ..Default::default() }; let r = [0.0, 0.0, 10.0, 10.0]; assert_eq!(a.vers(1, 1.0, 0.0, 1.0, r).0, 1.0); a.range(); assert_eq!(a.vers(1, 5.0, 0.0, 1.0, r).0, 1.0); assert_eq!(a.vers(2, 5.0, 0.0, 1.0, r).0, 0.0); let mut n = 0; let mut max = 0f32; while a.bouge() { a.avance(0.016); max = max.max(a.vers(1, 5.0, 0.0, 1.0, r).0); n += 1; assert!(n < 80) } assert!(max >= 5.0 && max < 5.2, "{max}"); a.range(); a.range(); assert!(a.m.is_empty()); a.on = false; assert_eq!(a.vers(3, 7.0, 0.0, 1.0, r).0, 7.0) }
 }

@@ -3,6 +3,7 @@
 #![windows_subsystem = "windows"]
 #[cfg_attr(not(windows), allow(dead_code))] mod adblock;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "animation.rs"] mod anime;
+#[cfg_attr(not(windows), allow(dead_code))] mod colors;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "language.rs"] mod langue;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "links.rs"] mod lien;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "lists.rs"] mod listes;

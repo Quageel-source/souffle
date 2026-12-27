@@ -659,3 +659,6 @@ veut placer des fenêtres sur tes écrans	quiere colocar ventanas en tus pantall
 1 favori	1 favorito
 Ajouter « {} » {} ?	¿Añadir «{}» {}?
 Retirer « {} » ?	¿Quitar «{}»?
+Boutons actifs, icônes et repères	Botones activos, iconos y marcas
+Teinte de l’interface	Tono de la interfaz
+Colore le fond et les reliefs, en clair comme en sombre	Colorea el fondo y los relieves, en claro y en oscuro

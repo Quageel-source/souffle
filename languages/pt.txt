@@ -659,3 +659,6 @@ veut placer des fenêtres sur tes écrans	quer colocar janelas nos teus ecrãs
 1 favori	1 favorito
 Ajouter « {} » {} ?	Adicionar «{}» {}?
 Retirer « {} » ?	Remover «{}»?
+Boutons actifs, icônes et repères	Botões ativos, ícones e marcas
+Teinte de l’interface	Tom da interface
+Colore le fond et les reliefs, en clair comme en sombre	Colore o fundo e os relevos, em claro e em escuro

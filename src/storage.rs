@@ -7,6 +7,7 @@ use std::{collections::HashMap, path::PathBuf};
 pub struct Settings {
     pub dark: bool,
     pub accent: String,
+    pub ton: String,
     pub rev: u32,
     pub volet: String,
     pub volet_l: f32,
@@ -56,7 +57,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            dark: false, accent: "#3e547d".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 64.0, engine: "duckduckgo".into(), home: "neo://accueil".into(),
+            dark: false, accent: "#3e547d".into(), ton: "brume".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 64.0, engine: "duckduckgo".into(), home: "neo://accueil".into(),
             restore: true, adblock: true, scripts: true, live_max: 3, images: true, keep_history: true,
             ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), maj_auto: true, maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false,
         }

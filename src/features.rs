@@ -54,6 +54,11 @@ impl App {
     // --- Default browser
     pub fn defaut_choisit(&mut self) { if !lien::enregistre() { return self.dire("Windows a refusé l’inscription de Souffle") } unsafe { ShellExecuteW(None, w!("open"), w!("ms-settings:defaultapps?registeredAppUser=Souffle"), None, None, SW_SHOWNORMAL); } self.dire("Dans la fenêtre de Windows, choisis Souffle pour HTTP et HTTPS") }
 
+    // --- Colors
+    /// Any color, through the Windows picker.
+    pub fn couleur_libre(&mut self, ton: bool) { use windows::Win32::UI::Controls::Dialogs::*; let s = &self.st.set; let k = |c: u32| (c & 255) << 16 | c & 0xff00 | c >> 16 & 255; let ici = if ton { crate::colors::lit(&s.ton).unwrap_or(0x9db8d6) } else { crate::colors::lit(&s.accent).unwrap_or(0x3e547d) }; let mut perso = [COLORREF(0xffffff); 16];
+        let mut c = CHOOSECOLORW { lStructSize: size_of::<CHOOSECOLORW>() as u32, hwndOwner: self.h, rgbResult: COLORREF(k(ici)), lpCustColors: perso.as_mut_ptr(), Flags: CC_RGBINIT | CC_FULLOPEN | CC_ANYCOLOR, ..Default::default() }; if !unsafe { ChooseColorW(&mut c) }.as_bool() { return } let v = format!("#{:06x}", k(c.rgbResult.0)); if ton { self.st.set.ton = v } else { self.st.set.accent = v } self.regle() }
+
     // --- Blocker lists
     fn listes_charge(&mut self) { self.pf.borrow_mut().listes = listes::Listes::ouvre(&boite().join("listes.bin")); }
     pub fn listes_cherche(&mut self, dit: bool) { if self.x.listes_cours { return } if self.st.set.pare_feu == "coupe" { return self.dire("Réseau coupé") } self.x.listes_cours = true; self.x.dit = dit; self.st.set.listes_vue = store::now(); self.st.save_settings(); let _ = std::fs::create_dir_all(boite()); listes::recupere(self.h.0 as isize, LISTES, boite().join("listes.tmp")); self.sale = true }
