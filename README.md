@@ -1,12 +1,12 @@
-# Souffle
+<h1 align="center">Souffle</h1>
 
-A light web browser for Windows with a neumorphic interface.
+<p align="center">A light web browser for Windows with a neumorphic interface,<br>a built-in firewall and an encrypted password vault.</p>
 
-![Home page](docs/home.png)
+<p align="center"><a href="https://github.com/Quageel-source/souffle/releases/latest/download/Installer-Souffle.exe"><b>Download for Windows</b></a> &nbsp;|&nbsp; <a href="https://github.com/Quageel-source/souffle/releases">All versions</a> &nbsp;|&nbsp; <a href="#what-it-does">Features</a> &nbsp;|&nbsp; <a href="#limits">Limits</a></p>
 
-![Home page, dark theme](docs/home-dark.png)
+<p align="center"><img src="docs/demo.gif" width="900" alt="Switching to a page, two pages side by side, tooltips and menu gathering like mist, then the dark theme"></p>
 
-Souffle draws its own interface and leaves web pages to WebView2, the Chromium engine already present in Windows. With no web page open, the engine is stopped and the interface alone takes a few megabytes.
+Souffle is not a new engine. Web pages are shown by WebView2, the Chromium engine already present in Windows; everything around them (tabs, menus, settings, firewall, vault) is drawn and run by a single Rust program of under 3 MB. With no web page open, the engine is stopped and only the interface remains in memory.
 
 ## Install
 
@@ -33,6 +33,8 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Yours to arrange**: choose the panel's buttons and dial, compose the home page, pick one of sixteen accents and nine interface tints or any color of your own; the layout adapts to the window.
 - **Updates**: offered from the versions published here, checked by SHA-256 fingerprint, installed only if you accept.
 - **Languages**: English, French, Spanish, German, Italian and Portuguese.
+
+![Home page, dark theme](docs/home-dark.png)
 
 ![First-run tour](docs/tour.png)
 
