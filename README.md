@@ -1,6 +1,6 @@
-<h1 align="center">Souffle (Breeze)</h1>
+<h1 align="center">Souffle Browser</h1>
 
-<p align="center"><i>In French, a souffle is a breath of air: something light, to sail the waves of the internet.</i></p>
+<p align="center"><i>Souffle is French for a breath of air, a breeze: something light, to sail the waves of the internet.</i></p>
 
 <p align="center">A light web browser for Windows with a neumorphic interface,<br>a built-in firewall and an encrypted password vault.</p>
 
