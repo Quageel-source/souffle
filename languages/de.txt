@@ -1,3 +1,6 @@
+Fermer {} pages en double ?	{} doppelte Seiten schließen?
+Fermer {} doublons	{} Duplikate schließen
+Fermer {} pages ?	{} Seiten schließen?
 Ses pages ne sont pas fermées : elles rejoignent « {} ».	Seine Seiten werden nicht geschlossen: Sie wechseln zu „{}“.
 Envoyé dans {}	An {} gesendet
 Version {}, puis {} au prochain lancement	Version {}, dann {} beim nächsten Start
@@ -814,3 +817,46 @@ Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Eingebettetes
 Ce site ne permet pas la vidéo flottante	Diese Website erlaubt kein schwebendes Video
 Dans la barre	In der Leiste
 Retirer de la barre	Aus der Leiste entfernen
+Vue d’ensemble	Übersicht
+Vue d’ensemble des onglets	Übersicht der Tabs
+Ensemble	Übersicht
+Pages rangées	Beiseitegelegte Seiten
+Active la vue d’ensemble dans Réglages, Onglets	Aktiviere die Übersicht unter Einstellungen, Tabs
+Aucune page en double	Keine doppelten Seiten
+Fermer 1 page en double ?	1 doppelte Seite schließen?
+La plus récente de chacune reste ouverte.	Die jeweils neueste bleibt offen.
+1 page rangée	1 Seite beiseitegelegt
+{} pages rangées	{} Seiten beiseitegelegt
+Ce mois-ci	Diesen Monat
+Sans groupe	Ohne Gruppe
+Ces pages sont déjà en veille	Diese Seiten schlafen bereits
+Coche au moins deux pages	Wähle mindestens zwei Seiten
+Supprimer toutes les pages rangées ?	Alle beiseitegelegten Seiten löschen?
+Tes pages ouvertes et ton historique ne changent pas.	Deine offenen Seiten und dein Verlauf bleiben unverändert.
+Fermer les doublons	Doppelte schließen
+Fermer 1 doublon	1 Duplikat schließen
+Tous tes onglets sur une page, à trier, cocher, fermer ou grouper	Alle Tabs auf einer Seite: sortieren, auswählen, schließen oder gruppieren
+Doublons	Duplikate
+Propose de fermer les pages ouvertes plusieurs fois dans un espace	Bietet an, mehrfach geöffnete Seiten eines Bereichs zu schließen
+Ranger les pages oubliées	Vergessene Seiten beiseitelegen
+Sauf les pages épinglées et les groupes que tu as nommés	Außer angehefteten Seiten und benannten Gruppen
+Jamais	Nie
+7 jours	7 Tage
+30 jours	30 Tage
+90 jours	90 Tage
+Aucune pour le moment	Noch keine
+Aucune page rangée	Keine beiseitegelegten Seiten
+Les pages que tu n’as pas vues depuis longtemps viendront ici si tu l’actives dans Réglages, Onglets.	Seiten, die du lange nicht gesehen hast, landen hier, wenn du es unter Einstellungen, Tabs aktivierst.
+Tous	Alle
+Par espace	Nach Bereich
+Par groupe	Nach Gruppe
+Par site	Nach Website
+Par date	Nach Datum
+Tout cocher	Alle auswählen
+Tout décocher	Auswahl aufheben
+1 cochée	1 ausgewählt
+{} cochées	{} ausgewählt
+Grouper	Gruppieren
+Mettre en veille	Schlafen legen
+Envoyer dans	Senden an
+Doublon	Duplikat

@@ -33,7 +33,7 @@ impl App {
     }
     /// Menu of spaces. `quoi`: what to send there; nothing, to go there.
     fn esp_liste(&mut self, quoi: &str) {
-        let t = haute(&self.st.set); let mut l: Vec<Ent> = vec![]; self.esp_note(); for x in &self.esps { let n = self.ong.iter().filter(|o| o.esp == x.id && !interne(&o.url)).count(); let ici = x.id == self.esp; if ici && !quoi.is_empty() { continue } let a = if quoi.is_empty() { format!("espace\t{}", x.id) } else { format!("envoyer\t{}:{quoi}", x.id) }; let mut e = ent(&a, &brut(&x.nom), &if ici { "Affiché".to_string() } else if n == 1 { "1 page".to_string() } else { format!("{n} pages") }, ""); e.ic = Ic::C(colors::accent(&x.accent, t.bg, self.st.set.dark)); l.push(e) }
+        let t = haute(&self.st.set); let mut l: Vec<Ent> = vec![]; self.esp_note(); for x in &self.esps { let n = self.ong.iter().filter(|o| o.esp == x.id && !interne(&o.url)).count(); let ici = x.id == self.esp; if ici && !quoi.is_empty() && !quoi.starts_with("coches") { continue } let a = if quoi.is_empty() { format!("espace\t{}", x.id) } else { format!("envoyer\t{}:{quoi}", x.id) }; let mut e = ent(&a, &brut(&x.nom), &if ici { "Affiché".to_string() } else if n == 1 { "1 page".to_string() } else { format!("{n} pages") }, ""); e.ic = Ic::C(colors::accent(&x.accent, t.bg, self.st.set.dark)); l.push(e) }
         if quoi.is_empty() { if !l.is_empty() { l.push(ent("", "", "", "")) } if self.esps.len() < MAX { l.push(ent("espace-neuf", "Nouvel espace", "", "plus")) } if self.esps.len() > 1 { l.push(ent("espace-nom", "Renommer cet espace", "", "crayon")); l.push(ent("espace-retirer", "Retirer cet espace", "", "poubelle")) } }
         let (w, h) = self.taille(); let (x, y) = if !quoi.is_empty() { self.ancre } else { self.zone_de("espaces", 0).map_or((w - 290.0, h - 66.0), |r| (r[0], r[1] + r[3] + 8.0)) }; self.ouvre_pan(Pan::Liste(l), x, y)
     }
@@ -41,6 +41,9 @@ impl App {
         "espaces" => self.esp_liste(a), "espace" => self.esp_va(n), "espace-neuf" => self.invite(Inv::Espace(u32::MAX), ""), "espace-nom" => { let (e, n) = (self.esp, self.esp_nom(self.esp)); self.invite(Inv::Espace(e), &n) } "espace-retirer" => self.esp_retire(),
         "espace-suite" | "espace-avant" => { let k = self.esps.len(); if k > 1 { let i = self.esps.iter().position(|x| x.id == self.esp).unwrap_or(0); let e = self.esps[(i + if o == "espace-suite" { 1 } else { k - 1 }) % k].id; self.esp_va(e) } }
         // "space:page\tid" or "space:group\tid"
-        _ => { let mut p = a.split(':'); if let (Some(e), Some(q), Some(i)) = (p.next().and_then(|v| v.parse().ok()), p.next(), p.next().and_then(|v| v.parse::<u64>().ok())) { let seule = q == "page"; let l: Vec<u64> = self.ong.iter().filter(|t| if seule { t.id == i } else { t.fil == i && !t.ep }).map(|t| t.id).collect(); self.esp_envoie(&l, e, seule) } }
+        _ => { let mut p = a.split(':'); if let (Some(e), Some(q), Some(i)) = (p.next().and_then(|v| v.parse().ok()), p.next(), p.next().and_then(|v| v.parse::<u64>().ok())) {
+            // Ticked in the overview: a group ticked in full stays together, the others leave theirs
+            if q == "coches" { let l: Vec<u64> = self.choisies().into_iter().filter(|i| self.ong.iter().any(|t| t.id == *i && t.esp != e)).collect(); let (ens, seules): (Vec<u64>, Vec<u64>) = l.iter().partition(|i| { let f = self.ong.iter().find(|t| t.id == **i).map(|t| t.fil); self.ong.iter().filter(|t| Some(t.fil) == f).all(|t| l.contains(&t.id)) }); self.esp_envoie(&ens, e, false); self.esp_envoie(&seules, e, true); self.coches.clear(); return }
+            let seule = q == "page"; let l: Vec<u64> = self.ong.iter().filter(|t| if seule { t.id == i } else { t.fil == i && !t.ep }).map(|t| t.id).collect(); self.esp_envoie(&l, e, seule) } }
     } }
 }

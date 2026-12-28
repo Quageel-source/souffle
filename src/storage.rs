@@ -31,6 +31,11 @@ pub struct Settings {
     pub wipe: bool,
     pub langue: String,
     pub maj_auto: bool,
+    /// Tidying, all optional: offers to close duplicates; days before a page is set aside (0: never); overview and its order.
+    pub doublons: bool,
+    pub oubli_jours: u32,
+    pub vue: bool,
+    pub vue_tri: String,
     /// The video follows you when you change page.
     pub video_auto: bool,
     pub maj_vue: u64,
@@ -64,7 +69,7 @@ impl Default for Settings {
         Settings {
             dark: false, accent: "#3e547d".into(), ton: "brume".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 64.0, engine: "duckduckgo".into(), home: "neo://accueil".into(),
             restore: true, adblock: true, scripts: true, live_max: 3, images: true, keep_history: true,
-            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), maj_auto: true, video_auto: false, maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), ambiance: String::new(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
+            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), maj_auto: true, video_auto: false, doublons: false, oubli_jours: 0, vue: false, vue_tri: "espace".into(), maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), ambiance: String::new(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
         }
     }
 }
@@ -112,7 +117,12 @@ pub struct Extension { pub id: String, pub nom: String, pub version: String, pub
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Visit { pub url: String, pub title: String, pub t: u64 }
 #[derive(Serialize, Deserialize, Clone)]
-pub struct SavedTab { pub url: String, pub title: String, pub thread: u64, pub pinned: bool, #[serde(default)] pub espace: u32 }
+pub struct SavedTab { pub url: String, pub title: String, pub thread: u64, pub pinned: bool, #[serde(default)] pub espace: u32, /// When it was last looked at. 0: unknown.
+    #[serde(default)] pub vu: u64 }
+/// Page set aside because it had not been seen for a long time.
+#[derive(Serialize, Deserialize, Clone, Default)]
+#[serde(default)]
+pub struct Oubliee { pub url: String, pub title: String, pub vu: u64 }
 /// A space: its own pages, groups and colors. `act`: the page last seen there, while Souffle is open.
 #[derive(Serialize, Deserialize, Clone, Default)]
 #[serde(default)]

@@ -32,6 +32,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 
 - **Tab groups**: pages opened from the same page stay together. A folded group becomes a tile with its first icons and a counter; one click unfolds it. Give it a name and a color, or put all its pages to sleep at once. Drop a page on a group to add it, or group everything by site.
 - **Spaces**: personal, work, games… each with its own pages, groups, colors and background. Switch with one click or Ctrl+Alt+→. Spaces share the same cookies and history: they tidy, they do not isolate.
+- **Made for hundreds of tabs** (each part optional, off by default): an overview of every page to sort, tick, close, group or move; one click to close duplicates; and pages not seen for 7, 30 or 90 days set aside in a list, never lost.
 - **Floating video**: Ctrl+Shift+Y takes a video out of its page, in a small window above the others. It can also happen by itself when you change page.
 - **Firewall**: ads, trackers, local network access and unusual ports are refused, site by site or in strict mode.
 - **Public blocking lists**: EasyList, EasyPrivacy and Liste FR, refreshed every four days. Ad networks, ad addresses and the frames they leave behind are all handled.

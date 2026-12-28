@@ -1,3 +1,6 @@
+Fermer {} pages en double ?	Close {} duplicate pages?
+Fermer {} doublons	Close {} duplicates
+Fermer {} pages ?	Close {} pages?
 Ses pages ne sont pas fermées : elles rejoignent « {} ».	Its pages are not closed: they join “{}”.
 Envoyé dans {}	Sent to {}
 Version {}, puis {} au prochain lancement	Version {}, then {} at the next start
@@ -813,3 +816,46 @@ Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Video embedde
 Ce site ne permet pas la vidéo flottante	This site does not allow floating video
 Dans la barre	In the bar
 Retirer de la barre	Remove from the bar
+Vue d’ensemble	Overview
+Vue d’ensemble des onglets	Overview of tabs
+Ensemble	Overview
+Pages rangées	Set-aside pages
+Active la vue d’ensemble dans Réglages, Onglets	Turn on the overview in Settings, Tabs
+Aucune page en double	No duplicate pages
+Fermer 1 page en double ?	Close 1 duplicate page?
+La plus récente de chacune reste ouverte.	The most recent of each stays open.
+1 page rangée	1 page set aside
+{} pages rangées	{} pages set aside
+Ce mois-ci	This month
+Sans groupe	No group
+Ces pages sont déjà en veille	These pages are already asleep
+Coche au moins deux pages	Tick at least two pages
+Supprimer toutes les pages rangées ?	Delete all set-aside pages?
+Tes pages ouvertes et ton historique ne changent pas.	Your open pages and your history do not change.
+Fermer les doublons	Close duplicates
+Fermer 1 doublon	Close 1 duplicate
+Tous tes onglets sur une page, à trier, cocher, fermer ou grouper	All your tabs on one page, to sort, tick, close or group
+Doublons	Duplicates
+Propose de fermer les pages ouvertes plusieurs fois dans un espace	Offers to close pages open several times in a space
+Ranger les pages oubliées	Set forgotten pages aside
+Sauf les pages épinglées et les groupes que tu as nommés	Except pinned pages and groups you named
+Jamais	Never
+7 jours	7 days
+30 jours	30 days
+90 jours	90 days
+Aucune pour le moment	None for now
+Aucune page rangée	No set-aside pages
+Les pages que tu n’as pas vues depuis longtemps viendront ici si tu l’actives dans Réglages, Onglets.	Pages you have not seen for a long time will come here if you turn it on in Settings, Tabs.
+Tous	All
+Par espace	By space
+Par groupe	By group
+Par site	By site
+Par date	By date
+Tout cocher	Tick all
+Tout décocher	Untick all
+1 cochée	1 ticked
+{} cochées	{} ticked
+Grouper	Group
+Mettre en veille	Put to sleep
+Envoyer dans	Send to
+Doublon	Duplicate

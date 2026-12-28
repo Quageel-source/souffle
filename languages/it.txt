@@ -1,3 +1,6 @@
+Fermer {} pages en double ?	Chiudere {} pagine doppie?
+Fermer {} pages ?	Chiudere {} pagine?
+Fermer {} doublons	Chiudi {} doppioni
 Ses pages ne sont pas fermées : elles rejoignent « {} ».	Le sue pagine non vengono chiuse: passano a «{}».
 Envoyé dans {}	Inviato in {}
 Version {}, puis {} au prochain lancement	Versione {}, poi {} al prossimo avvio
@@ -813,3 +816,46 @@ Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Video incorpo
 Ce site ne permet pas la vidéo flottante	Questo sito non consente il video mobile
 Dans la barre	Nella barra
 Retirer de la barre	Togli dalla barra
+Vue d’ensemble	Panoramica
+Vue d’ensemble des onglets	Panoramica delle schede
+Ensemble	Panoramica
+Pages rangées	Pagine messe da parte
+Active la vue d’ensemble dans Réglages, Onglets	Attiva la panoramica in Impostazioni, Schede
+Aucune page en double	Nessuna pagina doppia
+Fermer 1 page en double ?	Chiudere 1 pagina doppia?
+La plus récente de chacune reste ouverte.	La più recente di ciascuna resta aperta.
+1 page rangée	1 pagina messa da parte
+{} pages rangées	{} pagine messe da parte
+Ce mois-ci	Questo mese
+Sans groupe	Senza gruppo
+Ces pages sont déjà en veille	Queste pagine sono già sospese
+Coche au moins deux pages	Seleziona almeno due pagine
+Supprimer toutes les pages rangées ?	Eliminare tutte le pagine messe da parte?
+Tes pages ouvertes et ton historique ne changent pas.	Le pagine aperte e la cronologia non cambiano.
+Fermer les doublons	Chiudi i doppioni
+Fermer 1 doublon	Chiudi 1 doppione
+Tous tes onglets sur une page, à trier, cocher, fermer ou grouper	Tutte le schede in una pagina, da ordinare, selezionare, chiudere o raggruppare
+Doublons	Doppioni
+Propose de fermer les pages ouvertes plusieurs fois dans un espace	Propone di chiudere le pagine aperte più volte in uno spazio
+Ranger les pages oubliées	Metti da parte le pagine dimenticate
+Sauf les pages épinglées et les groupes que tu as nommés	Tranne le pagine fissate e i gruppi con un nome
+Jamais	Mai
+7 jours	7 giorni
+30 jours	30 giorni
+90 jours	90 giorni
+Aucune pour le moment	Nessuna per ora
+Aucune page rangée	Nessuna pagina messa da parte
+Les pages que tu n’as pas vues depuis longtemps viendront ici si tu l’actives dans Réglages, Onglets.	Le pagine che non vedi da molto tempo arriveranno qui se lo attivi in Impostazioni, Schede.
+Tous	Tutte
+Par espace	Per spazio
+Par groupe	Per gruppo
+Par site	Per sito
+Par date	Per data
+Tout cocher	Seleziona tutto
+Tout décocher	Deseleziona tutto
+1 cochée	1 selezionata
+{} cochées	{} selezionate
+Grouper	Raggruppa
+Mettre en veille	Sospendi
+Envoyer dans	Invia in
+Doublon	Doppione

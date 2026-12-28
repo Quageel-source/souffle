@@ -1,3 +1,6 @@
+Fermer {} pages en double ?	Fechar {} páginas duplicadas?
+Fermer {} doublons	Fechar {} duplicados
+Fermer {} pages ?	Fechar {} páginas?
 Ses pages ne sont pas fermées : elles rejoignent « {} ».	As suas páginas não são fechadas: passam para «{}».
 Envoyé dans {}	Enviado para {}
 Version {}, puis {} au prochain lancement	Versão {}, depois {} no próximo início
@@ -813,3 +816,46 @@ Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Vídeo incorp
 Ce site ne permet pas la vidéo flottante	Este site não permite o vídeo flutuante
 Dans la barre	Na barra
 Retirer de la barre	Retirar da barra
+Vue d’ensemble	Vista geral
+Vue d’ensemble des onglets	Vista geral dos separadores
+Ensemble	Geral
+Pages rangées	Páginas arrumadas
+Active la vue d’ensemble dans Réglages, Onglets	Ativa a vista geral em Definições, Separadores
+Aucune page en double	Nenhuma página duplicada
+Fermer 1 page en double ?	Fechar 1 página duplicada?
+La plus récente de chacune reste ouverte.	A mais recente de cada uma fica aberta.
+1 page rangée	1 página arrumada
+{} pages rangées	{} páginas arrumadas
+Ce mois-ci	Este mês
+Sans groupe	Sem grupo
+Ces pages sont déjà en veille	Estas páginas já estão suspensas
+Coche au moins deux pages	Marca pelo menos duas páginas
+Supprimer toutes les pages rangées ?	Eliminar todas as páginas arrumadas?
+Tes pages ouvertes et ton historique ne changent pas.	As tuas páginas abertas e o histórico não mudam.
+Fermer les doublons	Fechar duplicados
+Fermer 1 doublon	Fechar 1 duplicado
+Tous tes onglets sur une page, à trier, cocher, fermer ou grouper	Todos os separadores numa página, para ordenar, marcar, fechar ou agrupar
+Doublons	Duplicados
+Propose de fermer les pages ouvertes plusieurs fois dans un espace	Propõe fechar as páginas abertas várias vezes num espaço
+Ranger les pages oubliées	Arrumar as páginas esquecidas
+Sauf les pages épinglées et les groupes que tu as nommés	Exceto páginas fixadas e grupos com nome
+Jamais	Nunca
+7 jours	7 dias
+30 jours	30 dias
+90 jours	90 dias
+Aucune pour le moment	Nenhuma por agora
+Aucune page rangée	Nenhuma página arrumada
+Les pages que tu n’as pas vues depuis longtemps viendront ici si tu l’actives dans Réglages, Onglets.	As páginas que não vês há muito tempo virão para aqui se ativares isso em Definições, Separadores.
+Tous	Todos
+Par espace	Por espaço
+Par groupe	Por grupo
+Par site	Por site
+Par date	Por data
+Tout cocher	Marcar tudo
+Tout décocher	Desmarcar tudo
+1 cochée	1 marcada
+{} cochées	{} marcadas
+Grouper	Agrupar
+Mettre en veille	Suspender
+Envoyer dans	Enviar para
+Doublon	Duplicado

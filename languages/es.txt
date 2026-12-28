@@ -1,3 +1,6 @@
+Fermer {} pages en double ?	¿Cerrar {} páginas duplicadas?
+Fermer {} doublons	Cerrar {} duplicados
+Fermer {} pages ?	¿Cerrar {} páginas?
 Ses pages ne sont pas fermées : elles rejoignent « {} ».	Sus páginas no se cierran: pasan a «{}».
 Envoyé dans {}	Enviado a {}
 Version {}, puis {} au prochain lancement	Versión {}, después {} en el próximo inicio
@@ -813,3 +816,46 @@ Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Vídeo incrus
 Ce site ne permet pas la vidéo flottante	Este sitio no permite el vídeo flotante
 Dans la barre	En la barra
 Retirer de la barre	Quitar de la barra
+Vue d’ensemble	Vista general
+Vue d’ensemble des onglets	Vista general de las pestañas
+Ensemble	General
+Pages rangées	Páginas apartadas
+Active la vue d’ensemble dans Réglages, Onglets	Activa la vista general en Ajustes, Pestañas
+Aucune page en double	No hay páginas duplicadas
+Fermer 1 page en double ?	¿Cerrar 1 página duplicada?
+La plus récente de chacune reste ouverte.	La más reciente de cada una sigue abierta.
+1 page rangée	1 página apartada
+{} pages rangées	{} páginas apartadas
+Ce mois-ci	Este mes
+Sans groupe	Sin grupo
+Ces pages sont déjà en veille	Estas páginas ya están suspendidas
+Coche au moins deux pages	Marca al menos dos páginas
+Supprimer toutes les pages rangées ?	¿Eliminar todas las páginas apartadas?
+Tes pages ouvertes et ton historique ne changent pas.	Tus páginas abiertas y tu historial no cambian.
+Fermer les doublons	Cerrar duplicados
+Fermer 1 doublon	Cerrar 1 duplicado
+Tous tes onglets sur une page, à trier, cocher, fermer ou grouper	Todas tus pestañas en una página, para ordenar, marcar, cerrar o agrupar
+Doublons	Duplicados
+Propose de fermer les pages ouvertes plusieurs fois dans un espace	Propone cerrar las páginas abiertas varias veces en un espacio
+Ranger les pages oubliées	Apartar las páginas olvidadas
+Sauf les pages épinglées et les groupes que tu as nommés	Salvo las páginas fijadas y los grupos con nombre
+Jamais	Nunca
+7 jours	7 días
+30 jours	30 días
+90 jours	90 días
+Aucune pour le moment	Ninguna por ahora
+Aucune page rangée	Ninguna página apartada
+Les pages que tu n’as pas vues depuis longtemps viendront ici si tu l’actives dans Réglages, Onglets.	Las páginas que no has visto en mucho tiempo vendrán aquí si lo activas en Ajustes, Pestañas.
+Tous	Todas
+Par espace	Por espacio
+Par groupe	Por grupo
+Par site	Por sitio
+Par date	Por fecha
+Tout cocher	Marcar todo
+Tout décocher	Desmarcar todo
+1 cochée	1 marcada
+{} cochées	{} marcadas
+Grouper	Agrupar
+Mettre en veille	Suspender
+Envoyer dans	Enviar a
+Doublon	Duplicado
