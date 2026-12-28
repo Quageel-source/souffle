@@ -61,7 +61,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 
 - Rules that inject scripts into pages or read their text are ignored, so ads served by the site itself, such as those inside YouTube videos, can remain.
 - Passwords are checked on your PC only: Souffle does not look them up in lists of leaked passwords.
-- Extensions share one button and open in a small window above it. Those that rely on side panels, on a click without a window, or on browser features WebView2 lacks may not work fully. Their own requests may not go through Souffle's firewall.
+- Extensions share one button, or get their own once pinned, and open in a small window above it. Those that rely on side panels, on a click without a window, or on browser features WebView2 lacks may not work fully. Their own requests may not go through Souffle's firewall.
 - Translating uses a few hundred megabytes of memory while it runs, then gives them back.
 
 ## What leaves your PC
