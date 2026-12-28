@@ -873,3 +873,4 @@ Cette copie est illisible	This copy cannot be read
 Toutes ces pages sont déjà ouvertes	All these pages are already open
 1 page retrouvée dans une copie	1 page recovered from a copy
 1 page retrouvée	1 page recovered
+Cette version n’est pas signée par l’auteur de Souffle : elle est refusée	This version is not signed by Souffle’s author: it is refused

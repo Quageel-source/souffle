@@ -1,12 +1,17 @@
 //! Updates from the versions published on GitHub.
 //! One small question every few minutes while Souffle is open, without any identifier; GitHub answers "nothing new" in a few bytes. Nothing is installed without a click, and the received file
-//! must match the SHA-256 digest announced by GitHub. Everything goes through HTTPS, verified by Windows.
+//! must match the SHA-256 digest announced by GitHub, and carry the signature of Souffle's author: taking over the GitHub account is not enough to send a false update. Everything goes through HTTPS, verified by Windows.
 pub const DEPOT: &str = "Quageel-source/souffle";
-#[derive(Clone, Debug, PartialEq)] pub struct Version { pub nom: String, pub url: String, pub sha: String, pub taille: u64 }
+#[derive(Clone, Debug, PartialEq)] pub struct Version { pub nom: String, pub url: String, pub sha: String, pub taille: u64, pub sig: String }
 #[derive(Clone, Default)] pub enum Etat { #[default] Rien, Cherche, AJour, Dispo(Version), Recoit(Version), Echec(&'static str) }
 /// `Pareil`: nothing changed since the last answer.
 pub enum Reponse { Pareil, Cherche(Result<Option<Version>, &'static str>), Recu(Result<std::path::PathBuf, &'static str>) }
 
+const NON_SIGNEE: &str = "Cette version n’est pas signée par l’auteur de Souffle : elle est refusée";
+/// Public keys whose signature is accepted, one per line. Several allow changing key without leaving anyone behind.
+#[cfg(windows)] fn cles() -> Vec<String> { if cfg!(feature = "essai") { if let Ok(c) = std::env::var("SOUFFLE_CLE") { return vec![c] } } include_str!("signing-keys.txt").lines().map(|l| l.trim().to_string()).filter(|l| l.len() == 128).collect() }
+/// Was this version, with this very installer, signed by the author?
+#[cfg(windows)] fn signee(v: &Version) -> bool { let c = cles(); let c: Vec<&str> = c.iter().map(|c| c.as_str()).collect(); w::lit_web(&v.sig, 400, "").and_then(|b| String::from_utf8(b).ok()).is_some_and(|s| crate::signature::verifie(&c, &crate::signature::message(&v.nom, &v.sha), &s)) }
 fn nombres(v: &str) -> Option<[u32; 3]> { let v = v.trim_start_matches('v'); let mut i = v.split('.').map(|x| x.parse::<u32>().ok()); let r = [i.next()??, i.next()??, i.next()??]; i.next().is_none().then_some(r) }
 /// Reads GitHub's answer; returns the version if it is newer and complete.
 pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static str> {
@@ -14,8 +19,9 @@ pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static
     let (Some(a), Some(b)) = (nombres(&nom), nombres(ici)) else { return Err("Réponse de GitHub illisible") }; if a <= b || v["draft"] == true || v["prerelease"] == true { return Ok(None) }
     let f = v["assets"].as_array().and_then(|a| a.iter().find(|f| f["name"] == "Installer-Souffle.exe")).ok_or("Cette version n’a pas d’installateur")?;
     let url = f["browser_download_url"].as_str().unwrap_or("").to_string(); if !essai && url != format!("https://github.com/{DEPOT}/releases/download/{}/Installer-Souffle.exe", v["tag_name"].as_str().unwrap_or("")) { return Err("Adresse de téléchargement inattendue") }
+    let sig = v["assets"].as_array().and_then(|a| a.iter().find(|f| f["name"] == "Installer-Souffle.exe.sig")).and_then(|f| f["browser_download_url"].as_str()).ok_or(NON_SIGNEE)?.to_string(); if sig != format!("{url}.sig") { return Err(NON_SIGNEE) }
     let sha = f["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).filter(|d| d.len() == 64 && d.bytes().all(|c| c.is_ascii_hexdigit())).ok_or("GitHub ne donne pas l’empreinte du fichier")?.to_ascii_lowercase();
-    let taille = f["size"].as_u64().filter(|t| (100_000..60_000_000).contains(t)).ok_or("Taille de fichier inattendue")?; Ok(Some(Version { nom, url, sha, taille }))
+    let taille = f["size"].as_u64().filter(|t| (100_000..60_000_000).contains(t)).ok_or("Taille de fichier inattendue")?; Ok(Some(Version { nom, url, sha, taille, sig }))
 }
 #[cfg(windows)] pub use w::*;
 #[cfg(windows)] mod w {
@@ -45,8 +51,8 @@ pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static
     static MARQUE: Mutex<String> = Mutex::new(String::new());
     /// `tout`: asks for a full answer even if nothing changed.
     pub fn cherche(h: isize, m: u32, tout: bool) { std::thread::spawn(move || { let (u, e) = adresse(); let mut k = if tout { String::new() } else { MARQUE.lock().map(|k| k.clone()).unwrap_or_default() }; let vu = if k.is_empty() { String::new() } else { format!("If-None-Match: {k}\r\n") };
-        let r = lit_(&u, 400_000, &format!("Accept: application/vnd.github+json\r\nX-GitHub-Api-Version: 2022-11-28\r\n{vu}"), false, Some(&mut k)); if r.as_ref().is_some_and(|b| b.is_empty()) { return rend(h, m, Reponse::Pareil) } if let Ok(mut q) = MARQUE.lock() { *q = if r.is_some() { k } else { String::new() } } let r = r.ok_or("GitHub ne répond pas, ou aucune version n’est publiée").and_then(|b| lit(&b, env!("CARGO_PKG_VERSION"), e)); rend(h, m, Reponse::Cherche(r)) }); }
-    pub fn recoit(h: isize, m: u32, v: Version, d: std::path::PathBuf) { std::thread::spawn(move || { let r = (|| { let b = lit_web(&v.url, v.taille as usize, "").ok_or("Le téléchargement a échoué")?; if b.len() as u64 != v.taille || empreinte(&b) != v.sha { return Err("Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé") } std::fs::create_dir_all(&d).map_err(|_| "Le fichier n’a pas pu être écrit")?; let f = d.join("Installer-Souffle.exe"); std::fs::write(&f, b).map_err(|_| "Le fichier n’a pas pu être écrit")?; Ok(f) })(); rend(h, m, Reponse::Recu(r)) }); }
+        let r = lit_(&u, 400_000, &format!("Accept: application/vnd.github+json\r\nX-GitHub-Api-Version: 2022-11-28\r\n{vu}"), false, Some(&mut k)); if r.as_ref().is_some_and(|b| b.is_empty()) { return rend(h, m, Reponse::Pareil) } if let Ok(mut q) = MARQUE.lock() { *q = if r.is_some() { k } else { String::new() } } let r = r.ok_or("GitHub ne répond pas, ou aucune version n’est publiée").and_then(|b| lit(&b, env!("CARGO_PKG_VERSION"), e)).and_then(|v| match v { Some(v) if !signee(&v) => Err(NON_SIGNEE), v => Ok(v) }); if r.is_err() && let Ok(mut q) = MARQUE.lock() { q.clear() } rend(h, m, Reponse::Cherche(r)) }); }
+    pub fn recoit(h: isize, m: u32, v: Version, d: std::path::PathBuf) { std::thread::spawn(move || { let r = (|| { if !signee(&v) { return Err(NON_SIGNEE) } let b = lit_web(&v.url, v.taille as usize, "").ok_or("Le téléchargement a échoué")?; if b.len() as u64 != v.taille || empreinte(&b) != v.sha { return Err("Le fichier reçu ne correspond pas à l’empreinte : rien n’a été installé") } std::fs::create_dir_all(&d).map_err(|_| "Le fichier n’a pas pu être écrit")?; let f = d.join("Installer-Souffle.exe"); std::fs::write(&f, b).map_err(|_| "Le fichier n’a pas pu être écrit")?; Ok(f) })(); rend(h, m, Reponse::Recu(r)) }); }
     /// Reads the file again right before running it: it must not have changed in between.
     pub fn lance(f: &std::path::Path, v: &Version) -> bool {
         if !std::fs::read(f).is_ok_and(|b| empreinte(&b) == v.sha) { return false } let Some(d) = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_path_buf())) else { return false };
@@ -54,7 +60,9 @@ pub fn lit(b: &[u8], ici: &str, essai: bool) -> Result<Option<Version>, &'static
     }
 }
 #[cfg(test)] mod tests { use super::*;
-    fn j(tag: &str, url: &str, dig: &str) -> Vec<u8> { format!(r#"{{"tag_name":"{tag}","draft":false,"prerelease":false,"assets":[{{"name":"Installer-Souffle.exe","browser_download_url":"{url}","digest":{dig},"size":1500000}}]}}"#).into_bytes() }
+    fn j(tag: &str, url: &str, dig: &str) -> Vec<u8> { format!(r#"{{"tag_name":"{tag}","draft":false,"prerelease":false,"assets":[{{"name":"Installer-Souffle.exe","browser_download_url":"{url}","digest":{dig},"size":1500000}},{{"name":"Installer-Souffle.exe.sig","browser_download_url":"{url}.sig"}}]}}"#).into_bytes() }
+    #[test] fn keys() { let l: Vec<&str> = include_str!("signing-keys.txt").lines().collect(); assert!(!l.is_empty() && l.iter().all(|k| k.len() == 128 && k.bytes().all(|c| c.is_ascii_hexdigit()))) }
+    #[test] fn unsigned() { let d = format!("\"sha256:{}\"", "ab".repeat(32)); let b = String::from_utf8(j("v0.12.0", "https://github.com/Quageel-source/souffle/releases/download/v0.12.0/Installer-Souffle.exe", &d)).unwrap(); assert!(lit(b.as_bytes(), "0.11.0", false).is_ok()); assert_eq!(lit(b.replace("Souffle.exe.sig\",", "autre\",").as_bytes(), "0.11.0", false), Err(NON_SIGNEE)); assert_eq!(lit(b.replace("exe.sig\"}", "exe.faux\"}").as_bytes(), "0.11.0", false), Err(NON_SIGNEE)) }
     #[test] fn versions() {
         let d = format!("\"sha256:{}\"", "ab".repeat(32)); let u = "https://github.com/Quageel-source/souffle/releases/download/v0.12.0/Installer-Souffle.exe";
         assert_eq!(lit(&j("v0.12.0", u, &d), "0.11.0", false).unwrap().unwrap().nom, "0.12.0"); assert_eq!(lit(&j("v0.12.0", u, &d), "0.12.0", false), Ok(None)); assert_eq!(lit(&j("v0.9.0", u, &d), "0.11.0", false), Ok(None)); assert_eq!(lit(&j("v0.10.0", u, &d), "0.9.9", false).is_err(), true);

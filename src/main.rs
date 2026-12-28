@@ -6,6 +6,7 @@
 #[cfg_attr(not(windows), allow(dead_code))] mod colors;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "language.rs"] mod langue;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "links.rs"] mod lien;
+#[cfg(windows)] mod signature;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "lists.rs"] mod listes;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "update.rs"] mod maj;
 #[cfg_attr(not(windows), allow(dead_code))] mod pages;

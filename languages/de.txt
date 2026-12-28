@@ -874,3 +874,4 @@ Cette copie est illisible	Diese Kopie ist nicht lesbar
 Toutes ces pages sont déjà ouvertes	Alle diese Seiten sind bereits geöffnet
 1 page retrouvée dans une copie	1 Seite aus einer Kopie wiederhergestellt
 1 page retrouvée	1 Seite wiederhergestellt
+Cette version n’est pas signée par l’auteur de Souffle : elle est refusée	Diese Version ist nicht vom Souffle-Autor signiert: Sie wird abgelehnt

@@ -1,0 +1,18 @@
+[package]
+name = "signature-souffle"
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Signs the versions of Souffle with a key that never leaves the PC of its author"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62"
+features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Console"]
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+
+[workspace]
