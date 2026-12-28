@@ -931,3 +931,12 @@ Code de l’élément copié	Code des Elements kopiert
 Sélecteur copié	Selektor kopiert
 La page a refusé ce style	Die Seite hat diesen Stil abgelehnt
 Écris un style complet, par exemple color: red	Schreibe einen vollständigen Stil, zum Beispiel color: red
+Onglets en haut ou en bas	Tabs oben oder unten
+Sur une seule ligne qui défile, ou sur plusieurs	In einer einzigen scrollenden Zeile oder in mehreren
+Une ligne	Eine Zeile
+Plusieurs lignes	Mehrere Zeilen
+Onglets sur une ligne	Tabs in einer Zeile
+Onglets sur plusieurs lignes	Tabs in mehreren Zeilen
+Onglets précédents	Vorherige Tabs
+Onglets suivants	Nächste Tabs
+Un clic droit dessus la change aussi	Ein Rechtsklick darauf ändert sie auch

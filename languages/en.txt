@@ -930,3 +930,12 @@ Code de l’élément copié	Element code copied
 Sélecteur copié	Selector copied
 La page a refusé ce style	The page refused this style
 Écris un style complet, par exemple color: red	Write a complete style, for example color: red
+Onglets en haut ou en bas	Tabs at the top or bottom
+Sur une seule ligne qui défile, ou sur plusieurs	On a single scrolling line, or on several
+Une ligne	One line
+Plusieurs lignes	Several lines
+Onglets sur une ligne	Tabs on one line
+Onglets sur plusieurs lignes	Tabs on several lines
+Onglets précédents	Previous tabs
+Onglets suivants	Next tabs
+Un clic droit dessus la change aussi	A right click on it changes it too

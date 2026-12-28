@@ -930,3 +930,12 @@ Code de l’élément copié	Código do elemento copiado
 Sélecteur copié	Seletor copiado
 La page a refusé ce style	A página recusou este estilo
 Écris un style complet, par exemple color: red	Escreva um estilo completo, por exemplo color: red
+Onglets en haut ou en bas	Separadores em cima ou em baixo
+Sur une seule ligne qui défile, ou sur plusieurs	Numa só linha que desliza, ou em várias
+Une ligne	Uma linha
+Plusieurs lignes	Várias linhas
+Onglets sur une ligne	Separadores numa linha
+Onglets sur plusieurs lignes	Separadores em várias linhas
+Onglets précédents	Separadores anteriores
+Onglets suivants	Separadores seguintes
+Un clic droit dessus la change aussi	Um clique direito nele também a altera

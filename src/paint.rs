@@ -9,7 +9,8 @@ pub struct Image { pub w: usize, pub h: usize, pub px: Vec<u8> }
 pub enum D {
     Fond(Rect, u32), Rond(Rect, f32, u32), Relief { r: Rect, ray: f32, creux: bool, f: f32 },
     Trait { p: Vec<(f32, f32)>, l: f32, c: u32, flou: f32 }, Anneau { x: f32, y: f32, ray: f32, l: f32, part: f32, c: u32 },
-    Texte { r: Rect, s: String, f: Police, c: u32, a: Cote, lignes: bool }, Img { r: Rect, i: Rc<Image>, op: f32 }, Coupe(Option<Rect>), Decor { r: Rect, i: Rc<crate::paysage::Decor> },
+    Texte { r: Rect, s: String, f: Police, c: u32, a: Cote, lignes: bool }, Img { r: Rect, i: Rc<Image>, op: f32 }, Coupe(Option<Rect>), /// Fades into this color: from the left, the right, the top or the bottom.
+    Brume(Rect, u32, u8), Decor { r: Rect, i: Rc<crate::paysage::Decor> },
 }
 #[derive(Clone, Copy)] pub struct Teinte { pub bg: u32, pub lo: u32, pub hi: u32, pub tx: u32, pub mu: u32, pub ac: u32, pub a2: u32, pub ic: u32 }
 
@@ -28,6 +29,7 @@ impl<'a> Bande<'a> {
     pub fn coupe(&self) -> [i32; 4] { self.coupe }
     pub fn dessine(&mut self, d: &D, t: &Teinte) { let k = self.k; match d {
         D::Coupe(r) => { self.coupe = [self.x, self.y, self.x + self.w, self.y + self.h]; if let Some(r) = r { let c = [(r[0] * k) as i32, (r[1] * k) as i32, ((r[0] + r[2]) * k) as i32, ((r[1] + r[3]) * k) as i32]; self.coupe = [self.coupe[0].max(c[0]), self.coupe[1].max(c[1]), self.coupe[2].min(c[2]).max(self.coupe[0]), self.coupe[3].min(c[3]).max(self.coupe[1])] } }
+        D::Brume(r, c, s) => if let Some(b) = self.boite(r[0] * k, r[1] * k, r[2] * k, r[3] * k) { let (l, h) = ((r[2] * k).max(1.0), (r[3] * k).max(1.0)); let f = |v: f32| { let v = v.clamp(0.0, 1.0); v * v * (3.0 - 2.0 * v) }; for y in b[1]..b[3] { let v = (y as f32 + 0.5 - r[1] * k) / h; for (i, q) in self.ligne(y, b[0], b[2]).iter_mut().enumerate() { let u = ((b[0] + i as i32) as f32 + 0.5 - r[0] * k) / l; *q = mel(*q, *c, f(match s { 0 => 1.0 - u, 1 => u, 2 => 1.0 - v, _ => v })) } } }
         D::Fond(r, c) => if let Some(b) = self.boite(r[0] * k, r[1] * k, r[2] * k, r[3] * k) { for y in b[1]..b[3] { self.ligne(y, b[0], b[2]).fill(*c) } }
         D::Rond(r, ray, c) => self.rond(r, *ray, *c, 1.0),
         D::Relief { r, ray, creux, f } => self.relief(r, *ray, *creux, *f, t),

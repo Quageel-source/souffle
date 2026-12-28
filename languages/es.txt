@@ -930,3 +930,12 @@ Code de l’élément copié	Código del elemento copiado
 Sélecteur copié	Selector copiado
 La page a refusé ce style	La página ha rechazado este estilo
 Écris un style complet, par exemple color: red	Escribe un estilo completo, por ejemplo color: red
+Onglets en haut ou en bas	Pestañas arriba o abajo
+Sur une seule ligne qui défile, ou sur plusieurs	En una sola línea que se desplaza, o en varias
+Une ligne	Una línea
+Plusieurs lignes	Varias líneas
+Onglets sur une ligne	Pestañas en una línea
+Onglets sur plusieurs lignes	Pestañas en varias líneas
+Onglets précédents	Pestañas anteriores
+Onglets suivants	Pestañas siguientes
+Un clic droit dessus la change aussi	También se cambia con un clic derecho encima

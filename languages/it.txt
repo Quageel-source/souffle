@@ -930,3 +930,12 @@ Code de l’élément copié	Codice dell’elemento copiato
 Sélecteur copié	Selettore copiato
 La page a refusé ce style	La pagina ha rifiutato questo stile
 Écris un style complet, par exemple color: red	Scrivi uno stile completo, ad esempio color: red
+Onglets en haut ou en bas	Schede in alto o in basso
+Sur une seule ligne qui défile, ou sur plusieurs	Su una sola riga che scorre, o su più righe
+Une ligne	Una riga
+Plusieurs lignes	Più righe
+Onglets sur une ligne	Schede su una riga
+Onglets sur plusieurs lignes	Schede su più righe
+Onglets précédents	Schede precedenti
+Onglets suivants	Schede successive
+Un clic droit dessus la change aussi	Si cambia anche con un clic destro sopra
