@@ -37,6 +37,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **An address bar you can trust**: it always names the document on screen, never the one a page pretends to open. Invalid certificates are refused, with no way through.
 - **Signed updates**: each version carries a signature made with a key that never leaves its author's PC. Souffle refuses any update without it, even one published from a stolen GitHub account. The public key is in `src/signing-keys.txt`; a fork needs its own, made with `tools/signer`.
 - **Floating video**: Ctrl+Shift+Y takes a video out of its page, in a small window above the others. It can also happen by itself when you change page.
+- **Inspector** (F12): page elements with styles you can edit live, console, and network requests, including what Souffle blocked and why. It sits beside or below the page and listens to nothing while closed. Ctrl+Shift+C picks an element with the mouse. Edge's full tools stay one click away.
 - **Firewall**: ads, trackers, local network access and unusual ports are refused, site by site or in strict mode.
 - **Public blocking lists**: EasyList, EasyPrivacy and Liste FR, refreshed every four days. Ad networks, ad addresses and the frames they leave behind are all handled.
 - **Side by side**: two pages in the same window, with a handle to share the space.
@@ -67,6 +68,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 - Rules that inject scripts into pages or read their text are ignored, so ads served by the site itself, such as those inside YouTube videos, can remain.
 - Passwords are checked on your PC only: Souffle does not look them up in lists of leaked passwords.
 - Extensions share one button, or get their own once pinned, and open in a small window above it. Those that rely on side panels, on a click without a window, or on browser features WebView2 lacks may not work fully. Their own requests may not go through Souffle's firewall.
+- The inspector covers everyday needs. Step-by-step debugging and performance recording are left to Edge's tools, which open in their own window.
 - Translating uses a few hundred megabytes of memory while it runs, then gives them back.
 
 ## What leaves your PC

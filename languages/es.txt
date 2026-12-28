@@ -1,3 +1,8 @@
+{#} bloquées par Souffle	{} bloqueadas por Souffle
+Bloqué par Souffle : {}	Bloqueado por Souffle: {}
+{#} requêtes, {}	{} peticiones, {}
+1 requête, {}	1 petición, {}
+{#} o	{} B
 Certificat invalide, connexion refusée : {}	Certificado no válido, conexión rechazada: {}
 {} est en plein écran. Échap pour en sortir	{} está en pantalla completa. Esc para salir
 {} pages retrouvées dans une copie	{} páginas recuperadas de una copia
@@ -874,3 +879,54 @@ Toutes ces pages sont déjà ouvertes	Todas estas páginas ya están abiertas
 1 page retrouvée dans une copie	1 página recuperada de una copia
 1 page retrouvée	1 página recuperada
 Cette version n’est pas signée par l’auteur de Souffle : elle est refusée	Esta versión no está firmada por el autor de Souffle: se rechaza
+Inspecteur	Inspector
+Fermer l’inspecteur	Cerrar el inspector
+Outils complets d’Edge, dans leur fenêtre	Herramientas completas de Edge, en su ventana
+Placer à droite	Colocar a la derecha
+Placer en bas	Colocar abajo
+Désigner un élément dans la page	Señalar un elemento de la página
+Éléments	Elementos
+Console	Consola
+Bloqué	Bloqueado
+Tout	Todo
+Scripts	Scripts
+Styles	Estilos
+Cache	Caché
+Cette partie n’est pas disponible avec cette version du moteur. Les outils complets d’Edge restent accessibles.	Esta parte no está disponible con esta versión del motor. Las herramientas completas de Edge siguen accesibles.
+Ouvrir les outils d’Edge	Abrir las herramientas de Edge
+Écrire du JavaScript, puis Entrée	Escribe JavaScript y pulsa Intro
+N’écris ici que du code que tu comprends : il agit sur ce site avec ton compte. Personne d’honnête ne te demandera d’en coller.	Escribe aquí solo código que entiendas: actúa en este sitio con tu cuenta. Nadie honesto te pedirá que pegues nada.
+Les requêtes de la page apparaîtront ici. Recharge-la pour tout voir depuis le début.	Las peticiones de la página aparecerán aquí. Recárgala para verlo todo desde el principio.
+Aucune requête de ce genre	Ninguna petición de este tipo
+1 bloquée par Souffle	1 bloqueada por Souffle
+Bloqué par Souffle	Bloqueado por Souffle
+Revenir à la liste	Volver a la lista
+Voir la réponse	Ver la respuesta
+Échec	Error
+Méthode	Método
+Réponse	Respuesta
+Genre	Tipo
+Durée	Duración
+Poids	Tamaño
+Serveur	Servidor
+Adresse	Dirección
+Contenu	Contenido
+Vide, ou qui n’est pas du texte	Vacío, o no es texto
+En-têtes reçus	Cabeceras recibidas
+En-têtes envoyés	Cabeceras enviadas
+Annulée par la page	Cancelada por la página
+Lecture de la page…	Leyendo la página…
+Choisis un élément dans l’arbre, ou désigne-le dans la page avec la cible.	Elige un elemento en el árbol, o señálalo en la página con la diana.
+Supprimer de la page, jusqu’au prochain chargement	Quitar de la página, hasta que se recargue
+Copier le sélecteur	Copiar el selector
+Copier le code	Copiar el código
+Modifier le texte	Modificar el texto
+Modifier les attributs	Modificar los atributos
+Reçu des éléments parents	Heredado de los elementos superiores
+Style du navigateur	Estilo del navegador
+Ajouter un style	Añadir un estilo
+Message copié	Mensaje copiado
+Code de l’élément copié	Código del elemento copiado
+Sélecteur copié	Selector copiado
+La page a refusé ce style	La página ha rechazado este estilo
+Écris un style complet, par exemple color: red	Escribe un estilo completo, por ejemplo color: red

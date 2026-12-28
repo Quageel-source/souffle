@@ -1,3 +1,8 @@
+{#} bloquées par Souffle	{} blocked by Souffle
+Bloqué par Souffle : {}	Blocked by Souffle: {}
+{#} requêtes, {}	{} requests, {}
+1 requête, {}	1 request, {}
+{#} o	{} B
 Certificat invalide, connexion refusée : {}	Invalid certificate, connection refused: {}
 {} est en plein écran. Échap pour en sortir	{} is in full screen. Esc to leave
 {} pages retrouvées dans une copie	{} pages recovered from a copy
@@ -874,3 +879,54 @@ Toutes ces pages sont déjà ouvertes	All these pages are already open
 1 page retrouvée dans une copie	1 page recovered from a copy
 1 page retrouvée	1 page recovered
 Cette version n’est pas signée par l’auteur de Souffle : elle est refusée	This version is not signed by Souffle’s author: it is refused
+Inspecteur	Inspector
+Fermer l’inspecteur	Close the inspector
+Outils complets d’Edge, dans leur fenêtre	Edge’s full tools, in their own window
+Placer à droite	Move to the right
+Placer en bas	Move to the bottom
+Désigner un élément dans la page	Pick an element in the page
+Éléments	Elements
+Console	Console
+Bloqué	Blocked
+Tout	All
+Scripts	Scripts
+Styles	Styles
+Cache	Cache
+Cette partie n’est pas disponible avec cette version du moteur. Les outils complets d’Edge restent accessibles.	This part is not available with this version of the engine. Edge’s full tools are still there.
+Ouvrir les outils d’Edge	Open Edge’s tools
+Écrire du JavaScript, puis Entrée	Write JavaScript, then Enter
+N’écris ici que du code que tu comprends : il agit sur ce site avec ton compte. Personne d’honnête ne te demandera d’en coller.	Only write code you understand here: it acts on this site with your account. No honest person will ask you to paste any.
+Les requêtes de la page apparaîtront ici. Recharge-la pour tout voir depuis le début.	The page’s requests will appear here. Reload it to see everything from the start.
+Aucune requête de ce genre	No request of this kind
+1 bloquée par Souffle	1 blocked by Souffle
+Bloqué par Souffle	Blocked by Souffle
+Revenir à la liste	Back to the list
+Voir la réponse	Show the response
+Échec	Failed
+Méthode	Method
+Réponse	Response
+Genre	Type
+Durée	Time
+Poids	Size
+Serveur	Server
+Adresse	Address
+Contenu	Content
+Vide, ou qui n’est pas du texte	Empty, or not text
+En-têtes reçus	Headers received
+En-têtes envoyés	Headers sent
+Annulée par la page	Cancelled by the page
+Lecture de la page…	Reading the page…
+Choisis un élément dans l’arbre, ou désigne-le dans la page avec la cible.	Choose an element in the tree, or pick it in the page with the target.
+Supprimer de la page, jusqu’au prochain chargement	Remove from the page, until it is loaded again
+Copier le sélecteur	Copy the selector
+Copier le code	Copy the code
+Modifier le texte	Edit the text
+Modifier les attributs	Edit the attributes
+Reçu des éléments parents	Inherited from parent elements
+Style du navigateur	Browser style
+Ajouter un style	Add a style
+Message copié	Message copied
+Code de l’élément copié	Element code copied
+Sélecteur copié	Selector copied
+La page a refusé ce style	The page refused this style
+Écris un style complet, par exemple color: red	Write a complete style, for example color: red

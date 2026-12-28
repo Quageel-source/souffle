@@ -115,7 +115,7 @@ impl App {
         let fin = |n: &str| matches!(n, "inspectElement"); for (n, e) in moteur.iter().filter(|x| !fin(&x.0)) { if n == "-" { trait_(&mut v) } else { v.push(e.clone()) } } trait_(&mut v);
         let tra = if self.x.trad.as_ref().is_some_and(|t| t.tab == id) || self.x.traduites.contains_key(&id) { "Revenir au texte d’origine" } else { "Traduire la page" }; v.push(ent("traduire", tra, "", "langue"));
         if !edit && !media && c.lien.is_empty() && c.sel.is_empty() { v.push(ent("reader", "Mode lecture", "F8", "read")); v.push(ent("cote", if self.paire().is_some() { "Séparer les pages" } else { "Côte à côte" }, "Ctrl+Maj+E", "deux")); v.push(ent("find-open", "Rechercher dans la page", "Ctrl+F", "loupe")); v.push(ent("shot", "Capture d’écran de la page", "", "photo")); v.push(ent("save", "Enregistrer la page", "Ctrl+S", "save")); v.push(ent("print", "Imprimer", "Ctrl+P", "print")); v.push(ent("copy-url", "Copier l’adresse", "", "lien")) }
-        if edit { v.push(ent("mdp-generer", "Générer un mot de passe", "", "des")) } if let Some((_, e)) = moteur.iter().find(|x| fin(&x.0)) { trait_(&mut v); v.push(e.clone()) }
+        if edit { v.push(ent("mdp-generer", "Générer un mot de passe", "", "des")) } if let Some((_, e)) = moteur.iter().find(|x| fin(&x.0)) { trait_(&mut v); v.push(Ent { a: "clic-inspecte".into(), ..e.clone() }) }
         let mut p = POINT::default(); let _ = a.Location(&mut p); let Some(vh) = self.t(id).and_then(|t| t.vue.as_ref()).map(|v| v.h) else { return }; let _ = ClientToScreen(vh, &mut p); let _ = ScreenToClient(self.h, &mut p); let k = self.k(); self.ouvre_pan(Pan::Liste(v), p.x as f32 / k + 2.0, p.y as f32 / k + 2.0); self.x.e.clic = Some(c);
         // The page keeps the keyboard, and does not say when it is clicked again
         for b in [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON, VK_ESCAPE] { GetAsyncKeyState(b.0 as i32); } SetTimer(Some(self.h), 7, 30, None);
@@ -124,6 +124,7 @@ impl App {
     pub fn clic_guette(&mut self) { unsafe { if self.x.e.clic.is_none() { let _ = KillTimer(Some(self.h), 7); return } let bas = |b: VIRTUAL_KEY| GetAsyncKeyState(b.0 as i32) != 0; let presse = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].map(bas).contains(&true); let mut p = POINT::default(); let _ = GetCursorPos(&mut p); if bas(VK_ESCAPE) || presse && WindowFromPoint(p) != self.vol.h { self.ferme_pan() } } }
     pub fn clic_ordre(&mut self, o: &str, a: &str) { let Some(c) = self.x.e.clic.take() else { return }; match o {
         "clic" => if let Ok(n) = a.parse::<i32>() { unsafe { let _ = c.args.SetSelectedCommandId(n); } },
+        "clic-inspecte" => { let mut p = POINT::default(); unsafe { let _ = c.args.Location(&mut p); } drop(c); self.insp_ouvre(0, Some(super::inspecteur::But::Point(p.x, p.y))) }
         "clic-cherche" => { let u = self.st.set.search_url(&c.sel); let (f, p) = { let t = self.cur(); (t.fil, t.prive) }; self.ouvre(&u, Some(f), p, true); }
         _ => { let u = c.lien.clone(); let (f, p, act) = { let t = self.cur(); (t.fil, t.prive, t.id) }; match a { "prive" => { self.ouvre(&u, None, true, true); } "cote" if self.scene.trou[2] >= 520.0 && !self.plein => { let id = self.ajoute(&u, Some(f), p); self.x.deux = Some((act, id)); self.apres_cote() } "cote" => self.dire("La fenêtre est trop étroite pour deux pages"), _ => { self.ouvre(&u, Some(f), p, false); } } } } }
 }

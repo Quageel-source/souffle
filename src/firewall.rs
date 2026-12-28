@@ -7,7 +7,8 @@ use url::Url;
 pub struct Entree { pub t: u64, pub page: String, pub dest: String, pub why: &'static str, pub n: u32, pub grave: bool }
 #[derive(Default)]
 pub struct PareFeu { pub mode: String, pub pubs: bool, pub images: bool, pub permis: HashSet<String>, pub bloque: HashSet<String>, pub http_ok: HashSet<String>, pub quarantaine: HashSet<String>, /// Sites whose certificate is not valid: their padlock stays open.
-    pub faux: HashSet<String>, pub journal: VecDeque<Entree>, pages: HashMap<u64, Page>, vers: HashMap<u64, Url>, pub listes: Option<crate::listes::Listes> }
+    pub faux: HashSet<String>, pub journal: VecDeque<Entree>, pages: HashMap<u64, Page>, vers: HashMap<u64, Url>, pub listes: Option<crate::listes::Listes>, /// Page the inspector is watching, and why each of its addresses was refused.
+    pub suivi: Option<(u64, HashMap<String, &'static str>)> }
 struct Page { url: Url, refus: u32, fautes: u32, vides: Vec<String> }
 
 pub fn hote(u: &Url) -> String { u.host_str().unwrap_or("").trim_end_matches('.').to_ascii_lowercase() }
@@ -66,7 +67,7 @@ impl PareFeu {
             else if tiers && ip(&u).is_some() && !local(&u) { ("Adresse IP brute", true) }
             else if self.mode == "strict" && tiers { ("Site tiers (mode strict)", false) }
             else { return Ok(()) };
-        if matches!(g, IMAGE | CADRE) { if let Some(p) = self.pages.get_mut(&id).filter(|p| p.vides.len() < 200) { p.vides.push(u.to_string()) } } self.note(Some(id), &h, why, grave); Err(why)
+        if matches!(g, IMAGE | CADRE) { if let Some(p) = self.pages.get_mut(&id).filter(|p| p.vides.len() < 200) { p.vides.push(u.to_string()) } } if let Some(s) = self.suivi.as_mut().filter(|s| s.0 == id && s.1.len() < 3000) { let mut v = u.clone(); v.set_fragment(None); s.1.insert(v.into(), why); } self.note(Some(id), &h, why, grave); Err(why)
     }
     /// Three serious faults put the site in quarantine until Souffle closes.
     fn note(&mut self, id: Option<u64>, dest: &str, why: &'static str, grave: bool) {

@@ -3,7 +3,7 @@ use super::*; use crate::colors; use super::plus::{dir_trad, droit, Quoi, DROITS
 use crate::peint::{Cote::*, Police::*, *};
 
 #[derive(Clone, Debug)] pub struct Zone { pub r: Rect, pub a: String, pub id: u64, pub dit: String }
-#[derive(Default)] pub struct Scene { pub d: Vec<D>, pub z: Vec<Zone>, pub champ: Rect, pub champ_p: Rect, pub actif: Rect, pub couche: bool, pub trou: Rect, pub plateau: Rect, pub ram: Rect, pub haut: f32, pub phaut: f32, pub ancres: Vec<f32>, pub charge: Option<Rect> }
+#[derive(Default)] pub struct Scene { pub d: Vec<D>, pub z: Vec<Zone>, pub champ: Rect, pub champ_p: Rect, pub actif: Rect, pub couche: bool, pub trou: Rect, pub plateau: Rect, pub ram: Rect, pub haut: f32, pub phaut: f32, pub ancres: Vec<f32>, pub charge: Option<Rect>, pub insp: Rect, pub champ_i: Rect }
 #[derive(Clone)] pub enum Ic { N(&'static str), I(Rc<Image>), L(char), /// Swatch.
     C(u32) }
 #[derive(Clone)] pub struct Ent { pub a: String, pub t: String, pub m: String, pub ic: Ic }
@@ -34,27 +34,27 @@ impl P<'_> {
     /// Value animated towards `cible`; without an animation engine, the target itself.
     fn res<K: std::hash::Hash>(&self, k: K, cible: f32, depart: f32, raide: f32, r: Rect) -> (f32, f32) { self.ani.map_or((cible, 0.0), |a| a.borrow_mut().vers(crate::anime::cle(k), cible, depart, raide, r)) }
     /// Relief that sinks and rises smoothly; it swells a little under the mouse.
-    fn presse(&mut self, r: Rect, ray: f32, a: &str, on: bool, f: f32) { let c = if on || self.appui == a { -1.0 } else if self.sur == a { 1.55 } else { 1.0 }; let x = self.res(("b", a, r[0] as i32), c, c, 1.0, r).0; self.relief(r, ray, x < 0.0, f * x.abs().max(0.06)) }
+    pub fn presse(&mut self, r: Rect, ray: f32, a: &str, on: bool, f: f32) { let c = if on || self.appui == a { -1.0 } else if self.sur == a { 1.55 } else { 1.0 }; let x = self.res(("b", a, r[0] as i32), c, c, 1.0, r).0; self.relief(r, ray, x < 0.0, f * x.abs().max(0.06)) }
     /// Number of lines of a text at this width.
-    fn lignes(&self, s: &str, f: Police, l: f32) -> usize { let t = tr(s); let (mut n, mut li) = (1, String::new()); for m in t.split(' ') { let e = if li.is_empty() { m.to_string() } else { format!("{li} {m}") }; if (self.m)(&brut(&e), f) > l && !li.is_empty() { n += 1; li = m.into() } else { li = e } } n }
+    pub fn lignes(&self, s: &str, f: Police, l: f32) -> usize { let t = tr(s); let (mut n, mut li) = (1, String::new()); for m in t.split(' ') { let e = if li.is_empty() { m.to_string() } else { format!("{li} {m}") }; if (self.m)(&brut(&e), f) > l && !li.is_empty() { n += 1; li = m.into() } else { li = e } } n }
     /// Paragraph: returns the height used.
-    fn para(&mut self, x: f32, y: f32, l: f32, s: &str, f: Police, c: u32) -> f32 { let h = self.lignes(s, f, l - 2.0) as f32 * if f == Petit { 16.5 } else { 19.5 } + 3.0; self.s.d.push(D::Texte { r: [x, y, l, h], s: s.into(), f, c, a: G, lignes: true }); h }
+    pub fn para(&mut self, x: f32, y: f32, l: f32, s: &str, f: Police, c: u32) -> f32 { let h = self.lignes(s, f, l - 2.0) as f32 * if f == Petit { 16.5 } else { 19.5 } + 3.0; self.s.d.push(D::Texte { r: [x, y, l, h], s: s.into(), f, c, a: G, lignes: true }); h }
     /// Controls spread over several lines when width is short.
     fn rangees(&self, c: &[Ctl], l: f32) -> Vec<(usize, usize)> { let (mut v, mut i) = (vec![], 0); while i < c.len() { let mut k = i + 1; while k < c.len() && self.largeur(&c[i..=k]) <= l { k += 1 } v.push((i, k)); i = k } v }
-    fn txt(&mut self, r: Rect, s: impl Into<String>, f: Police, c: u32, a: Cote) { self.s.d.push(D::Texte { r, s: s.into(), f, c, a, lignes: false }) }
-    fn zone(&mut self, r: Rect, a: impl Into<String>, id: u64, dit: &str) { let r = match self.coupe { Some(c) => { let (x, y) = (r[0].max(c[0]), r[1].max(c[1])); let q = [x, y, (r[0] + r[2]).min(c[0] + c[2]) - x, (r[1] + r[3]).min(c[1] + c[3]) - y]; if q[2] <= 0.0 || q[3] <= 0.0 { return } q } None => r }; self.s.z.push(Zone { r, a: a.into(), id, dit: dit.into() }) }
-    fn couper(&mut self, r: Option<Rect>) { self.coupe = r; self.s.d.push(D::Coupe(r)) }
-    fn relief(&mut self, r: Rect, ray: f32, creux: bool, f: f32) { self.s.d.push(D::Relief { r, ray, creux, f }) }
-    fn ico(&mut self, k: &str, x: f32, y: f32, n: f32, c: u32) { let e = n / 24.0; for l in chemin(icone(k)) { self.s.d.push(D::Trait { p: l.iter().map(|p| (x + p.0 * e, y + p.1 * e)).collect(), l: (n / 11.0).max(1.3), c, flou: 0.0 }) } }
+    pub fn txt(&mut self, r: Rect, s: impl Into<String>, f: Police, c: u32, a: Cote) { self.s.d.push(D::Texte { r, s: s.into(), f, c, a, lignes: false }) }
+    pub fn zone(&mut self, r: Rect, a: impl Into<String>, id: u64, dit: &str) { let r = match self.coupe { Some(c) => { let (x, y) = (r[0].max(c[0]), r[1].max(c[1])); let q = [x, y, (r[0] + r[2]).min(c[0] + c[2]) - x, (r[1] + r[3]).min(c[1] + c[3]) - y]; if q[2] <= 0.0 || q[3] <= 0.0 { return } q } None => r }; self.s.z.push(Zone { r, a: a.into(), id, dit: dit.into() }) }
+    pub fn couper(&mut self, r: Option<Rect>) { self.coupe = r; self.s.d.push(D::Coupe(r)) }
+    pub fn relief(&mut self, r: Rect, ray: f32, creux: bool, f: f32) { self.s.d.push(D::Relief { r, ray, creux, f }) }
+    pub fn ico(&mut self, k: &str, x: f32, y: f32, n: f32, c: u32) { let e = n / 24.0; for l in chemin(icone(k)) { self.s.d.push(D::Trait { p: l.iter().map(|p| (x + p.0 * e, y + p.1 * e)).collect(), l: (n / 11.0).max(1.3), c, flou: 0.0 }) } }
     fn signe(&mut self, i: &Ic, cx: f32, cy: f32, n: f32, c: u32) { match i { Ic::C(v) => self.s.d.push(D::Rond([cx - n * 0.42, cy - n * 0.42, n * 0.84, n * 0.84], n, *v)), Ic::N(k) => self.ico(k, cx - n / 2.0, cy - n / 2.0, n, c), Ic::I(i) => { // Never more than a quarter beyond the size provided by the site
         let n = (n * 0.95).min((i.w as f32 * 1.25 / self.k).max(13.0)); if se_perd(i, self.t.bg) { let q = n + 7.0; self.s.d.push(D::Rond([cx - q / 2.0, cy - q / 2.0, q, q], q * 0.3, if self.t.bg & 255 < 128 { 0xdfe6ef } else { 0x39445a })) } self.s.d.push(D::Img { r: [cx - n / 2.0, cy - n / 2.0, n, n], i: i.clone(), op: 1.0 }) } Ic::L(l) => self.txt([cx - 14.0, cy - 12.0, 28.0, 24.0], l.to_string(), Fort, c, C) } }
     /// Raised button. `on`: pressed; `mort`: inactive.
-    fn bouton(&mut self, r: Rect, ic: &str, a: &str, dit: &str, on: bool, mort: bool) {
+    pub fn bouton(&mut self, r: Rect, ic: &str, a: &str, dit: &str, on: bool, mort: bool) {
         let sur = !mort && self.sur == a; let n = (r[2] * 0.52).min(20.0); if !mort { self.presse(r, r[2] * 0.42, a, on, (r[2] / 12.0).clamp(1.8, 3.2)) }
         let c = if mort { mele(self.t.bg, self.t.mu, 0.45) } else if on || sur { self.t.ac } else { self.t.ic }; self.ico(ic, r[0] + (r[2] - n) / 2.0, r[1] + (r[3] - n) / 2.0, n, c); if !mort { self.zone(r, a, 0, dit) }
     }
     /// Text button; returns its width.
-    fn puce(&mut self, x: f32, y: f32, t: &str, a: &str, on: bool) -> f32 { let l = (self.m)(t, Texte) + 26.0; let r = [x, y, l, 32.0]; let sur = self.sur == a; self.presse(r, 16.0, a, on, 2.2); self.txt(r, t, if on { Fort } else { Texte }, if on || sur { self.t.ac } else { self.t.tx }, C); self.zone(r, a, 0, ""); l }
+    pub fn puce(&mut self, x: f32, y: f32, t: &str, a: &str, on: bool) -> f32 { let l = (self.m)(t, Texte) + 26.0; let r = [x, y, l, 32.0]; let sur = self.sur == a; self.presse(r, 16.0, a, on, 2.2); self.txt(r, t, if on { Fort } else { Texte }, if on || sur { self.t.ac } else { self.t.tx }, C); self.zone(r, a, 0, ""); l }
     fn bascule(&mut self, x: f32, y: f32, a: &str, on: bool) { let r = [x, y, 50.0, 28.0]; self.relief(r, 14.0, true, 2.4); let (q, v) = self.res(("i", a), if on { 1.0 } else { 0.0 }, if on { 1.0 } else { 0.0 }, 1.2, r); let plein = q.clamp(0.0, 1.0); if plein > 0.02 { let c = mele(self.t.bg, self.t.ac, 0.42 * plein); self.s.d.push(D::Rond([x + 2.5, y + 2.5, 45.0, 23.0], 11.5, c)) } let e = (v.abs() * 0.5).min(7.0); let cx = x + 3.0 + 22.0 * q - e / 2.0; self.relief([cx, y + 3.0 + e * 0.15, 22.0 + e, 22.0 - e * 0.3], 11.0 - e * 0.15, false, 1.6); let cx = cx + e / 2.0; self.s.d.push(D::Rond([cx + 6.0, y + 9.0, 10.0, 10.0], 5.0, if on { self.t.ac } else { mele(self.t.bg, self.t.mu, 0.6) })); self.zone(r, a, 0, "") }
     fn largeur(&self, c: &[Ctl]) -> f32 { c.iter().map(|c| match c { Ctl::P(t, ..) => (self.m)(t, Texte) + 26.0, Ctl::A(t, ..) => (self.m)(t, Texte) + 50.0, Ctl::B(..) => 50.0, Ctl::C(..) => 26.0, Ctl::T(t) => (self.m)(t, Fort) + 2.0 }).sum::<f32>() + 10.0 * c.len().saturating_sub(1) as f32 }
     fn pose(&mut self, mut x: f32, cy: f32, c: &[Ctl]) { for c in c { x += match c { Ctl::P(t, a, on) => self.puce(x, cy - 16.0, t, a, *on), Ctl::B(a, on) => { self.bascule(x, cy - 14.0, a, *on); 50.0 }
@@ -101,7 +101,7 @@ pub fn palette_dite(q: &mut Palette, st: &Settings, k: f32, m: &dyn Fn(&str, Pol
     let v: Vec<u32> = if q.ton { colors::TONS.iter().map(|t| t.3).chain([0x8fd0ee, 0xe8d37a]).collect() } else { colors::ACCENTS.iter().step_by(3).map(|a| a.1).chain([0xe8a020, 0xe0457b, 0x2fa36b, 0x2f7fe0, 0x7a5cf0]).collect() }; let n = v.len(); let e_ = (l - 52.0 - 26.0) / (n - 1) as f32; for (i, v) in v.into_iter().enumerate() { let a = format!("prend\t#{v:06x}"); let q = [26.0 + i as f32 * e_, 316.0, 26.0, 26.0]; p.presse(q, 13.0, &a, v == c, 2.0); p.s.d.push(D::Rond([q[0] + 3.5, q[1] + 3.5, 19.0, 19.0], 10.0, v)); p.zone([q[0] - 2.0, q[1] - 2.0, 30.0, 30.0], a, 0, "") }
     boutons_dits(&mut p, l, 370.0, if e.clavier { e.foyer } else { "" }, "Choisir", "Annuler", t.ac); (p.s, l, 432.0)
 }
-fn mele(a: u32, b: u32, t: f32) -> u32 { let f = |s: u32| (((a >> s & 255) as f32 * (1.0 - t) + (b >> s & 255) as f32 * t) as u32) << s; f(16) | f(8) | f(0) }
+pub fn mele(a: u32, b: u32, t: f32) -> u32 { let f = |s: u32| (((a >> s & 255) as f32 * (1.0 - t) + (b >> s & 255) as f32 * t) as u32) << s; f(16) | f(8) | f(0) }
 pub enum Ctl { /// Mood: label, order, chosen, tint, accent.
     A(String, String, bool, u32, u32), P(String, String, bool), B(String, bool), C(u32, String, bool), T(String) }
 fn pu(t: &str, a: impl Into<String>, on: bool) -> Ctl { Ctl::P(t.into(), a.into(), on) }
@@ -119,7 +119,7 @@ impl App {
     fn outils(&self) -> Vec<&'static (&'static str, &'static str, &'static str, &'static str, bool)> { self.st.set.outils.iter().filter_map(|o| OUTILS.iter().find(|x| x.0 == o)).collect() }
     pub fn marges(&self) -> (f32, f32, f32, f32) { let s = &self.st.set; let (l, h) = (self.volet_x.get(), s.volet_h.clamp(60.0, (self.taille().1 * 0.36).max(60.0))); match (self.volet, s.volet.as_str()) { (false, _) => (0.0, 0.0, 0.0, 74.0), (_, "droite") => (0.0, 0.0, l, 74.0), (_, "haut") => (0.0, h, 0.0, 74.0), (_, "bas") => (0.0, 0.0, 0.0, 74.0 + h), _ => (l, 0.0, 0.0, 74.0) } }
     /// Sides where the page touches the edge of the window: left, top, right.
-    pub fn libres(&self) -> (bool, bool, bool) { let m = self.marges(); (m.0 == 0.0, m.1 == 0.0, m.2 == 0.0) }
+    pub fn libres(&self) -> (bool, bool, bool) { let m = self.marges(); (m.0 == 0.0, m.1 == 0.0, m.2 == 0.0 && (self.insp_la().is_none() || self.insp_bas(self.insp_large()))) }
     /// Panel width that leaves enough room for the page. Between pebbles and titles nothing is readable: it picks one.
     fn volet_cible(&self, l: f32) -> f32 { let v = self.st.set.volet_l.min(l - 470.0).min(l * 0.42); if v < 150.0 { 74.0 } else { v.clamp(176.0, 460.0) } }
     fn cur_ref(&self) -> &Onglet { &self.ong[self.i(self.act).unwrap_or(0)] }
@@ -128,11 +128,11 @@ impl App {
 
     pub fn scene(&self, l: f32, h: f32, m: &dyn Fn(&str, Police) -> f32) -> Scene {
         let t = teinte(&self.st.set); let mut p = P::new(t, m, &self.sur, &self.appui); p.k = self.k(); p.ani = Some(&self.ani); { let c = self.volet_cible(l); let v = if interne(&self.cur_ref().url) && !self.glisse && l * h * p.k * p.k < 5.0e6 { p.res("volet", c, c, 0.7, [0.0, 0.0, l, h]).0 } else { c }; self.volet_x.set(v) } let (il, it, ir, ib) = self.marges(); p.s.d.push(D::Fond([0.0, 0.0, l, h], t.bg));
-        let trou = [il, it, (l - il - ir).max(40.0), (h - it - ib).max(40.0)]; p.s.trou = trou; let place = self.st.set.volet.clone();
+        let trou = [il, it, (l - il - ir).max(40.0), (h - it - ib).max(40.0)]; let (trou, insp, bas) = self.insp_partage(trou); p.s.trou = trou; p.s.insp = insp; let place = self.st.set.volet.clone();
         if self.volet { match place.as_str() { "haut" => self.volet_h(&mut p, [0.0, 0.0, l, it]), "bas" => self.volet_h(&mut p, [0.0, h - ib, l, ib - 74.0]), "droite" => self.volet_v(&mut p, [l - ir, 0.0, ir, h]), _ => self.volet_v(&mut p, [0.0, 0.0, il, h]) } }
         let (dx, dl) = if self.volet && place == "gauche" { (il - 8.0, l - il + 8.0) } else if self.volet && place == "droite" { (0.0, l - ir + 8.0) } else { (0.0, l) }; self.dock(&mut p, [dx, h - 74.0, dl, 74.0]);
         { // The hollow extends beyond the window where nothing surrounds it: no rim and no corner on that side
-            let e = |b: bool| if b { 40.0 } else { 1.0 }; let (g, u, d) = self.libres(); let (g, u, d) = (e(g), e(u), e(d)); p.relief([trou[0] - g, trou[1] - u, trou[2] + g + d, trou[3] + u + 1.0], 25.0, true, 2.6) } let i = self.i(self.act).unwrap_or(0);
+            let e = |b: bool| if b { 40.0 } else { 1.0 }; let (g, u, d) = self.libres(); let (g, u, d) = (e(g), e(u), e(d)); p.relief([trou[0] - g, trou[1] - u, trou[2] + g + d, trou[3] + u + 1.0], 25.0, true, 2.6) } if insp[2] > 0.0 { self.insp_dessine(&mut p, insp, bas) } let i = self.i(self.act).unwrap_or(0);
         if let Some((a, _)) = self.paire() { let (g, _) = self.moities(trou); let x = g[0] + g[2]; let c = trou[1] + trou[3] / 2.0; p.s.d.push(D::Fond([x, trou[1], 12.0, trou[3]], t.bg)); let gauche = a == self.act; p.presse([x + 3.0, c - 26.0, 6.0, 52.0], 3.0, "ui:couture", false, 1.6); let q = if gauche { x + 1.0 } else { x + 9.5 }; p.s.d.push(D::Rond([q, c - 12.0, 1.8, 24.0], 0.9, t.ac)); p.zone([x, trou[1], 12.0, trou[3]], "ui:couture", 0, "") }
         if interne(&self.ong[i].url) { let c = [trou[0] + 2.0, trou[1] + 2.0, trou[2] - 4.0, trou[3] - 4.0]; p.couper(Some(c)); self.page(&mut p, c); p.couper(None);
             if p.s.haut > c[3] { let (a, b) = (c[3] / p.s.haut, self.defile / p.s.haut); p.s.d.push(D::Rond([c[0] + c[2] - 9.0, c[1] + 10.0 + b * (c[3] - 20.0), 4.0, a * (c[3] - 20.0)], 2.0, mele(t.bg, t.mu, 0.45))) } } self.ani.borrow_mut().range(); p.s

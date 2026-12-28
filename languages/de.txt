@@ -1,3 +1,8 @@
+{#} bloquées par Souffle	{} von Souffle blockiert
+Bloqué par Souffle : {}	Von Souffle blockiert: {}
+{#} requêtes, {}	{} Anfragen, {}
+1 requête, {}	1 Anfrage, {}
+{#} o	{} B
 Certificat invalide, connexion refusée : {}	Ungültiges Zertifikat, Verbindung abgelehnt: {}
 {} est en plein écran. Échap pour en sortir	{} ist im Vollbild. Esc zum Beenden
 {} pages retrouvées dans une copie	{} Seiten aus einer Kopie wiederhergestellt
@@ -875,3 +880,54 @@ Toutes ces pages sont déjà ouvertes	Alle diese Seiten sind bereits geöffnet
 1 page retrouvée dans une copie	1 Seite aus einer Kopie wiederhergestellt
 1 page retrouvée	1 Seite wiederhergestellt
 Cette version n’est pas signée par l’auteur de Souffle : elle est refusée	Diese Version ist nicht vom Souffle-Autor signiert: Sie wird abgelehnt
+Inspecteur	Inspektor
+Fermer l’inspecteur	Inspektor schließen
+Outils complets d’Edge, dans leur fenêtre	Vollständige Edge-Werkzeuge, in eigenem Fenster
+Placer à droite	Rechts anordnen
+Placer en bas	Unten anordnen
+Désigner un élément dans la page	Element auf der Seite auswählen
+Éléments	Elemente
+Console	Konsole
+Bloqué	Blockiert
+Tout	Alles
+Scripts	Skripte
+Styles	Stile
+Cache	Cache
+Cette partie n’est pas disponible avec cette version du moteur. Les outils complets d’Edge restent accessibles.	Dieser Teil ist mit dieser Version der Engine nicht verfügbar. Die vollständigen Edge-Werkzeuge bleiben erreichbar.
+Ouvrir les outils d’Edge	Edge-Werkzeuge öffnen
+Écrire du JavaScript, puis Entrée	JavaScript schreiben, dann Eingabe
+N’écris ici que du code que tu comprends : il agit sur ce site avec ton compte. Personne d’honnête ne te demandera d’en coller.	Schreibe hier nur Code, den du verstehst: Er handelt auf dieser Seite mit deinem Konto. Niemand Ehrliches bittet dich, welchen einzufügen.
+Les requêtes de la page apparaîtront ici. Recharge-la pour tout voir depuis le début.	Die Anfragen der Seite erscheinen hier. Lade sie neu, um alles von Anfang an zu sehen.
+Aucune requête de ce genre	Keine Anfrage dieser Art
+1 bloquée par Souffle	1 von Souffle blockiert
+Bloqué par Souffle	Von Souffle blockiert
+Revenir à la liste	Zurück zur Liste
+Voir la réponse	Antwort anzeigen
+Échec	Fehlgeschlagen
+Méthode	Methode
+Réponse	Antwort
+Genre	Typ
+Durée	Dauer
+Poids	Größe
+Serveur	Server
+Adresse	Adresse
+Contenu	Inhalt
+Vide, ou qui n’est pas du texte	Leer oder kein Text
+En-têtes reçus	Empfangene Header
+En-têtes envoyés	Gesendete Header
+Annulée par la page	Von der Seite abgebrochen
+Lecture de la page…	Seite wird gelesen…
+Choisis un élément dans l’arbre, ou désigne-le dans la page avec la cible.	Wähle ein Element im Baum oder zeige es auf der Seite mit dem Zielkreuz.
+Supprimer de la page, jusqu’au prochain chargement	Von der Seite entfernen, bis zum nächsten Laden
+Copier le sélecteur	Selektor kopieren
+Copier le code	Code kopieren
+Modifier le texte	Text bearbeiten
+Modifier les attributs	Attribute bearbeiten
+Reçu des éléments parents	Von übergeordneten Elementen geerbt
+Style du navigateur	Browser-Stil
+Ajouter un style	Stil hinzufügen
+Message copié	Meldung kopiert
+Code de l’élément copié	Code des Elements kopiert
+Sélecteur copié	Selektor kopiert
+La page a refusé ce style	Die Seite hat diesen Stil abgelehnt
+Écris un style complet, par exemple color: red	Schreibe einen vollständigen Stil, zum Beispiel color: red
