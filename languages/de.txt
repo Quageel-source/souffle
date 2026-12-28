@@ -801,3 +801,16 @@ Perso	Privat
 Affiché	Angezeigt
 1 page	1 Seite
 {} pages	{} Seiten
+Vidéo flottante	Schwebendes Video
+Vidéo flottante  Ctrl+Maj+Y	Schwebendes Video  Strg+Umschalt+Y
+Vidéo	Video
+Sortir la vidéo de la page, ou la remettre	Video aus der Seite lösen oder zurücksetzen
+Remettre la vidéo dans la page	Video in die Seite zurücksetzen
+La vidéo te suit	Das Video folgt dir
+Quand tu changes de page, une vidéo en cours avec du son passe dans une petite fenêtre	Beim Seitenwechsel wandert ein laufendes Video mit Ton in ein kleines Fenster
+Ouvre d’abord une page avec une vidéo	Öffne zuerst eine Seite mit einem Video
+Aucune vidéo en cours sur cette page	Kein Video auf dieser Seite
+Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Eingebettetes Video einer anderen Website: Öffne es auf seiner eigenen Seite
+Ce site ne permet pas la vidéo flottante	Diese Website erlaubt kein schwebendes Video
+Dans la barre	In der Leiste
+Retirer de la barre	Aus der Leiste entfernen

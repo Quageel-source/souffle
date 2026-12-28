@@ -800,3 +800,16 @@ Perso	Pessoal
 Affiché	Visível
 1 page	1 página
 {} pages	{} páginas
+Vidéo flottante	Vídeo flutuante
+Vidéo flottante  Ctrl+Maj+Y	Vídeo flutuante  Ctrl+Shift+Y
+Vidéo	Vídeo
+Sortir la vidéo de la page, ou la remettre	Tirar o vídeo da página ou voltar a pô-lo
+Remettre la vidéo dans la page	Voltar a pôr o vídeo na página
+La vidéo te suit	O vídeo acompanha-te
+Quand tu changes de page, une vidéo en cours avec du son passe dans une petite fenêtre	Ao mudar de página, um vídeo em curso com som passa para uma pequena janela
+Ouvre d’abord une page avec une vidéo	Abre primeiro uma página com um vídeo
+Aucune vidéo en cours sur cette page	Nenhum vídeo nesta página
+Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Vídeo incorporado de outro site: abre-o na sua própria página
+Ce site ne permet pas la vidéo flottante	Este site não permite o vídeo flutuante
+Dans la barre	Na barra
+Retirer de la barre	Retirar da barra

@@ -800,3 +800,16 @@ Perso	Personal
 Affiché	On screen
 1 page	1 page
 {} pages	{} pages
+Vidéo flottante	Floating video
+Vidéo flottante  Ctrl+Maj+Y	Floating video  Ctrl+Shift+Y
+Vidéo	Video
+Sortir la vidéo de la page, ou la remettre	Take the video out of the page, or put it back
+Remettre la vidéo dans la page	Put the video back in the page
+La vidéo te suit	The video follows you
+Quand tu changes de page, une vidéo en cours avec du son passe dans une petite fenêtre	When you change page, a video playing with sound moves to a small window
+Ouvre d’abord une page avec une vidéo	Open a page with a video first
+Aucune vidéo en cours sur cette page	No video on this page right now
+Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Video embedded from another site: open it in its own page
+Ce site ne permet pas la vidéo flottante	This site does not allow floating video
+Dans la barre	In the bar
+Retirer de la barre	Remove from the bar

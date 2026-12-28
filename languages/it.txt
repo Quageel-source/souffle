@@ -800,3 +800,16 @@ Perso	Personale
 Affiché	Mostrato
 1 page	1 pagina
 {} pages	{} pagine
+Vidéo flottante	Video mobile
+Vidéo flottante  Ctrl+Maj+Y	Video mobile  Ctrl+Maiusc+Y
+Vidéo	Video
+Sortir la vidéo de la page, ou la remettre	Porta il video fuori dalla pagina o rimettilo
+Remettre la vidéo dans la page	Rimetti il video nella pagina
+La vidéo te suit	Il video ti segue
+Quand tu changes de page, une vidéo en cours avec du son passe dans une petite fenêtre	Quando cambi pagina, un video in corso con audio passa in una piccola finestra
+Ouvre d’abord une page avec une vidéo	Apri prima una pagina con un video
+Aucune vidéo en cours sur cette page	Nessun video in questa pagina
+Vidéo intégrée d’un autre site : ouvre-la dans sa propre page	Video incorporato da un altro sito: aprilo nella sua pagina
+Ce site ne permet pas la vidéo flottante	Questo sito non consente il video mobile
+Dans la barre	Nella barra
+Retirer de la barre	Togli dalla barra
