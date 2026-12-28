@@ -50,7 +50,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Extensions**: added from the Chrome Web Store or Edge Add-ons with one button in the address bar, or from a file. The store's signature is checked, permissions are explained before anything is installed, and an update that wants more of them waits for your approval. Off by default.
 - **Right click**: translate the page, open a link beside it, search for the selected text, reading mode, screenshot and more. Translate a second time to get the original text back at once.
 - **Default browser**: Souffle can open the links and web documents of Windows.
-- **Memory**: pages you leave are frozen, then unloaded beyond the limit you choose. The visible page is asked to give memory back too when you switch to another program or minimize the window, unless it plays sound.
+- **Memory**: pages you leave are frozen, then unloaded beyond the limit you choose. A page gets all the memory it wants while it loads; once it is there and you are just reading, Souffle tidies up in two steps. The visible page is also asked to give memory back when you switch to another program or minimize the window, unless it plays sound.
 - **Import**: favorites with their folders, history and tabs from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
 - **Printing**: real preview, page selection, two-sided printing, PDF.
 - **Yours to arrange**: choose the panel's buttons and dial, compose the home page, pick one of ten landscapes for its background, one of twelve ready-made moods (or let the colors follow the seasons), or any color of your own with the built-in picker; the layout adapts to the window.
