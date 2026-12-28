@@ -1,3 +1,7 @@
+Certificat invalide, connexion refusée : {}	Certificado no válido, conexión rechazada: {}
+{} est en plein écran. Échap pour en sortir	{} está en pantalla completa. Esc para salir
+{} pages retrouvées dans une copie	{} páginas recuperadas de una copia
+{} pages retrouvées	{} páginas recuperadas
 Fermer {} pages en double ?	¿Cerrar {} páginas duplicadas?
 Fermer {} doublons	Cerrar {} duplicados
 Fermer {} pages ?	¿Cerrar {} páginas?
@@ -859,3 +863,13 @@ Grouper	Agrupar
 Mettre en veille	Suspender
 Envoyer dans	Enviar a
 Doublon	Duplicado
+Copies de tes onglets	Copias de tus pestañas
+Aucune, car tout s’efface en quittant	Ninguna, porque todo se borra al salir
+Gardées sur ce PC, pour retrouver tes pages en cas de problème	Guardadas en este PC, para recuperar tus páginas si algo falla
+Aucune copie	Ninguna copia
+Souffle en garde une à chaque lancement, puis toutes les deux heures si tes pages ont changé.	Souffle guarda una en cada inicio y luego cada dos horas si tus páginas han cambiado.
+Reprendre une copie rouvre les pages qui manquent. Rien n’est fermé.	Recuperar una copia abre las páginas que faltan. No se cierra nada.
+Cette copie est illisible	Esta copia no se puede leer
+Toutes ces pages sont déjà ouvertes	Todas estas páginas ya están abiertas
+1 page retrouvée dans une copie	1 página recuperada de una copia
+1 page retrouvée	1 página recuperada

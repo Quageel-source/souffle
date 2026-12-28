@@ -142,7 +142,13 @@ pub struct Store {
     pub marks: Vec<Bookmark>,
     pub hist: Vec<Visit>,
     hist_dirty: bool,
+    /// Digest of what each file holds, to write only what changes.
+    ecrits: std::cell::RefCell<HashMap<String, u64>>,
 }
+/// Files whose previous version is kept.
+const AVANT: [&str; 2] = ["reglages.json", "favoris.json"];
+/// Writes beside, waits until the disk really has it, then puts it in place: after a power cut, the file is either the old one or the new one.
+pub fn pose(f: &std::path::Path, b: &[u8]) -> bool { use std::io::Write; let mut n = f.as_os_str().to_owned(); n.push(".tmp"); let n = PathBuf::from(n); let ok = std::fs::File::create(&n).and_then(|mut x| { x.write_all(b)?; x.sync_all() }).is_ok(); ok && std::fs::rename(&n, f).is_ok() }
 pub fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -172,16 +178,16 @@ impl Store {
         let _ = std::fs::remove_file(s.dir.join("icones.json"));
         s
     }
+    /// Reads a file; if it is damaged, its previous version when there is one.
     pub fn read<T: serde::de::DeserializeOwned>(&self, f: &str) -> Option<T> {
-        serde_json::from_slice(&crate::sec::open(std::fs::read(self.dir.join(f)).ok()?)?).ok()
+        let lit = |f: &str| serde_json::from_slice(&crate::sec::open(std::fs::read(self.dir.join(f)).ok()?)?).ok();
+        lit(f).or_else(|| if AVANT.contains(&f) { lit(&format!("{f}.avant")) } else { None })
     }
+    /// Writes a file, unless its content has not changed since the last time.
     pub fn write<T: Serialize>(&self, f: &str, v: &T) {
-        // atomic write: never a half-written file
-        if let Ok(b) = serde_json::to_vec(v) {
-            let b = crate::sec::seal(b);
-            let tmp = self.dir.join(format!("{f}.tmp"));
-            if std::fs::write(&tmp, b).is_ok() { let _ = std::fs::rename(tmp, self.dir.join(f)); }
-        }
+        let Ok(b) = serde_json::to_vec(v) else { return }; let e = crate::listes::empreinte(&String::from_utf8_lossy(&b)); let c = self.dir.join(f); if self.ecrits.borrow().get(f) == Some(&e) && c.exists() { return }
+        if AVANT.contains(&f) && self.read::<serde_json::Value>(f).is_some() { let _ = std::fs::copy(&c, self.dir.join(format!("{f}.avant"))); }
+        if pose(&c, &crate::sec::seal(b)) { self.ecrits.borrow_mut().insert(f.into(), e); }
     }
     pub fn save_settings(&self) { self.write("reglages.json", &self.set) }
     pub fn save_marks(&self) { self.write("favoris.json", &self.marks) }

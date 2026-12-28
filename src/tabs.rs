@@ -12,7 +12,7 @@ impl App {
     fn tient(&self, t: &Onglet) -> bool { self.montree(t.id) || t.ep || t.garde || t.saisi || t.son == 1 || self.pip == Some(t.id) || self.imp.as_ref().is_some_and(|i| i.src == t.id) }
     /// Pages open several times in the same space.
     pub fn doublons(&self) -> Vec<u64> { if !self.st.set.doublons { return vec![] } let v: Vec<_> = self.ong.iter().filter(|t| !interne(&t.url)).map(|t| (t.id, format!("{} {} {}", t.esp, t.prive, t.url.trim_end_matches('#')), self.tient(t), t.date)).collect(); en_trop(&v) }
-    fn doublons_ferme(&mut self) { let l = self.doublons(); if l.is_empty() { return self.dire("Aucune page en double") } let n = l.len(); if !self.confirme(&format!("{}\n\nLa plus récente de chacune reste ouverte.", if n == 1 { "Fermer 1 page en double ?".to_string() } else { format!("Fermer {n} pages en double ?") })) { return } for i in l { self.ferme(i) } self.sale = true }
+    fn doublons_ferme(&mut self) { let l = self.doublons(); if l.is_empty() { return self.dire("Aucune page en double") } let n = l.len(); if !self.confirme(&format!("{}\n\nLa plus récente de chacune reste ouverte.", if n == 1 { "Fermer 1 page en double ?".to_string() } else { format!("Fermer {n} pages en double ?") })) { return } self.copie_avant(); for i in l { self.ferme(i) } self.sale = true }
     /// Pages not seen for as long as you chose: they leave the panel for a list. Pinned pages and groups you named do not move.
     pub fn oubli_tic(&mut self, n: u32) {
         let j = self.st.set.oubli_jours as u64; if j == 0 || n % 600 != 40 { return } let lim = store::now().saturating_sub(j * 86400); let l: Vec<u64> = self.ong.iter().filter(|t| t.date < lim && !t.prive && !t.ch && !interne(&t.url) && !self.tient(t) && self.groupes.get(&t.fil).is_none_or(|g| g.nom.is_empty())).map(|t| t.id).collect(); if l.is_empty() { return }
@@ -34,11 +34,11 @@ impl App {
     }
     pub fn rangement(&mut self, o: &str, a: &str) { let n = a.parse::<usize>().unwrap_or(usize::MAX); match o {
         "onglets" => if self.st.set.vue { self.coches.clear(); self.page_interne("neo://onglets") } else { self.dire("Active la vue d’ensemble dans Réglages, Onglets") },
-        "oubliees" => self.page_interne("neo://oubliees"), "doublons" => self.doublons_ferme(), "vue-tri" => { self.st.set.vue_tri = a.into(); self.st.save_settings(); self.defile = 0.0 }
+        "oubliees" => self.page_interne("neo://oubliees"), "copies" => { self.copies_liste(); self.page_interne("neo://copies") } "copie-reprendre" => self.copie_reprend(n as u64), "doublons" => self.doublons_ferme(), "vue-tri" => { self.st.set.vue_tri = a.into(); self.st.save_settings(); self.defile = 0.0 }
         "coche" => { let i = n as u64; if !self.coches.remove(&i) { self.coches.insert(i); } }
         // A whole section, or everything: ticks it, or unticks it if it already is
         "coche-tout" => { let l: Vec<u64> = if a == "tout" { self.listees().iter().map(|t| t.id).collect() } else { self.sections().get(n).map(|s| s.1.iter().map(|t| t.id).collect()).unwrap_or_default() }; if l.iter().all(|i| self.coches.contains(i)) { for i in &l { self.coches.remove(i); } } else { self.coches.extend(l) } } "coche-rien" => self.coches.clear(),
-        "vue-fermer" => { let l = self.choisies(); if l.is_empty() || l.len() > 1 && !self.confirme(&format!("Fermer {} pages ?", l.len())) { return } for i in l { self.ferme(i) } self.coches.clear() }
+        "vue-fermer" => { let l = self.choisies(); if l.is_empty() || l.len() > 1 && !self.confirme(&format!("Fermer {} pages ?", l.len())) { return } self.copie_avant(); for i in l { self.ferme(i) } self.coches.clear() }
         "vue-veille" => { let l = self.choisies(); let av = self.ong.iter().filter(|t| t.vue.is_some()).count(); for i in l { self.decharge(i) } let k = av - self.ong.iter().filter(|t| t.vue.is_some()).count(); self.coches.clear(); self.dire(&match k { 0 => "Ces pages sont déjà en veille".to_string(), 1 => "1 page déchargée".to_string(), k => format!("{k} pages déchargées") }) }
         "vue-grouper" => { let l = self.choisies(); if l.len() < 2 { return self.dire("Coche au moins deux pages") } let f = self.suivant; self.suivant += 1; let e = self.esp; for i in &l { if let Some(t) = self.t(*i) { t.fil = f; t.esp = e; t.ep = false } } self.coches.clear(); self.groupes.entry(f).or_default().ouvert = Some(false); self.invite(Inv::Groupe(f), "") }
         "vue-envoyer" => { if let Some(z) = self.zone_de("vue-envoyer", 0) { self.ancre = (z[0], z[1] + z[3] + 8.0) } self.esp_ordre("espaces", "coches:0") }

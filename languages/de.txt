@@ -1,3 +1,7 @@
+Certificat invalide, connexion refusée : {}	Ungültiges Zertifikat, Verbindung abgelehnt: {}
+{} est en plein écran. Échap pour en sortir	{} ist im Vollbild. Esc zum Beenden
+{} pages retrouvées dans une copie	{} Seiten aus einer Kopie wiederhergestellt
+{} pages retrouvées	{} Seiten wiederhergestellt
 Fermer {} pages en double ?	{} doppelte Seiten schließen?
 Fermer {} doublons	{} Duplikate schließen
 Fermer {} pages ?	{} Seiten schließen?
@@ -860,3 +864,13 @@ Grouper	Gruppieren
 Mettre en veille	Schlafen legen
 Envoyer dans	Senden an
 Doublon	Duplikat
+Copies de tes onglets	Kopien deiner Tabs
+Aucune, car tout s’efface en quittant	Keine, da beim Beenden alles gelöscht wird
+Gardées sur ce PC, pour retrouver tes pages en cas de problème	Auf diesem PC gespeichert, um deine Seiten bei Problemen wiederzufinden
+Aucune copie	Keine Kopien
+Souffle en garde une à chaque lancement, puis toutes les deux heures si tes pages ont changé.	Souffle legt bei jedem Start eine an, danach alle zwei Stunden, wenn sich deine Seiten geändert haben.
+Reprendre une copie rouvre les pages qui manquent. Rien n’est fermé.	Eine Kopie wiederherstellen öffnet die fehlenden Seiten. Nichts wird geschlossen.
+Cette copie est illisible	Diese Kopie ist nicht lesbar
+Toutes ces pages sont déjà ouvertes	Alle diese Seiten sind bereits geöffnet
+1 page retrouvée dans une copie	1 Seite aus einer Kopie wiederhergestellt
+1 page retrouvée	1 Seite wiederhergestellt

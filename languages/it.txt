@@ -1,3 +1,7 @@
+Certificat invalide, connexion refusée : {}	Certificato non valido, connessione rifiutata: {}
+{} est en plein écran. Échap pour en sortir	{} è a schermo intero. Esc per uscire
+{} pages retrouvées dans une copie	{} pagine ritrovate in una copia
+{} pages retrouvées	{} pagine ritrovate
 Fermer {} pages en double ?	Chiudere {} pagine doppie?
 Fermer {} pages ?	Chiudere {} pagine?
 Fermer {} doublons	Chiudi {} doppioni
@@ -859,3 +863,13 @@ Grouper	Raggruppa
 Mettre en veille	Sospendi
 Envoyer dans	Invia in
 Doublon	Doppione
+Copies de tes onglets	Copie delle tue schede
+Aucune, car tout s’efface en quittant	Nessuna, perché tutto viene cancellato all’uscita
+Gardées sur ce PC, pour retrouver tes pages en cas de problème	Conservate su questo PC, per ritrovare le pagine in caso di problemi
+Aucune copie	Nessuna copia
+Souffle en garde une à chaque lancement, puis toutes les deux heures si tes pages ont changé.	Souffle ne conserva una a ogni avvio, poi ogni due ore se le pagine sono cambiate.
+Reprendre une copie rouvre les pages qui manquent. Rien n’est fermé.	Ripristinare una copia riapre le pagine mancanti. Nulla viene chiuso.
+Cette copie est illisible	Questa copia è illeggibile
+Toutes ces pages sont déjà ouvertes	Tutte queste pagine sono già aperte
+1 page retrouvée dans une copie	1 pagina ritrovata in una copia
+1 page retrouvée	1 pagina ritrovata

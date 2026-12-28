@@ -6,7 +6,8 @@ use url::Url;
 #[derive(serde::Serialize)]
 pub struct Entree { pub t: u64, pub page: String, pub dest: String, pub why: &'static str, pub n: u32, pub grave: bool }
 #[derive(Default)]
-pub struct PareFeu { pub mode: String, pub pubs: bool, pub images: bool, pub permis: HashSet<String>, pub bloque: HashSet<String>, pub http_ok: HashSet<String>, pub quarantaine: HashSet<String>, pub journal: VecDeque<Entree>, pages: HashMap<u64, Page>, pub listes: Option<crate::listes::Listes> }
+pub struct PareFeu { pub mode: String, pub pubs: bool, pub images: bool, pub permis: HashSet<String>, pub bloque: HashSet<String>, pub http_ok: HashSet<String>, pub quarantaine: HashSet<String>, /// Sites whose certificate is not valid: their padlock stays open.
+    pub faux: HashSet<String>, pub journal: VecDeque<Entree>, pages: HashMap<u64, Page>, vers: HashMap<u64, Url>, pub listes: Option<crate::listes::Listes> }
 struct Page { url: Url, refus: u32, fautes: u32, vides: Vec<String> }
 
 pub fn hote(u: &Url) -> String { u.host_str().unwrap_or("").trim_end_matches('.').to_ascii_lowercase() }
@@ -29,15 +30,17 @@ pub fn site(u: &Url) -> String {
 
 impl PareFeu {
     pub fn regle(&mut self, s: &store::Settings) { self.mode = s.pare_feu.clone(); self.pubs = s.adblock; self.images = s.images; self.permis = s.allow.iter().cloned().collect(); self.bloque = s.block.iter().cloned().collect(); }
-    /// Page `id` starts loading `u`.
-    pub fn page(&mut self, id: u64, u: &str) { if let Ok(url) = Url::parse(u) { let f = self.pages.get(&id).filter(|p| site(&p.url) == site(&url)).map_or(0, |p| p.fautes); self.pages.insert(id, Page { url, refus: 0, fautes: f, vides: vec![] }); } }
+    /// Page `id` asks to go to `u`. Until the new document is really there, the old one is still alive: its requests go on being judged by its own address.
+    pub fn part(&mut self, id: u64, u: &Url) { let mut u = u.clone(); u.set_fragment(None); self.vers.insert(id, u); }
+    /// The document at `u` has replaced the previous one.
+    pub fn page(&mut self, id: u64, u: &str) { self.vers.remove(&id); if let Ok(url) = Url::parse(u) { let f = self.pages.get(&id).filter(|p| site(&p.url) == site(&url)).map_or(0, |p| p.fautes); self.pages.insert(id, Page { url, refus: 0, fautes: f, vides: vec![] }); } }
     /// Known ad network or tracker: the small built-in list, then the public lists and their exceptions.
     fn pub_(&self, page: &str, h: &str, u: &Url, tiers: bool, g: u16) -> bool { let l = self.listes.as_ref(); if tiers && adblock::blocked(h) { return l.is_none_or(|l| !l.excepte(page, u.as_str(), h, tiers, g)) } l.is_some_and(|l| l.refuse(page, u.as_str(), h, tiers, g)) }
     /// Addresses of images and frames refused since the last call.
     pub fn vides(&mut self, id: u64) -> Vec<String> { self.pages.get_mut(&id).map(|p| std::mem::take(&mut p.vides)).unwrap_or_default() }
     /// Lists that apply to the elements of this page, unless the user allowed the site.
     pub fn voile(&self, page: &str) -> Option<&crate::listes::Listes> { if self.pubs && !liste(&self.permis, page) { self.listes.as_ref() } else { None } }
-    pub fn oublie(&mut self, id: u64) { self.pages.remove(&id); }
+    pub fn oublie(&mut self, id: u64) { self.vers.remove(&id); self.pages.remove(&id); }
     pub fn refus(&self, id: u64) -> u32 { self.pages.get(&id).map_or(0, |p| p.refus) }
     /// Main navigation: only the user's choices and the quarantine count.
     pub fn navigue(&mut self, u: &Url) -> Result<(), &'static str> {
@@ -48,6 +51,8 @@ impl PareFeu {
     pub fn demande(&mut self, id: u64, u: &str, g: u16) -> Result<(), &'static str> {
         if !u.starts_with("http") && !u.starts_with("ws") { return Ok(()) }
         let Ok(u) = Url::parse(u) else { return Ok(()) }; let h = hote(&u);
+        // The document of the page itself: already judged by `navigue`
+        if g == CADRE && self.mode != "coupe" && self.vers.get(&id) == Some(&u) { return Ok(()) }
         let (tiers, public, hp) = match self.pages.get(&id) { Some(p) => (site(&p.url) != site(&u), !local(&p.url), hote(&p.url)), None => (false, true, String::new()) };
         let port = u.port_or_known_default().unwrap_or(0);
         let (why, grave) = if self.mode == "coupe" { ("Réseau coupé", false) }
@@ -84,6 +89,11 @@ mod essais {
         assert_eq!(p.demande(1, "http://[::1]/", SCRIPT), Err("Accès au réseau local"));
         assert_eq!(p.demande(1, "https://8.8.8.8/", SCRIPT), Err("Adresse IP brute"));
         assert_eq!(p.demande(1, "https://cdn.exemple.fr/a.js", SCRIPT), Err("Site en quarantaine")); assert_eq!(p.refus(1), 5);
+    }
+    #[test] fn pending() {
+        // A page that starts going to a local address, without ever arriving, gains no right over the local network
+        let mut p = pf(); let l = Url::parse("http://localhost:9/#x").unwrap(); p.part(1, &l); assert!(p.demande(1, "http://localhost:9/", CADRE).is_ok()); assert_eq!(p.demande(1, "http://192.168.1.1/", SCRIPT), Err("Accès au réseau local")); assert_eq!(p.demande(1, "http://localhost:9/a", SCRIPT), Err("Accès au réseau local"));
+        p.page(1, "http://localhost:9/"); assert!(p.demande(1, "http://127.0.0.1:9000/", SCRIPT).is_ok());
     }
     #[test] fn choix() {
         let mut p = pf(); p.permis.insert("google-analytics.com".into()); assert!(p.demande(1, "https://www.google-analytics.com/a.js", SCRIPT).is_ok());

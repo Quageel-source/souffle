@@ -1,3 +1,7 @@
+Certificat invalide, connexion refusée : {}	Invalid certificate, connection refused: {}
+{} est en plein écran. Échap pour en sortir	{} is in full screen. Esc to leave
+{} pages retrouvées dans une copie	{} pages recovered from a copy
+{} pages retrouvées	{} pages recovered
 Fermer {} pages en double ?	Close {} duplicate pages?
 Fermer {} doublons	Close {} duplicates
 Fermer {} pages ?	Close {} pages?
@@ -859,3 +863,13 @@ Grouper	Group
 Mettre en veille	Put to sleep
 Envoyer dans	Send to
 Doublon	Duplicate
+Copies de tes onglets	Copies of your tabs
+Aucune, car tout s’efface en quittant	None, since everything is erased on exit
+Gardées sur ce PC, pour retrouver tes pages en cas de problème	Kept on this PC, to get your pages back if something goes wrong
+Aucune copie	No copies
+Souffle en garde une à chaque lancement, puis toutes les deux heures si tes pages ont changé.	Souffle keeps one at each start, then every two hours if your pages changed.
+Reprendre une copie rouvre les pages qui manquent. Rien n’est fermé.	Restoring a copy opens the missing pages. Nothing is closed.
+Cette copie est illisible	This copy cannot be read
+Toutes ces pages sont déjà ouvertes	All these pages are already open
+1 page retrouvée dans une copie	1 page recovered from a copy
+1 page retrouvée	1 page recovered
