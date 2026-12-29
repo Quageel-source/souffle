@@ -985,6 +985,6 @@ Déplacer et étirer	Verschieben und dehnen
 Centrer en largeur	Horizontal zentrieren
 Centrer en hauteur	Vertikal zentrieren
 Un par un	Einzeln
-Se cachent sur les sites	Auf Websites ausgeblendet
+Se replient sur les sites	Auf Websites einklappen
 Passe la souris sur le bord fin pour les revoir	Fahr mit der Maus über den schmalen Rand, um sie wieder zu sehen
 Les onglets	Die Tabs

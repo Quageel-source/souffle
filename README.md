@@ -55,7 +55,8 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Memory**: pages you leave are frozen, then unloaded beyond the limit you choose. A page gets all the memory it wants while it loads; once it is there and you are just reading, Souffle tidies up in two steps. The visible page is also asked to give memory back when you switch to another program or minimize the window, unless it plays sound.
 - **Import**: favorites with their folders, history and tabs from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
 - **Printing**: real preview, page selection, two-sided printing, PDF.
-- **Out of the way**: on websites the tabs hide, and come back when the mouse touches their edge. The whole interface can do the same, or nothing at all.
+- **Out of the way**: on websites the whole interface folds into two thin edges, and comes back when the mouse touches them. You can also fold only the tabs, or nothing at all.
+- **Fits any size**: move and stretch the elements as you like; when the window shrinks, groups of buttons lay themselves out again and nothing overlaps.
 - **Yours to arrange**: unlock the interface with the padlock, then drag its elements anywhere over the page and stretch them by their corner; choose the panel's buttons and dial, compose the home page, pick one of ten landscapes for its background, one of twelve ready-made moods (or let the colors follow the seasons), or any color of your own with the built-in picker; the layout adapts to the window.
 - **Updates**: offered from the versions published here, checked by SHA-256 fingerprint, installed only if you accept.
 - **Languages**: English, French, Spanish, German, Italian and Portuguese.

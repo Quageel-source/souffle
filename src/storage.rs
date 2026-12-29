@@ -3,7 +3,8 @@ use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, path::PathBuf};
 
 /// Place of an element: shares of the free room (0 to 1), scale, and its own width and height when it has them.
-#[derive(Clone, Debug, Serialize, Deserialize)] pub struct Place { pub x: f32, pub y: f32, #[serde(default = "un")] pub s: f32, #[serde(default)] pub w: f32, #[serde(default)] pub h: f32 }
+#[derive(Clone, Debug, Serialize, Deserialize)] pub struct Place { pub x: f32, pub y: f32, #[serde(default = "un")] pub s: f32, #[serde(default)] pub w: f32, #[serde(default)] pub h: f32, /// Elements it was laid over on purpose.
+    #[serde(default)] pub sur: Vec<String> }
 fn un() -> f32 { 1.0 }
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(default)]
@@ -84,9 +85,9 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            dark: false, accent: "#3e547d".into(), ton: "brume".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 108.0, rangs: false, engine: "duckduckgo".into(), home: "neo://accueil".into(),
+            dark: false, accent: "#3e547d".into(), ton: "brume".into(), rev: 3, volet: "gauche".into(), volet_l: 236.0, volet_h: 108.0, rangs: false, engine: "duckduckgo".into(), home: "neo://accueil".into(),
             restore: true, adblock: true, scripts: true, live_max: 3, images: true, keep_history: true,
-            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), insp_cote: String::new(), maj_auto: true, video_auto: false, video_legere: false, pause: true, vides: "dessous".into(), blocs: Default::default(), blocs_seuls: false, cache: "onglets".into(), doublons: false, oubli_jours: 0, vue: false, vue_tri: "espace".into(), maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), ambiance: String::new(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
+            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), insp_cote: String::new(), maj_auto: true, video_auto: false, video_legere: false, pause: true, vides: "dessous".into(), blocs: Default::default(), blocs_seuls: false, cache: "tout".into(), doublons: false, oubli_jours: 0, vue: false, vue_tri: "espace".into(), maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), ambiance: String::new(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
         }
     }
 }
@@ -189,7 +190,7 @@ impl Store {
         if s.read::<serde_json::Value>("reglages.json").is_some_and(|v| v.get("rev").is_none()) && s.set.accent == "#c2571a" { s.set.accent = "#3e547d".into() }
         // Profile older than the first-run tour: already configured
         if s.read::<serde_json::Value>("reglages.json").is_some_and(|v| v.get("accueilli").is_none()) { s.set.accueilli = true }
-        if s.set.rev < 2 { s.set.rev = 2; if s.set.sleep_min == 5 { s.set.sleep_min = 2 } }
+        if s.set.rev < 2 { s.set.rev = 2; if s.set.sleep_min == 5 { s.set.sleep_min = 2 } } if s.set.rev < 3 { s.set.rev = 3; if s.set.cache == "onglets" { s.set.cache = "tout".into() } }
         s.marks = s.read("favoris.json").unwrap_or_default();
         s.hist = s.read("historique.json").unwrap_or_default();
         let _ = std::fs::remove_file(s.dir.join("icones.json"));

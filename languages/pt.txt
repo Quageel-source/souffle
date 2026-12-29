@@ -984,6 +984,6 @@ Déplacer et étirer	Mover e esticar
 Centrer en largeur	Centrar na largura
 Centrer en hauteur	Centrar na altura
 Un par un	Um a um
-Se cachent sur les sites	Escondem-se nos sites
+Se replient sur les sites	Recolhem-se nos sites
 Passe la souris sur le bord fin pour les revoir	Passa o rato pela margem fina para os voltar a ver
 Les onglets	Os separadores
