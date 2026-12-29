@@ -1,7 +1,9 @@
 //! Less work for the graphics card: lighter video on YouTube, and a page that stops moving while another program is in front.
 //! Both can be turned off in the settings; the page always comes back as it was.
 use super::*; use super::plus::cdp; use serde_json::json;
-const LEGERE: &str = include_str!("light-video.js");
+const LEGERE: &str = include_str!("light-video.js"); const CODEC: &str = include_str!("easy-codec.js");
+/// A small processor: four threads or fewer.
+pub fn petit() -> bool { std::thread::available_parallelism().is_ok_and(|n| n.get() <= 4) }
 const PAUSE: &str = include_str!("pause.js");
 const BORDS: &str = include_str!("edges.js");
 /// Every window above ours, from the closest: does one of them hide it whole? Windows that may let something through do not count.
@@ -34,12 +36,14 @@ impl App {
     pub fn bords_debut(&mut self, i: u64, u: &str) { self.x.bords_doute = None; self.x.bords_vus = None; if let Some(c) = self.x.bords_sites.get(&hote(u)).copied() { self.dessus(i, c[1]); if self.x.bords.insert(i, c) != Some(c) && i == self.act { self.sale = true } } }
     /// Lighter video: told to the pages already open; the others learn it when they are created.
     pub fn video_legere(&mut self) { let on = self.st.set.video_legere; let l: Vec<u64> = self.ong.iter().filter(|t| t.vue.is_some()).map(|t| t.id).collect(); for i in l { let Some(web) = self.web_de(i) else { continue }; self.legere_pose(i, &web); cdp(&web, "Runtime.evaluate", json!({ "expression": format!("{}window[Symbol.for('souffle.video')]?.({on})", if on { LEGERE } else { "" }) }), Box::new(|_| {})) } }
+    /// What the pages to come are told about video: formats this computer decodes well, and a lower quality when asked for.
+    fn video_dit_js(&self) -> String { let l = self.st.set.video_legere; format!("{}{}", if l || petit() { CODEC } else { "" }, if l { LEGERE } else { "" }) }
     /// Adds the script to the pages to come in this tab, or takes it away.
     pub fn legere_pose(&mut self, id: u64, web: &ICoreWebView2) { unsafe {
-        if let Some(n) = self.x.legeres.remove(&id) { let _ = web.RemoveScriptToExecuteOnDocumentCreated(&w(&n)); } if !self.st.set.video_legere { return }
-        let _ = web.AddScriptToExecuteOnDocumentCreated(&w(LEGERE), &AddScriptToExecuteOnDocumentCreatedCompletedHandler::create(Box::new(move |_, n| { envoie(Msg::Plus(plus::Ev::Legere(id, n))); Ok(()) })));
+        if let Some(n) = self.x.legeres.remove(&id) { let _ = web.RemoveScriptToExecuteOnDocumentCreated(&w(&n)); } let js = self.video_dit_js(); if js.is_empty() { return }
+        let _ = web.AddScriptToExecuteOnDocumentCreated(&w(&js), &AddScriptToExecuteOnDocumentCreatedCompletedHandler::create(Box::new(move |_, n| { envoie(Msg::Plus(plus::Ev::Legere(id, n))); Ok(()) })));
     } }
-    pub fn legere_notee(&mut self, id: u64, n: String) { if let Some(web) = self.web_de(id) { if self.st.set.video_legere { self.x.legeres.insert(id, n); } else { unsafe { let _ = web.RemoveScriptToExecuteOnDocumentCreated(&w(&n)); } } } }
+    pub fn legere_notee(&mut self, id: u64, n: String) { if let Some(web) = self.web_de(id) { if !self.video_dit_js().is_empty() { self.x.legeres.insert(id, n); } else { unsafe { let _ = web.RemoveScriptToExecuteOnDocumentCreated(&w(&n)); } } } }
     /// Another program is in front: what moves without end in the visible pages stops.
     pub fn fige(&mut self) {
         if !self.st.set.pause || self.x.insp.is_some() || self.x.fige { return } self.x.fige = true; let l: Vec<u64> = self.ong.iter().filter(|t| self.montree(t.id) && !t.ch && !interne(&t.url)).map(|t| t.id).collect();
