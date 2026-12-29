@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://github.com/Quageel-source/souffle/releases/latest/download/Installer-Souffle.exe"><b>Download for Windows</b></a> &nbsp;|&nbsp; <a href="https://github.com/Quageel-source/souffle/releases">All versions</a> &nbsp;|&nbsp; <a href="#what-it-does">Features</a> &nbsp;|&nbsp; <a href="#limits">Limits</a></p>
 
-<p align="center"><img src="docs/demo.gif" width="900" alt="The interface folds into thin edges and comes back at a touch; the padlock lets you move the address bar and turn the buttons into a row; everything fits again when the window shrinks"><br><sub>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></sub></p>
+<p align="center"><img src="docs/demo.gif" width="900" alt="The interface folds into thin edges and comes back at a touch, then takes five layouts in turn: Modern, Dock, Unusual, Wave and Rosette; everything fits again when the window shrinks"><br><sub>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></sub></p>
 
 Souffle is not a new engine. Web pages are shown by WebView2, the Chromium engine already present in Windows; everything around them (tabs, menus, settings, firewall, vault) is drawn and run by a single Rust program of under 3 MB. With no web page open, the engine is stopped and only the interface remains in memory.
 
