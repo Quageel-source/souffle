@@ -38,7 +38,9 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **An address bar you can trust**: it always names the document on screen, never the one a page pretends to open. Invalid certificates are refused, with no way through.
 - **Signed updates**: each version carries a signature made with a key that never leaves its author's PC. Souffle refuses any update without it, even one published from a stolen GitHub account. The public key is in `src/signing-keys.txt`; a fork needs its own, made with `tools/signer`.
 - **Floating video**: Ctrl+Shift+Y takes a video out of its page, in a small window above the others. It can also happen by itself when you change page.
-- **Inspector** (F12): page elements with styles you can edit live, console, and network requests, including what Souffle blocked and why. It sits beside or below the page and listens to nothing while closed. Ctrl+Shift+C picks an element with the mouse. Edge's full tools stay one click away.
+- **Lighter video**, if you turn it on: YouTube at 720p at most, lower in a small window. A quality you pick yourself is kept.
+- **Quiet in the background**: while another program is in front, endless animations and GIFs stop; when the window is hidden, the page is no longer drawn. Pages playing sound keep being drawn. It can be turned off.
+- **Inspector** (F12): page elements with styles you can edit live, console, and network requests, including what Souffle blocked and why, plus what the site stores on your PC (cookies, storage, databases), which you can erase item by item. A mobile view shows the page as on a phone or a tablet. It sits beside or below the page and listens to nothing while closed. Ctrl+Shift+C picks an element with the mouse. Edge's full tools stay one click away.
 - **Firewall**: ads, trackers, local network access and unusual ports are refused, site by site or in strict mode.
 - **Public blocking lists**: EasyList, EasyPrivacy and Liste FR, refreshed every four days. Ad networks, ad addresses and the frames they leave behind are all handled.
 - **Side by side**: two pages in the same window, with a handle to share the space.
