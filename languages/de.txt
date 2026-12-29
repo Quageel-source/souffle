@@ -982,3 +982,6 @@ Remettre en place	Zurücksetzen
 Disposition	Anordnung
 Le cadenas de la barre fait la même chose	Das Schloss in der Leiste macht dasselbe
 Déplacer et étirer	Verschieben und dehnen
+Centrer en largeur	Horizontal zentrieren
+Centrer en hauteur	Vertikal zentrieren
+Un par un	Einzeln

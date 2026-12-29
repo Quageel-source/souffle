@@ -981,3 +981,6 @@ Remettre en place	Put back in place
 Disposition	Layout
 Le cadenas de la barre fait la même chose	The padlock in the bar does the same
 Déplacer et étirer	Move and stretch
+Centrer en largeur	Center across
+Centrer en hauteur	Center down
+Un par un	One by one

@@ -6,7 +6,7 @@ pub type Rect = [f32; 4]; // x, y, width, height
 #[derive(Clone, Copy, PartialEq)] pub enum Cote { G, C, Dr }
 pub struct Image { pub w: usize, pub h: usize, pub px: Vec<u8> }
 /// One item to draw, in logical units.
-pub enum D {
+#[derive(Clone)] pub enum D {
     Fond(Rect, u32), Rond(Rect, f32, u32), Relief { r: Rect, ray: f32, creux: bool, f: f32 }, /// Floating shape: rounded like a pebble, with its shadow and its light laid on whatever is behind.
     Galbe { r: Rect, ray: f32, f: f32 }, /// Size of the texts that follow.
     Echelle(f32),
@@ -17,6 +17,16 @@ pub enum D {
 #[derive(Clone, Copy)] pub struct Teinte { pub bg: u32, pub lo: u32, pub hi: u32, pub tx: u32, pub mu: u32, pub ac: u32, pub a2: u32, pub ic: u32 }
 
 impl D {
+    /// Room it takes, shadows included.
+    pub fn etendue(&self) -> Option<Rect> { Some(match self { D::Galbe { r, f, .. } => { let e = f * 3.4 + 2.0; [r[0] - e, r[1] - e, r[2] + 2.0 * e, r[3] + 2.0 * e] } D::Relief { r, creux, f, .. } => { let e = if *creux { 1.0 } else { f * 3.7 + 2.0 }; [r[0] - e, r[1] - e, r[2] + 2.0 * e, r[3] + 2.0 * e] }
+        D::Fond(r, _) | D::Rond(r, ..) | D::Img { r, .. } | D::Decor { r, .. } => *r, D::Anneau { x, y, ray, l, .. } => { let e = ray + l; [x - e, y - e, 2.0 * e, 2.0 * e] } _ => return None }) }
+    /// What it shows, wherever it is: two elements with the same mark have the same image.
+    pub fn empreinte(&self, h: &mut impl std::hash::Hasher, o: (f32, f32)) {
+        let q = |h: &mut dyn std::hash::Hasher, v: f32| h.write_i32((v * 32.0).round() as i32); fn place(h: &mut dyn std::hash::Hasher, r: &Rect, o: (f32, f32)) { for v in [r[0] - o.0, r[1] - o.1, r[2], r[3]] { h.write_i32((v * 32.0).round() as i32) } }
+        match self { D::Fond(r, c) => { h.write_u8(1); place(h, r, o); h.write_u32(*c) } D::Rond(r, a, c) => { h.write_u8(2); place(h, r, o); q(h, *a); h.write_u32(*c) } D::Relief { r, ray, creux, f } => { h.write_u8(3 + *creux as u8); place(h, r, o); q(h, *ray); q(h, *f) } D::Galbe { r, ray, f } => { h.write_u8(5); place(h, r, o); q(h, *ray); q(h, *f) }
+            D::Trait { p, l, c, flou } => { h.write_u8(6); for p in p { q(h, p.0 - o.0); q(h, p.1 - o.1) } q(h, *l); h.write_u32(*c); q(h, *flou) } D::Anneau { x, y, ray, l, part, c } => { h.write_u8(7); for v in [x - o.0, y - o.1, *ray, *l, part * 40.0] { q(h, v) } h.write_u32(*c) }
+            D::Texte { r, s, f, c, .. } => { h.write_u8(8); place(h, r, o); h.write(s.as_bytes()); h.write_u8(*f as u8); h.write_u32(*c) } D::Img { r, i, op } => { h.write_u8(9); place(h, r, o); h.write_usize(Rc::as_ptr(i) as usize); q(h, *op) } D::Coupe(r) => { h.write_u8(10); if let Some(r) = r { place(h, r, o) } } D::Brume(r, c, n) => { h.write_u8(11); place(h, r, o); h.write_u32(*c); h.write_u8(*n) } D::Decor { r, .. } => { h.write_u8(12); place(h, r, o) } D::Echelle(v) => { h.write_u8(13); q(h, *v) } }
+    }
     /// Moves and scales a drawing: `f` gives the new place of a rectangle, `s` is the scale.
     pub fn place(&mut self, f: &dyn Fn(Rect) -> Rect, s: f32) { match self {
         D::Fond(r, _) | D::Coupe(Some(r)) | D::Brume(r, ..) | D::Img { r, .. } | D::Texte { r, .. } | D::Decor { r, .. } => *r = f(*r),

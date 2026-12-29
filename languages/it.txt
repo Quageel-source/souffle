@@ -981,3 +981,6 @@ Remettre en place	Rimetti a posto
 Disposition	Disposizione
 Le cadenas de la barre fait la même chose	Il lucchetto nella barra fa lo stesso
 Déplacer et étirer	Sposta e allunga
+Centrer en largeur	Centra in larghezza
+Centrer en hauteur	Centra in altezza
+Un par un	Uno per uno

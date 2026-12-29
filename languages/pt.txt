@@ -981,3 +981,6 @@ Remettre en place	Repor no lugar
 Disposition	Disposição
 Le cadenas de la barre fait la même chose	O cadeado da barra faz o mesmo
 Déplacer et étirer	Mover e esticar
+Centrer en largeur	Centrar na largura
+Centrer en hauteur	Centrar na altura
+Un par un	Um a um
