@@ -987,3 +987,11 @@ Un par un	Uno per uno
 Se replient sur les sites	Si ripiegano sui siti
 Passe la souris sur le bord fin pour les revoir	Passa il mouse sul bordo sottile per rivederli
 Les onglets	Le schede
+Style de disposition	Stile della disposizione
+Chacun s’adapte à la taille de la fenêtre	Ognuno si adatta alla dimensione della finestra
+Classique	Classico
+Moderne	Moderno
+Dock	Dock
+Atypique	Insolito
+Vague	Onda
+Rosace	Rosone

@@ -987,3 +987,11 @@ Un par un	Um a um
 Se replient sur les sites	Recolhem-se nos sites
 Passe la souris sur le bord fin pour les revoir	Passa o rato pela margem fina para os voltar a ver
 Les onglets	Os separadores
+Style de disposition	Estilo de disposição
+Chacun s’adapte à la taille de la fenêtre	Cada um se adapta ao tamanho da janela
+Classique	Clássico
+Moderne	Moderno
+Dock	Dock
+Atypique	Atípico
+Vague	Onda
+Rosace	Rosácea

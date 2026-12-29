@@ -27,7 +27,7 @@ fn croise(a: Rect, b: Rect) -> bool { a[0] < b[0] + b[2] && b[0] < a[0] + a[2] &
 /// Two elements cover each other, or as good as touch.
 fn couvre(a: Rect, b: Rect) -> bool { croise([a[0] - 1.5, a[1] - 1.5, a[2] + 3.0, a[3] + 3.0], [b[0] - 1.5, b[1] - 1.5, b[2] + 3.0, b[3] + 3.0]) }
 /// Side of the window an element folds into, or 4 when it stands too far from all of them.
-fn cote(r: Rect, l: f32, h: f32) -> (usize, usize) { let (i, d) = [r[0], r[1], l - r[0] - r[2], h - r[1] - r[3]].into_iter().enumerate().min_by(|a, b| a.1.total_cmp(&b.1)).unwrap(); (i, if d > 40.0 { 4 } else { i }) }
+fn cote(r: Rect, l: f32, h: f32, loin: f32) -> (usize, usize) { let (i, d) = [r[0], r[1], l - r[0] - r[2], h - r[1] - r[3]].into_iter().enumerate().min_by(|a, b| a.1.total_cmp(&b.1)).unwrap(); (i, if d > loin { 4 } else { i }) }
 fn cadre(n: usize, c: usize, t: f32) -> (f32, f32) { let pas = t + ECART; (c as f32 * pas - ECART, n.div_ceil(c) as f32 * pas - ECART) }
 /// Finds room for an element: the shape and the place that change the least, clear of everything already there.
 fn loge(formes: &[Forme], (fx, fy): (f32, f32), (l, h): (f32, f32), pris: &[Rect]) -> (usize, Rect) {
@@ -47,7 +47,8 @@ impl App {
     pub fn a_part(&self, nom: &str) -> bool { self.st.set.blocs.contains_key(nom) || self.st.set.blocs_seuls && GROUPES.contains(&nom) }
     /// Where an element folds: with the panel or the bar it belongs to, or into the closest side once it has been moved.
     fn repli(&self, nom: &str, r: Rect) -> (usize, usize) {
-        if self.st.set.blocs.contains_key(nom) { let (l, h) = self.taille(); return cote(r, l, h) }
+        let d = self.st.set.disposition.as_str(); if d == "rosace" && (nom == "cadran" || nom.starts_with("b:") && r[1] > 60.0 && r[0] > 140.0) { return (2, 2) } if d == "dock" && r[1] > 60.0 || d == "vague" && nom.starts_with("b:") && r[1] > 60.0 { return (3, 3) }
+        if self.st.set.blocs.contains_key(nom) { let (l, h) = self.taille(); return cote(r, l, h, 40.0) }
         let i = if matches!(nom, "nav" | "actions" | "adresse") || !self.volet { 3 } else { match self.st.set.volet.as_str() { "haut" => 1, "droite" => 2, "bas" => 3, _ => 0 } }; (i, i)
     }
     fn tenu(&self, nom: &str) -> bool { self.bloc_tire.as_ref().is_some_and(|t| t.nom == nom) }
@@ -104,9 +105,10 @@ impl App {
     /// Five times a second while something is shown: is the mouse still there?
     pub fn eveil_tic(&mut self) {
         let k = self.k(); let mut p = POINT::default(); unsafe { let _ = GetCursorPos(&mut p); let _ = ScreenToClient(self.h, &mut p); } let (x, y) = (p.x as f32 / k, p.y as f32 / k); let tenu = self.pan.is_some() || self.tire.is_some() || self.glisse || self.agence; let mut v = std::mem::take(&mut self.eveil); let n = v.len();
-        // What folded together stays together
-        let la: Vec<(String, usize, bool)> = self.scene.places.iter().filter(|o| v.iter().any(|e| e.0 == o.nom)).map(|o| (o.nom.clone(), self.repli(&o.nom, o.r).1, croise(o.r, [x - 26.0, y - 26.0, 52.0, 52.0]))).collect();
-        v.retain_mut(|(nom, t)| { let ici = la.iter().find(|o| o.0 == *nom).is_some_and(|o| o.2 || o.1 < 4 && la.iter().any(|a| a.1 == o.1 && a.2)); *t = if (tenu || ici) && *t >= 0 { 0 } else { *t + 1 }; *t < 4 }); let change = v.len() != n; self.eveil = v; if self.eveil.is_empty() { unsafe { let _ = KillTimer(Some(self.h), 10); } } if change { self.refait(None) }
+        // What folded together stays together, gaps included
+        let souris = [x - 26.0, y - 26.0, 52.0, 52.0]; let ensemble: Vec<Option<Rect>> = (0..4).map(|i| union(self.scene.places.iter().filter(|o| v.iter().any(|e| e.0 == o.nom) && self.repli(&o.nom, o.r).1 == i).map(|o| o.r))).collect();
+        let la: Vec<(String, usize, bool)> = self.scene.places.iter().filter(|o| v.iter().any(|e| e.0 == o.nom)).map(|o| (o.nom.clone(), self.repli(&o.nom, o.r).1, croise(o.r, souris))).collect();
+        v.retain_mut(|(nom, t)| { let ici = la.iter().find(|o| o.0 == *nom).is_some_and(|o| o.2 || ensemble.get(o.1).copied().flatten().is_some_and(|r| croise(r, souris))); *t = if (tenu || ici) && *t >= 0 { 0 } else { *t + 1 }; *t < 4 }); let change = v.len() != n; self.eveil = v; if self.eveil.is_empty() { unsafe { let _ = KillTimer(Some(self.h), 10); } } if change { self.refait(None) }
     }
     /// One thin edge for each side of the window, however many elements are folded there.
     pub fn bords_pose(&self, p: &mut P) {
@@ -133,11 +135,18 @@ impl App {
         p.galbe(r, 24.0, 6.0); p.zone(r, "ui:rien", 0, ""); p.txt([x0 + 18.0, y0 + 10.0, w_ - 36.0, 26.0], dit, Texte, t.mu, C); for (n, g) in rangs.iter().enumerate() { let tot: f32 = g.iter().map(|i| puce_l(p, puces[*i].0) + 8.0).sum::<f32>() - 8.0; let mut x = x0 + (w_ - tot) / 2.0; for i in g { let q = puces[*i]; x += p.puce(x, y0 + 42.0 + n as f32 * 42.0, q.0, q.1, q.2) + 8.0 } } self.nappe(p, "_aide", m, r, 1.0); let haut = std::mem::take(&mut p.s.z_haut); p.s.z.extend(haut)
     }
     pub fn agence_bascule(&mut self) { self.agence ^= true; self.bloc_tire = None; self.bloc_choisi.clear(); self.ferme_pan(); self.ferme_champ(); if !self.agence { self.st.save_settings() } self.sale = true; self.refait(None); self.place() }
-    pub fn blocs_remet(&mut self) { self.st.set.blocs.clear(); self.st.set.blocs_seuls = false; self.bloc_choisi.clear(); self.st.save_settings(); self.montre_act = true; self.sale = true; self.refait(None); self.place() }
+    /// Ready-made layout: worked out again when the window or the buttons change.
+    pub fn dispose(&mut self) {
+        let d = self.st.set.disposition.clone(); if d.is_empty() { return } let o = self.cur_ref(); let (l, h) = self.taille(); let web = !super::interne(&o.url); let s = |v: &str| v.replace('\t', "-"); let mut nav = vec![]; if self.st.set.blocs_seuls { if o.bk { nav.push(s("back")) } if o.fw { nav.push(s("fwd")) } } else if o.bk || o.fw { nav.extend([s("back"), s("fwd")]) } nav.push(s("reload"));
+        let mut actions = vec![]; if web && o.url.starts_with("http") { actions.push(s("reader")) } if !o.prive { actions.push(s("ui:ext")) } actions.extend([s("shield"), s("agencer"), s("ui:menu")]); let b = super::dispositions::Boutons { outils: self.outils_noms(), nav, actions };
+        let cle = format!("{d} {l} {h} {:?} {:?} {:?}", b.outils, b.nav, b.actions); if self.x.dispo_vue == cle { return } self.x.dispo_vue = cle; self.st.set.blocs = super::dispositions::places(&d, l, h, &b);
+    }
+    pub fn dispose_choisit(&mut self, d: &str) { let Some(q) = super::dispositions::DISPOSITIONS.iter().find(|q| q.0 == d) else { return self.blocs_remet() }; let s = &mut self.st.set; s.blocs.clear(); s.blocs_seuls = super::dispositions::seuls(d); s.disposition = d.into(); s.volet = q.2.into(); s.rangs = false; self.volet = true; self.pdef = 0.0; self.x.dispo_vue.clear(); self.bloc_choisi.clear(); self.st.save_settings(); self.montre_act = true; self.sale = true; self.refait(None); self.place() }
+    pub fn blocs_remet(&mut self) { self.st.set.disposition.clear(); self.st.set.blocs.clear(); self.st.set.blocs_seuls = false; self.bloc_choisi.clear(); self.st.save_settings(); self.montre_act = true; self.sale = true; self.refait(None); self.place() }
     /// Takes the groups of buttons apart, each button staying where it is, or puts them together again.
-    pub fn blocs_seuls(&mut self) { let on = !self.st.set.blocs_seuls; let (l, h) = self.taille(); let v: Vec<(String, Rect, f32)> = self.scene.boutons.clone(); let b = &mut self.st.set.blocs; b.retain(|n, _| !n.starts_with("b:") && !GROUPES.contains(&n.as_str())); if on { for (n, r, s) in v { b.insert(n, Place { x: part(r[0], l - r[2]), y: part(r[1], h - r[3]), s, w: 0.0, h: 0.0, sur: vec![] }); } } self.st.set.blocs_seuls = on; self.bloc_choisi.clear(); self.st.save_settings(); self.refait(None) }
+    pub fn blocs_seuls(&mut self) { self.st.set.disposition.clear(); let on = !self.st.set.blocs_seuls; let (l, h) = self.taille(); let v: Vec<(String, Rect, f32)> = self.scene.boutons.clone(); let b = &mut self.st.set.blocs; b.retain(|n, _| !n.starts_with("b:") && !GROUPES.contains(&n.as_str())); if on { for (n, r, s) in v { b.insert(n, Place { x: part(r[0], l - r[2]), y: part(r[1], h - r[3]), s, w: 0.0, h: 0.0, sur: vec![] }); } } self.st.set.blocs_seuls = on; self.bloc_choisi.clear(); self.st.save_settings(); self.refait(None) }
     /// Puts the chosen element in the middle of the window, across or down.
-    pub fn bloc_centre(&mut self, axe: &str) { let nom = self.bloc_choisi.clone(); let Some((r, s)) = self.scene.blocs.iter().find(|b| b.nom == nom).map(|b| (b.r, b.s)) else { return }; let (l, h) = self.taille(); let mut c = r; if axe == "x" { c[0] = (l - r[2]) / 2.0 } else { c[1] = (h - r[3]) / 2.0 } let q = self.st.set.blocs.entry(nom.clone()).or_insert(Place { x: part(r[0], l - r[2]), y: part(r[1], h - r[3]), s, w: 0.0, h: 0.0, sur: vec![] }); if axe == "x" { q.x = 0.5 } else { q.y = 0.5 } self.bloc_couvre(&nom, c); self.st.save_settings(); self.refait(None) }
+    pub fn bloc_centre(&mut self, axe: &str) { let nom = self.bloc_choisi.clone(); let Some((r, s)) = self.scene.blocs.iter().find(|b| b.nom == nom).map(|b| (b.r, b.s)) else { return }; let (l, h) = self.taille(); let mut c = r; if axe == "x" { c[0] = (l - r[2]) / 2.0 } else { c[1] = (h - r[3]) / 2.0 } self.st.set.disposition.clear(); let q = self.st.set.blocs.entry(nom.clone()).or_insert(Place { x: part(r[0], l - r[2]), y: part(r[1], h - r[3]), s, w: 0.0, h: 0.0, sur: vec![] }); if axe == "x" { q.x = 0.5 } else { q.y = 0.5 } self.bloc_couvre(&nom, c); self.st.save_settings(); self.refait(None) }
     /// Mouse down on an element that can be moved.
     pub fn bloc_prend(&mut self, z: &Zone, x: f32, y: f32) -> bool { let Some((o, n)) = z.a.split_once('\t').filter(|a| matches!(a.0, "bloc" | "bloc-coin")) else { return false }; let Some((r, s)) = self.scene.blocs.iter().find(|b| b.nom == n).map(|b| (b.r, b.s)) else { return false }; self.bloc_choisi = n.into(); self.guides = [None; 2]; self.bloc_tire = Some(Prise { nom: n.into(), coin: o == "bloc-coin", x, y, r, s }); true }
     /// What an element is laid over when the user lets go of it is on purpose: those stay together, all others make way.
@@ -145,7 +154,7 @@ impl App {
     /// Mouse released: the element stays there; a plain click on the padlock locks everything again.
     pub fn bloc_lache(&mut self, x: f32, y: f32) { let Some(b) = self.bloc_tire.take() else { return }; let c = self.scene.cadenas; if (x - b.x).abs() + (y - b.y).abs() < 3.0 { if x >= c[0] && y >= c[1] && x < c[0] + c[2] && y < c[1] + c[3] { return self.agence_bascule() } } else if let Some(r) = self.scene.places.iter().find(|o| o.nom == b.nom).map(|o| o.r) { self.bloc_couvre(&b.nom, r) } self.st.save_settings(); self.refait(None) }
     pub fn bloc_va(&mut self, x: f32, y: f32) {
-        let Some(b) = self.bloc_tire.clone() else { return }; let (l, h) = self.taille(); let (dx, dy) = (x - b.x, y - b.y); if dx.abs() + dy.abs() < 3.0 && !self.st.set.blocs.contains_key(&b.nom) { return } let mut q = self.st.set.blocs.get(&b.nom).cloned().unwrap_or(Place { x: 0.0, y: 0.0, s: 1.0, w: 0.0, h: 0.0, sur: vec![] }); let mut r = b.r; if !b.coin && GROUPES.contains(&b.nom.as_str()) && self.scene.places.iter().any(|o| o.nom == b.nom && o.autre) { q.w = r[2]; q.h = r[3]; q.s = 1.0 } let vert = !matches!(self.st.set.volet.as_str(), "haut" | "bas");
+        let Some(b) = self.bloc_tire.clone() else { return }; let (l, h) = self.taille(); let (dx, dy) = (x - b.x, y - b.y); if dx.abs() + dy.abs() < 3.0 && !self.st.set.blocs.contains_key(&b.nom) { return } if dx.abs() + dy.abs() < 3.0 && !self.st.set.disposition.is_empty() { return } self.st.set.disposition.clear(); let mut q = self.st.set.blocs.get(&b.nom).cloned().unwrap_or(Place { x: 0.0, y: 0.0, s: 1.0, w: 0.0, h: 0.0, sur: vec![] }); let mut r = b.r; if !b.coin && GROUPES.contains(&b.nom.as_str()) && self.scene.places.iter().any(|o| o.nom == b.nom && o.autre) { q.w = r[2]; q.h = r[3]; q.s = 1.0 } let vert = !matches!(self.st.set.volet.as_str(), "haut" | "bas");
         if b.coin { match b.nom.as_str() {
             "onglets" => { r[2] = (r[2] + dx).clamp(super::ui::VOLET, 460.0); if vert { if r[2] < 150.0 { r[2] = super::ui::VOLET } else { r[2] = r[2].max(176.0) } self.st.set.volet_l = r[2]; r[3] = (r[3] + dy).clamp(90.0, h); q.h = r[3] } else { r[2] = (b.r[2] + dx).clamp(200.0, l); q.w = r[2] } }
             "adresse" => { r[2] = (r[2] + dx).clamp(200.0, l); q.w = r[2] }

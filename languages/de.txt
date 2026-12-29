@@ -988,3 +988,11 @@ Un par un	Einzeln
 Se replient sur les sites	Auf Websites einklappen
 Passe la souris sur le bord fin pour les revoir	Fahr mit der Maus über den schmalen Rand, um sie wieder zu sehen
 Les onglets	Die Tabs
+Style de disposition	Anordnungsstil
+Chacun s’adapte à la taille de la fenêtre	Jeder passt sich der Fenstergröße an
+Classique	Klassisch
+Moderne	Modern
+Dock	Dock
+Atypique	Ausgefallen
+Vague	Welle
+Rosace	Rosette

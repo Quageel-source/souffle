@@ -19,7 +19,8 @@ pub struct Trad { n: u64, pub tab: u64, ctx: i64, de: String, vers: String, atte
     pub absence: u32, pub leger: u8, /// Script of the lighter video in each tab; pages whose animations are stopped, with the world where that was done.
     pub legeres: std::collections::HashMap<u64, String>, pub fige: bool, pub figees: Vec<(u64, i64)>, /// Color of each page along its sides, and the page last asked.
     pub bords: std::collections::HashMap<u64, [u32; 4]>, pub bords_vus: Option<(u64, String)>, /// Page whose color is not sure yet, and the last color known for each site.
-    pub bords_doute: Option<(u64, u8)>, pub bords_fin: Option<Instant>, pub bords_sites: std::collections::HashMap<String, [u32; 4]>,
+    pub bords_doute: Option<(u64, u8)>, pub bords_fin: Option<Instant>, pub bords_sites: std::collections::HashMap<String, [u32; 4]>, /// What the ready-made layout was last worked out for.
+    pub dispo_vue: String,
     /// Page just loaded: when it was done, the tidying steps already taken, and the moment of the last one.
     pub range: Option<(u64, Instant, u8, Instant)>, #[cfg(feature = "essai")] pub main: bool }
 /// What a passphrase being typed is for. The phrase itself is erased from memory when dropped.

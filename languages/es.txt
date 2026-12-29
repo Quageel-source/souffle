@@ -987,3 +987,11 @@ Un par un	Uno por uno
 Se replient sur les sites	Se pliegan en los sitios
 Passe la souris sur le bord fin pour les revoir	Pasa el ratón por el borde fino para volver a verlos
 Les onglets	Las pestañas
+Style de disposition	Estilo de disposición
+Chacun s’adapte à la taille de la fenêtre	Cada uno se adapta al tamaño de la ventana
+Classique	Clásico
+Moderne	Moderno
+Dock	Dock
+Atypique	Atípico
+Vague	Ola
+Rosace	Rosetón

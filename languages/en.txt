@@ -987,3 +987,11 @@ Un par un	One by one
 Se replient sur les sites	Fold away on websites
 Passe la souris sur le bord fin pour les revoir	Move the mouse over the thin edge to see them again
 Les onglets	Tabs
+Style de disposition	Layout style
+Chacun s’adapte à la taille de la fenêtre	Each one fits the size of the window
+Classique	Classic
+Moderne	Modern
+Dock	Dock
+Atypique	Unusual
+Vague	Wave
+Rosace	Rosette
