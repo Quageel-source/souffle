@@ -218,7 +218,7 @@ impl App {
         let (l, h) = (r[2].max(1), r[3].max(1)); let _ = SetWindowPos(v.h, Some(HWND_TOP), r[0], r[1], l, h, SWP_NOACTIVATE | SWP_SHOWWINDOW); let _ = v.ctl.SetBounds(RECT { left: 0, top: 0, right: l, bottom: h }); let ray = (24.0 * self.k()) as i32;
         let tout = libre.is_some() && self.dessous(); let g = libre.map(|(g, u, d)| { let z = if tout { CreateRectRgn(0, 0, l, h) } else { CreateRoundRectRgn(if g { -2 * ray } else { 0 }, if u { -2 * ray } else { 0 }, l + 1 + if d { 2 * ray } else { 0 }, h + 1, ray * 2, ray * 2) };
             // Cut out around what spills over the page
-            let k = self.k(); for c in &self.scene.creux { let q = |v: f32, o: i32| (v * k).round() as i32 - o; let (x, y, x2, y2) = (q(c[0], r[0]), q(c[1], r[1]), q(c[0] + c[2], r[0]), q(c[1] + c[3], r[1])); if x >= l || y >= h || x2 <= 0 || y2 <= 0 { continue } let e = (y2 - y).min(x2 - x).min((46.0 * k) as i32); let n = CreateRoundRectRgn(x, y, x2 + 1, y2 + 1, e, e); let _ = CombineRgn(Some(z), Some(z), Some(n), RGN_DIFF); let _ = DeleteObject(n.into()); } z }); let _ = SetWindowRgn(v.h, g, true);
+            let k = self.k(); for c in &self.scene.creux { let q = |v: f32, o: i32| (v * k).round() as i32 - o; let (x, y, x2, y2) = (q(c[0], r[0]), q(c[1], r[1]), q(c[0] + c[2], r[0]), q(c[1] + c[3], r[1])); if x >= l || y >= h || x2 <= 0 || y2 <= 0 { continue } let e = (y2 - y).min(x2 - x).min((2.0 * c[4] * k) as i32); let n = CreateRoundRectRgn(x, y, x2 + 1, y2 + 1, e, e); let _ = CombineRgn(Some(z), Some(z), Some(n), RGN_DIFF); let _ = DeleteObject(n.into()); } z }); let _ = SetWindowRgn(v.h, g, true);
     } }
 
     // --- Life of the pages
