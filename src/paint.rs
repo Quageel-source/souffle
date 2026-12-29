@@ -20,6 +20,10 @@ impl D {
     /// Room it takes, shadows included.
     pub fn etendue(&self) -> Option<Rect> { Some(match self { D::Galbe { r, f, .. } => { let e = f * 3.4 + 2.0; [r[0] - e, r[1] - e, r[2] + 2.0 * e, r[3] + 2.0 * e] } D::Relief { r, creux, f, .. } => { let e = if *creux { 1.0 } else { f * 3.7 + 2.0 }; [r[0] - e, r[1] - e, r[2] + 2.0 * e, r[3] + 2.0 * e] }
         D::Fond(r, _) | D::Rond(r, ..) | D::Img { r, .. } | D::Decor { r, .. } => *r, D::Anneau { x, y, ray, l, .. } => { let e = ray + l; [x - e, y - e, 2.0 * e, 2.0 * e] } _ => return None }) }
+    /// All it can touch, text and strokes included; unknown when its limits depend on what is written.
+    pub fn boite(&self) -> Option<Rect> { let m = |r: Rect, e: f32| [r[0] - e, r[1] - e, r[2] + 2.0 * e, r[3] + 2.0 * e]; match self {
+        D::Trait { p, l, flou, .. } => { let f = |i: fn(f32, f32) -> f32, d: f32| p.iter().fold((d, d), |a, q| (i(a.0, q.0), i(a.1, q.1))); let (a, b) = (f(f32::min, f32::MAX), f(f32::max, f32::MIN)); (!p.is_empty()).then(|| m([a.0, a.1, b.0 - a.0, b.1 - a.1], l / 2.0 + flou + 2.0)) }
+        D::Texte { r, a, lignes, .. } => (!lignes && !matches!(a, Cote::Dr)).then(|| m(*r, 1.0)), D::Brume(r, ..) => Some(m(*r, 1.0)), d => d.etendue().map(|r| m(r, 2.0)) } }
     /// What it shows, wherever it is: two elements with the same mark have the same image.
     pub fn empreinte(&self, h: &mut impl std::hash::Hasher, o: (f32, f32)) {
         let q = |h: &mut dyn std::hash::Hasher, v: f32| h.write_i32((v * 32.0).round() as i32); fn place(h: &mut dyn std::hash::Hasher, r: &Rect, o: (f32, f32)) { for v in [r[0] - o.0, r[1] - o.1, r[2], r[3]] { h.write_i32((v * 32.0).round() as i32) } }

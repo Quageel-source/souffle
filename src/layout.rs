@@ -115,9 +115,9 @@ impl App {
     }
     /// Over a page, what was drawn since `m` leaves the window and becomes a transparent sheet of its own.
     fn nappe(&self, p: &mut P, nom: &str, m: Marque, r: Rect, s: f32) {
-        let mut op = 1.0; if self.cachable(nom) { let la = self.eveil.iter().any(|e| e.0 == nom); let but = if la { 1.0 } else { 0.0 }; op = p.res(("voit", nom), but, but, 0.55, r).0.clamp(0.0, 1.0); let (l, h) = self.taille(); let k = self.k();
-            // It leaves towards the closest side of the window, and only a thin edge stays there
-            let (i, seul) = self.repli(nom, r); let (dx, dy) = [(-1.0, 0.0), (0.0, -1.0), (1.0, 0.0), (0.0, 1.0)][i]; let g = 30.0 * (1.0 - op); let (dx, dy) = ((dx * g * k).round() / k, (dy * g * k).round() / k); if g > 0.0 { let f = |r: Rect| [r[0] + dx, r[1] + dy, r[2], r[3]]; for d in &mut p.s.d[m.0..] { d.place(&f, 1.0) } if let Some(e) = &mut p.s.estompe { if nom == "onglets" { e.0 = f(e.0) } } }
+        let mut op = 1.0; if self.cachable(nom) { let la = self.eveil.iter().any(|e| e.0 == nom); let but = if la { 1.0 } else { 0.0 }; op = p.res(("voit", nom), but, but, 0.55, r).0.clamp(0.0, 1.0); let (l, h) = self.taille();
+            // It fades away, and only a thin edge stays on the closest side. Windows does the fading: nothing is drawn again
+            let (i, seul) = self.repli(nom, r);
             if op < 0.5 { p.s.z.truncate(m.1) } if !la { let fin = 7.0; let b = if seul == 4 { [r[0] + r[2] / 2.0 - 22.0, r[1] + r[3] / 2.0 - 5.0, 44.0, 10.0] } else { match i { 0 => [0.0, r[1], fin, r[3]], 1 => [r[0], 0.0, r[2], fin], 2 => [l - fin, r[1], fin, r[3]], _ => [r[0], h - fin, r[2], fin] } }; p.s.bords.push((nom.into(), if seul == 4 { format!("_bord-{nom}") } else { format!("_bord-{i}") }, b, 0.32 * (1.0 - op))) } }
         let mut d = vec![]; let mut e = r; if p.s.vole { d = p.s.d.drain(m.0..).collect(); p.s.creux.truncate(m.2); e = etendue(&d); let z: Vec<Zone> = p.s.z.drain(m.1..).collect(); p.s.z_haut.extend(z) } let estompe = if nom == "onglets" { p.s.estompe.take() } else { None }; p.s.blocs.push(Bloc { nom: nom.into(), r, s, d, etendue: e, estompe, op })
     }
