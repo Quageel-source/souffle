@@ -18,7 +18,8 @@ pub struct Trad { n: u64, pub tab: u64, ctx: i64, de: String, vers: String, atte
 #[derive(Default)] pub struct Plus { pub questions: VecDeque<Question>, vue_q: u64, vu: Option<Instant>, pub droits: Vec<Droit>, fois: std::collections::HashSet<(u64, String, &'static str)>, nom_vu: Option<(String, String)>, pub trad: Option<Trad>, pub traduites: std::collections::HashMap<u64, i64>, langue_de: Option<(u64, i64)>, pub ext: Vec<Extension>, pub defaut: bool, purge: bool, pub ext_vu: bool, pub e: super::ext::Etat, dit: bool, n: u64, gardes: Vec<(u64, ICoreWebView2DevToolsProtocolEventReceiver)>, pub listes_cours: bool, mondes: std::collections::HashMap<u64, i64>, pub page_vue: (u64, String), pub deux: Option<(u64, u64)>, pub part: f32, pub couture: bool, pub phrase: Phrase, pub insp: Option<super::inspecteur::Insp>, /// Seconds since the window was left, and how light the page was made: 0 as usual, 1 lighter, 2 no longer drawn.
     pub absence: u32, pub leger: u8, /// Script of the lighter video in each tab; pages whose animations are stopped, with the world where that was done.
     pub legeres: std::collections::HashMap<u64, String>, pub fige: bool, pub figees: Vec<(u64, i64)>, /// Color of each page along its sides, and the page last asked.
-    pub bords: std::collections::HashMap<u64, [u32; 4]>, pub bords_vus: Option<(u64, String)>,
+    pub bords: std::collections::HashMap<u64, [u32; 4]>, pub bords_vus: Option<(u64, String)>, /// Page whose color is not sure yet, and the last color known for each site.
+    pub bords_doute: Option<(u64, u8)>, pub bords_fin: Option<Instant>, pub bords_sites: std::collections::HashMap<String, [u32; 4]>,
     /// Page just loaded: when it was done, the tidying steps already taken, and the moment of the last one.
     pub range: Option<(u64, Instant, u8, Instant)>, #[cfg(feature = "essai")] pub main: bool }
 /// What a passphrase being typed is for. The phrase itself is erased from memory when dropped.

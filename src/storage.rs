@@ -2,6 +2,9 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, path::PathBuf};
 
+/// Place of an element: shares of the free room (0 to 1), scale, and its own width and height when it has them.
+#[derive(Clone, Debug, Serialize, Deserialize)] pub struct Place { pub x: f32, pub y: f32, #[serde(default = "un")] pub s: f32, #[serde(default)] pub w: f32, #[serde(default)] pub h: f32 }
+fn un() -> f32 { 1.0 }
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(default)]
 pub struct Settings {
@@ -42,8 +45,10 @@ pub struct Settings {
     pub video_auto: bool,
     /// YouTube at 720p at most, lower in a small frame.
     pub video_legere: bool,
-    /// Behind the buttons: "page" (color of the page), "dessous" (the page itself), "teinte" (Souffle's own).
+    /// Behind the buttons: the page itself, unless "couleur" (color of the page) or "teinte" (Souffle's own).
     pub vides: String,
+    /// Elements moved or stretched by hand.
+    pub blocs: std::collections::BTreeMap<String, Place>,
     /// Endless animations and GIFs stop while another program is in front.
     pub pause: bool,
     pub maj_vue: u64,
@@ -77,7 +82,7 @@ impl Default for Settings {
         Settings {
             dark: false, accent: "#3e547d".into(), ton: "brume".into(), rev: 2, volet: "gauche".into(), volet_l: 236.0, volet_h: 108.0, rangs: false, engine: "duckduckgo".into(), home: "neo://accueil".into(),
             restore: true, adblock: true, scripts: true, live_max: 3, images: true, keep_history: true,
-            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), insp_cote: String::new(), maj_auto: true, video_auto: false, video_legere: false, pause: true, vides: "page".into(), doublons: false, oubli_jours: 0, vue: false, vue_tri: "espace".into(), maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), ambiance: String::new(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
+            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), insp_cote: String::new(), maj_auto: true, video_auto: false, video_legere: false, pause: true, vides: "dessous".into(), blocs: Default::default(), doublons: false, oubli_jours: 0, vue: false, vue_tri: "espace".into(), maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), ambiance: String::new(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
         }
     }
 }

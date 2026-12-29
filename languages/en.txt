@@ -974,3 +974,10 @@ Page dessous : elle remplit la fenêtre, et les boutons en cachent un peu	Page u
 Couleur de la page	Color of the page
 Page dessous	Page underneath
 Teinte de Souffle	Souffle’s color
+Déplacer et redimensionner l’interface	Move and resize the interface
+Déverrouiller l’interface : déplacer et redimensionner	Unlock the interface: move and resize
+Fais glisser les éléments, étire-les par leur coin	Drag the elements, stretch them by their corner
+Remettre en place	Put back in place
+Disposition	Layout
+Le cadenas de la barre fait la même chose	The padlock in the bar does the same
+Déplacer et étirer	Move and stretch

@@ -974,3 +974,10 @@ Page dessous : elle remplit la fenêtre, et les boutons en cachent un peu	Págin
 Couleur de la page	Color de la página
 Page dessous	Página debajo
 Teinte de Souffle	Color de Souffle
+Déplacer et redimensionner l’interface	Mover y redimensionar la interfaz
+Déverrouiller l’interface : déplacer et redimensionner	Desbloquear la interfaz: mover y redimensionar
+Fais glisser les éléments, étire-les par leur coin	Arrastra los elementos y estíralos por su esquina
+Remettre en place	Volver a su sitio
+Disposition	Disposición
+Le cadenas de la barre fait la même chose	El candado de la barra hace lo mismo
+Déplacer et étirer	Mover y estirar

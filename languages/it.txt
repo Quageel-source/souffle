@@ -974,3 +974,10 @@ Page dessous : elle remplit la fenêtre, et les boutons en cachent un peu	Pagina
 Couleur de la page	Colore della pagina
 Page dessous	Pagina sotto
 Teinte de Souffle	Tinta di Souffle
+Déplacer et redimensionner l’interface	Spostare e ridimensionare l’interfaccia
+Déverrouiller l’interface : déplacer et redimensionner	Sbloccare l’interfaccia: spostare e ridimensionare
+Fais glisser les éléments, étire-les par leur coin	Trascina gli elementi, allungali dall’angolo
+Remettre en place	Rimetti a posto
+Disposition	Disposizione
+Le cadenas de la barre fait la même chose	Il lucchetto nella barra fa lo stesso
+Déplacer et étirer	Sposta e allunga

@@ -8,13 +8,22 @@ pub struct Image { pub w: usize, pub h: usize, pub px: Vec<u8> }
 /// One item to draw, in logical units.
 pub enum D {
     Fond(Rect, u32), Rond(Rect, f32, u32), Relief { r: Rect, ray: f32, creux: bool, f: f32 }, /// Floating shape: rounded like a pebble, with its shadow and its light laid on whatever is behind.
-    Galbe { r: Rect, ray: f32, f: f32 },
+    Galbe { r: Rect, ray: f32, f: f32 }, /// Size of the texts that follow.
+    Echelle(f32),
     Trait { p: Vec<(f32, f32)>, l: f32, c: u32, flou: f32 }, Anneau { x: f32, y: f32, ray: f32, l: f32, part: f32, c: u32 },
     Texte { r: Rect, s: String, f: Police, c: u32, a: Cote, lignes: bool }, Img { r: Rect, i: Rc<Image>, op: f32 }, Coupe(Option<Rect>), /// Fades into this color: from the left, the right, the top or the bottom.
     Brume(Rect, u32, u8), Decor { r: Rect, i: Rc<crate::paysage::Decor> },
 }
 #[derive(Clone, Copy)] pub struct Teinte { pub bg: u32, pub lo: u32, pub hi: u32, pub tx: u32, pub mu: u32, pub ac: u32, pub a2: u32, pub ic: u32 }
 
+impl D {
+    /// Moves and scales a drawing: `f` gives the new place of a rectangle, `s` is the scale.
+    pub fn place(&mut self, f: &dyn Fn(Rect) -> Rect, s: f32) { match self {
+        D::Fond(r, _) | D::Coupe(Some(r)) | D::Brume(r, ..) | D::Img { r, .. } | D::Texte { r, .. } | D::Decor { r, .. } => *r = f(*r),
+        D::Rond(r, ray, _) => { *r = f(*r); *ray *= s } D::Relief { r, ray, f: g, .. } | D::Galbe { r, ray, f: g } => { *r = f(*r); *ray *= s; *g *= s }
+        D::Trait { p, l, .. } => { for q in p.iter_mut() { let r = f([q.0, q.1, 0.0, 0.0]); *q = (r[0], r[1]) } *l *= s } D::Anneau { x, y, ray, l, .. } => { let r = f([*x, *y, 0.0, 0.0]); (*x, *y) = (r[0], r[1]); *ray *= s; *l *= s }
+        D::Coupe(None) | D::Echelle(_) => {} } }
+}
 fn mel(a: u32, b: u32, t: f32) -> u32 { if t <= 0.0 { return a } let t = (t.min(1.0) * 256.0) as u32; let u = 256 - t; ((a & 0xff00ff) * u + (b & 0xff00ff) * t >> 8 & 0xff00ff) | ((a >> 8 & 0xff) * u + (b >> 8 & 0xff) * t >> 8 & 0xff) << 8 }
 /// Signed distance to a rounded rectangle.
 fn sd(px: f32, py: f32, c: (f32, f32), d: (f32, f32), ray: f32) -> f32 { let (qx, qy) = ((px - c.0).abs() - d.0 + ray, (py - c.1).abs() - d.1 + ray); (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt() + qx.max(qy).min(0.0) - ray }
@@ -42,7 +51,7 @@ impl<'a> Bande<'a> {
                 // Rounded ends at start and finish
                 let bout = |a: f32| { let (s, c) = a.sin_cos(); ((px - s * ra).powi(2) + (py + c * ra).powi(2)).sqrt() - li }; let d = if an <= fin { (ds - ra).abs() - li } else { bout(0.0).min(bout(fin)) }; let a = (0.5 - d).clamp(0.0, 1.0); if a > 0.0 { *q = mel(*q, *c, a) } } } } }
         D::Img { r, i, op } => self.image(r, i, *op),
-        D::Texte { .. } => {}
+        D::Texte { .. } | D::Echelle(_) => {}
     } }
     fn rond(&mut self, r: &Rect, ray: f32, c: u32, op: f32) {
         let k = self.k; let (x, y, l, h) = (r[0] * k, r[1] * k, r[2] * k, r[3] * k); let (ce, de) = ((x + l / 2.0, y + h / 2.0), (l / 2.0, h / 2.0)); let ra = (ray * k).min(l / 2.0).min(h / 2.0); let Some(b) = self.boite(x - 1.0, y - 1.0, l + 2.0, h + 2.0) else { return };
