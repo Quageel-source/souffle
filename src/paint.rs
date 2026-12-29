@@ -7,7 +7,8 @@ pub type Rect = [f32; 4]; // x, y, width, height
 pub struct Image { pub w: usize, pub h: usize, pub px: Vec<u8> }
 /// One item to draw, in logical units.
 pub enum D {
-    Fond(Rect, u32), Rond(Rect, f32, u32), Relief { r: Rect, ray: f32, creux: bool, f: f32 },
+    Fond(Rect, u32), Rond(Rect, f32, u32), Relief { r: Rect, ray: f32, creux: bool, f: f32 }, /// Floating shape: rounded like a pebble, with its shadow and its light laid on whatever is behind.
+    Galbe { r: Rect, ray: f32, f: f32 },
     Trait { p: Vec<(f32, f32)>, l: f32, c: u32, flou: f32 }, Anneau { x: f32, y: f32, ray: f32, l: f32, part: f32, c: u32 },
     Texte { r: Rect, s: String, f: Police, c: u32, a: Cote, lignes: bool }, Img { r: Rect, i: Rc<Image>, op: f32 }, Coupe(Option<Rect>), /// Fades into this color: from the left, the right, the top or the bottom.
     Brume(Rect, u32, u8), Decor { r: Rect, i: Rc<crate::paysage::Decor> },
@@ -33,6 +34,7 @@ impl<'a> Bande<'a> {
         D::Fond(r, c) => if let Some(b) = self.boite(r[0] * k, r[1] * k, r[2] * k, r[3] * k) { for y in b[1]..b[3] { self.ligne(y, b[0], b[2]).fill(*c) } }
         D::Rond(r, ray, c) => self.rond(r, *ray, *c, 1.0),
         D::Relief { r, ray, creux, f } => self.relief(r, *ray, *creux, *f, t),
+        D::Galbe { r, ray, f } => self.galbe(r, *ray, *f, t),
         D::Decor { r, i } => i.dessine(self, r),
         D::Trait { p, l, c, flou } => self.trait_(p, *l, *c, *flou),
         D::Anneau { x, y, ray, l, part, c } => { let (cx, cy, ra, li) = (x * k, y * k, ray * k, l * k / 2.0); let e = ra + li + 2.0; if let Some(b) = self.boite(cx - e, cy - e, e * 2.0, e * 2.0) { let fin = part.clamp(0.0, 1.0) * std::f32::consts::TAU;
@@ -55,6 +57,17 @@ impl<'a> Bande<'a> {
                 let px = xx as f32 + 0.5; let d = sd(px, py, ce, de, ra); let q = &mut li[i]; i += 1;
                 if creux { let a = (0.5 - d).clamp(0.0, 1.0); if a <= 0.0 { continue } let mut c = bg; if d > -prof { c = mel(c, hi, (1.0 - fondu(sd(px + ox, py + oy, ce, de, ra), fl)) * 0.8); c = mel(c, lo, (1.0 - fondu(sd(px - ox, py - oy, ce, de, ra), fl)) * 0.72) } *q = mel(*q, c, a) }
                 else { if d > -1.0 { let mut c = *q; c = mel(c, hi, fondu(sd(px + ox, py + oy, ce, de, ra), fl) * 0.95); c = mel(c, lo, fondu(sd(px - ox, py - oy, ce, de, ra), fl) * 0.74); *q = c } let a = (0.5 - d).clamp(0.0, 1.0); if a > 0.0 { *q = mel(*q, bg, a) } } } }
+    }
+    fn galbe(&mut self, r: &Rect, ray: f32, f: f32, t: &Teinte) {
+        let k = self.k; let (x, y, l, h) = (r[0] * k, r[1] * k, r[2] * k, r[3] * k); let (ce, de) = ((x + l / 2.0, y + h / 2.0), (l / 2.0, h / 2.0)); let ra = (ray * k).min(l / 2.0).min(h / 2.0); let (o, fl) = (f * k * 0.75, f * k * 2.3); let (ox, oy) = (o * 0.7, o * 1.2); let e = oy + fl + 1.0; let (io, ifl) = (1.5 * k, 3.4 * k); let prof = io + ifl + 1.0;
+        let Some(b) = self.boite(x - e, y - e, l + 2.0 * e, h + 2.0 * e) else { return }; let sombre = t.bg >> 8 & 255 < 128; let (lum, omb) = if sombre { (0.75, 0.9) } else { (1.0, 0.62) }; let (hi, lo) = (mel(t.hi, 0xffffff, if sombre { 0.12 } else { 0.0 }), mel(t.lo, 0, if sombre { 0.25 } else { 0.0 }));
+        for yy in b[1]..b[3] { let py = yy as f32 + 0.5; let coeur = (py - ce.1).abs() < de.1 - ra.max(prof); let (ga, dr) = ((x + ra.max(prof)) as i32 + 1, (x + l - ra.max(prof)) as i32 - 1); let li = self.ligne(yy, b[0], b[2]); let mut i = 0usize;
+            while i < li.len() { let xx = b[0] + i as i32; if coeur && xx >= ga && xx < dr { let n = ((dr - xx) as usize).min(li.len() - i); li[i..i + n].fill(t.bg); i += n; continue }
+                let px = xx as f32 + 0.5; let d = sd(px, py, ce, de, ra); let q = &mut li[i]; i += 1;
+                // Around: the light and the shadow depend on what they fall on
+                if d > -1.0 { let v = ((*q >> 16 & 255) * 3 + (*q >> 8 & 255) * 6 + (*q & 255)) as f32 / 2550.0; let mut c = mel(*q, 0xffffff, fondu(sd(px + ox, py + oy, ce, de, ra), fl) * (0.10 + 0.55 * v * v)); c = mel(c, mel(0, *q, 0.28), fondu(sd(px - ox, py - oy, ce, de, ra), fl) * (0.62 - 0.30 * v)); *q = c }
+                // On it: lit from the top left, in shadow at the bottom right
+                let a = (0.5 - d).clamp(0.0, 1.0); if a > 0.0 { let mut c = t.bg; if d > -prof { c = mel(c, lo, (1.0 - fondu(sd(px + io * 0.7, py + io * 1.2, ce, de, ra), ifl)) * omb * 0.72); c = mel(c, hi, (1.0 - fondu(sd(px - io * 0.7, py - io * 1.2, ce, de, ra), ifl)) * lum); } *q = mel(*q, c, a) } } }
     }
     /// Continuous stroke; `flou` softens its edges. A mask avoids double strokes at the joints.
     fn trait_(&mut self, p: &[(f32, f32)], l: f32, c: u32, flou: f32) {

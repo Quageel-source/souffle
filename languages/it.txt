@@ -969,3 +969,8 @@ Téléphone	Telefono
 Petit téléphone	Telefono piccolo
 Tablette	Tablet
 Tourner l’écran	Ruota lo schermo
+Autour des boutons	Attorno ai pulsanti
+Page dessous : elle remplit la fenêtre, et les boutons en cachent un peu	Pagina sotto: riempie la finestra e i pulsanti ne coprono un po’
+Couleur de la page	Colore della pagina
+Page dessous	Pagina sotto
+Teinte de Souffle	Tinta di Souffle

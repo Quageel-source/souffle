@@ -969,3 +969,8 @@ Téléphone	Telemóvel
 Petit téléphone	Telemóvel pequeno
 Tablette	Tablet
 Tourner l’écran	Rodar o ecrã
+Autour des boutons	À volta dos botões
+Page dessous : elle remplit la fenêtre, et les boutons en cachent un peu	Página por baixo: enche a janela e os botões tapam um pouco
+Couleur de la page	Cor da página
+Page dessous	Página por baixo
+Teinte de Souffle	Tom do Souffle

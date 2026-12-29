@@ -969,3 +969,8 @@ Téléphone	Phone
 Petit téléphone	Small phone
 Tablette	Tablet
 Tourner l’écran	Turn the screen
+Autour des boutons	Around the buttons
+Page dessous : elle remplit la fenêtre, et les boutons en cachent un peu	Page underneath: it fills the window, and the buttons hide a little of it
+Couleur de la page	Color of the page
+Page dessous	Page underneath
+Teinte de Souffle	Souffle’s color

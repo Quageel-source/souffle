@@ -3,6 +3,7 @@
 use super::*; use super::plus::cdp; use serde_json::json;
 const LEGERE: &str = include_str!("light-video.js");
 const PAUSE: &str = include_str!("pause.js");
+const BORDS: &str = include_str!("edges.js");
 /// Every window above ours, from the closest: does one of them hide it whole? Windows that may let something through do not count.
 fn cachee(h: HWND) -> bool { unsafe {
     let cadre = |h: HWND| { let mut r = RECT::default(); DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, &mut r as *mut _ as _, size_of::<RECT>() as u32).is_ok().then_some(r) }; let Some(a) = cadre(h) else { return false }; let mut n = h;
@@ -12,6 +13,15 @@ fn cachee(h: HWND) -> bool { unsafe {
 fn couvre(b: &RECT, a: &RECT) -> bool { b.left <= a.left && b.top <= a.top && b.right >= a.right && b.bottom >= a.bottom && a.right > a.left }
 impl App {
     pub fn couverte(&self) -> bool { self.st.set.pause && cachee(self.h) }
+    /// The page fills the window, under the buttons.
+    pub fn dessous(&self) -> bool { self.st.set.vides == "dessous" && !self.plein && self.imp.is_none() && self.insp_la().is_none() && self.paire().is_none() && !interne(&self.cur_ref().url) }
+    /// Colors around the page (left, top, right, bottom), when the frame takes them.
+    pub fn bords(&self) -> Option<[u32; 4]> { if self.st.set.vides == "teinte" || self.imp.is_some() || self.insp_la().is_some() || self.paire().is_some() || interne(&self.cur_ref().url) { return None } self.x.bords.get(&self.act).copied() }
+    /// Asks the visible page for the color of its sides.
+    pub fn bords_lit(&mut self) { if self.st.set.vides == "teinte" || interne(&self.cur().url) { return } let i = self.act; let u = self.cur().url.clone(); self.x.bords_vus = Some((i, u)); let Some(web) = self.web_de(i) else { return }; plus::isole(&web, "souffle-bords", Box::new(move |web, c| if let Some(c) = c { plus::calcule(&web, c, format!("{BORDS};souffleBords()"), Box::new(move |v| envoie(Msg::Plus(plus::Ev::Bords(i, v.and_then(|v| serde_json::from_value(v).ok())))))) })) }
+    /// Once a second, only while someone is there: pages change color as they scroll.
+    pub fn bords_tic(&mut self) { if self.x.absence > 0 || self.x.leger > 0 { return } let neuve = self.x.bords_vus.as_ref().is_none_or(|b| b.0 != self.act || b.1 != self.cur_ref().url); let la = unsafe { let mut i = LASTINPUTINFO { cbSize: size_of::<LASTINPUTINFO>() as u32, dwTime: 0 }; let _ = GetLastInputInfo(&mut i); windows::Win32::System::SystemInformation::GetTickCount().wrapping_sub(i.dwTime) < 2500 }; if neuve || la { self.bords_lit() } }
+    pub fn bords_dit(&mut self, i: u64, l: Option<Vec<i64>>) { let Some(l) = l.filter(|l| l.len() == 4) else { return }; let c = [0, 1, 2, 3].map(|k| (l[k] as u32) & 0xffffff); if self.x.bords.insert(i, c) != Some(c) && i == self.act { self.sale = true } }
     /// Lighter video: told to the pages already open; the others learn it when they are created.
     pub fn video_legere(&mut self) { let on = self.st.set.video_legere; let l: Vec<u64> = self.ong.iter().filter(|t| t.vue.is_some()).map(|t| t.id).collect(); for i in l { let Some(web) = self.web_de(i) else { continue }; self.legere_pose(i, &web); cdp(&web, "Runtime.evaluate", json!({ "expression": format!("{}window[Symbol.for('souffle.video')]?.({on})", if on { LEGERE } else { "" }) }), Box::new(|_| {})) } }
     /// Adds the script to the pages to come in this tab, or takes it away.

@@ -970,3 +970,8 @@ Téléphone	Telefon
 Petit téléphone	Kleines Telefon
 Tablette	Tablet
 Tourner l’écran	Bildschirm drehen
+Autour des boutons	Rund um die Knöpfe
+Page dessous : elle remplit la fenêtre, et les boutons en cachent un peu	Seite darunter: Sie füllt das Fenster, die Knöpfe verdecken etwas davon
+Couleur de la page	Farbe der Seite
+Page dessous	Seite darunter
+Teinte de Souffle	Farbton von Souffle
