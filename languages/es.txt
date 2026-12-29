@@ -984,3 +984,6 @@ Déplacer et étirer	Mover y estirar
 Centrer en largeur	Centrar a lo ancho
 Centrer en hauteur	Centrar a lo alto
 Un par un	Uno por uno
+Se cachent sur les sites	Se ocultan en los sitios
+Passe la souris sur le bord fin pour les revoir	Pasa el ratón por el borde fino para volver a verlos
+Les onglets	Las pestañas

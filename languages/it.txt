@@ -984,3 +984,6 @@ Déplacer et étirer	Sposta e allunga
 Centrer en largeur	Centra in larghezza
 Centrer en hauteur	Centra in altezza
 Un par un	Uno per uno
+Se cachent sur les sites	Nascosti sui siti
+Passe la souris sur le bord fin pour les revoir	Passa il mouse sul bordo sottile per rivederli
+Les onglets	Le schede

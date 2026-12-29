@@ -984,3 +984,6 @@ Déplacer et étirer	Move and stretch
 Centrer en largeur	Center across
 Centrer en hauteur	Center down
 Un par un	One by one
+Se cachent sur les sites	Hidden on websites
+Passe la souris sur le bord fin pour les revoir	Move the mouse over the thin edge to see them again
+Les onglets	Tabs

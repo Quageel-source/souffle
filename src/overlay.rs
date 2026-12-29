@@ -1,7 +1,7 @@
 //! Elements of the interface laid over the page. Each one is a small transparent window: its edges are smooth, its shadow fades into the page, and moving it costs nothing, since nothing is drawn again.
 //! The image is given to Windows and forgotten at once; it is only made again when what it shows has changed.
 use super::*; use super::ui::{teinte, Bloc}; use std::hash::Hasher;
-pub struct Calque { h: HWND, sig: u64, r: [i32; 4], vu: bool }
+pub struct Calque { h: HWND, sig: u64, r: [i32; 4], vu: bool, op: u8 }
 /// Messages of these windows: the main one answers, as if it had been touched itself.
 pub unsafe extern "system" fn calque_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT { unsafe {
     let Ok(maitre) = GetWindow(h, GW_OWNER) else { return DefWindowProcW(h, m, wp, lp) }; match m {
@@ -30,11 +30,12 @@ impl App {
     pub fn calques_pose(&self) { unsafe {
         let mut m = self.calques.borrow_mut(); let voit = self.scene.vole && !self.plein; for c in m.values_mut() { c.vu = false }
         if voit { let k = self.k(); let mut o = POINT::default(); let _ = ClientToScreen(self.h, &mut o); let t = teinte(&self.st.set); for b in &self.scene.blocs { let Some(r) = self.calque_place(b) else { continue };
-            if !m.contains_key(&b.nom) { let Ok(h) = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("SouffleCalque"), None, WS_POPUP, 0, 0, 1, 1, Some(self.h), None, None, None) else { continue }; m.insert(b.nom.clone(), Calque { h, sig: 0, r: [i32::MIN; 4], vu: false }); }
-            let c = m.get_mut(&b.nom).unwrap(); c.vu = true; let mut s = std::collections::hash_map::DefaultHasher::new(); let q = (r[0] as f32 / k, r[1] as f32 / k); for d in &b.d { d.empreinte(&mut s, q) } for v in [t.bg, t.lo, t.hi, r[2] as u32, r[3] as u32, k.to_bits()] { s.write_u32(v) } if let Some((z, _, a, d)) = b.estompe { for v in [z[0] - q.0, z[1] - q.1, z[2], z[3], a, d] { s.write_i32((v * 16.0).round() as i32) } } if let Some(z) = self.trou_champ(&b.nom) { for (i, v) in z.iter().enumerate() { s.write_i32(v - if i < 2 { r[i] } else { 0 }) } }
+            if !m.contains_key(&b.nom) { let Ok(h) = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("SouffleCalque"), None, WS_POPUP, 0, 0, 1, 1, Some(self.h), None, None, None) else { continue }; m.insert(b.nom.clone(), Calque { h, sig: 0, r: [i32::MIN; 4], vu: false, op: 0 }); }
+            let c = m.get_mut(&b.nom).unwrap(); c.vu = true; let op = (b.op * 255.0).round() as u8; if op == 0 { let _ = ShowWindow(c.h, SW_HIDE); c.op = 0; continue } let mut s = std::collections::hash_map::DefaultHasher::new(); let q = (r[0] as f32 / k, r[1] as f32 / k); for d in &b.d { d.empreinte(&mut s, q) } for v in [t.bg, t.lo, t.hi, r[2] as u32, r[3] as u32, k.to_bits()] { s.write_u32(v) } if let Some((z, _, a, d)) = b.estompe { for v in [z[0] - q.0, z[1] - q.1, z[2], z[3], a, d] { s.write_i32((v * 16.0).round() as i32) } } if let Some(z) = self.trou_champ(&b.nom) { for (i, v) in z.iter().enumerate() { s.write_i32(v - if i < 2 { r[i] } else { 0 }) } }
             let sig = s.finish() | 1; let p = POINT { x: o.x + r[0], y: o.y + r[1] };
-            if sig != c.sig { if let Some(px) = self.calque_image(b, r) { if let Some((dc, bm, ob, bits)) = toile(r[2], r[3]) { std::slice::from_raw_parts_mut(bits, px.len()).copy_from_slice(&px); let _ = UpdateLayeredWindow(c.h, None, Some(&p), Some(&SIZE { cx: r[2], cy: r[3] }), Some(dc), Some(&POINT::default()), COLORREF(0), Some(&BLENDFUNCTION { BlendOp: 0, BlendFlags: 0, SourceConstantAlpha: 255, AlphaFormat: 1 }), ULW_ALPHA); SelectObject(dc, ob); let _ = DeleteObject(bm.into()); let _ = DeleteDC(dc); c.sig = sig; } } }
-            else { let mut a = RECT::default(); let _ = GetWindowRect(c.h, &mut a); if (a.left, a.top) != (p.x, p.y) { let _ = SetWindowPos(c.h, None, p.x, p.y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE); } }
+            if sig != c.sig { if let Some(px) = self.calque_image(b, r) { if let Some((dc, bm, ob, bits)) = toile(r[2], r[3]) { std::slice::from_raw_parts_mut(bits, px.len()).copy_from_slice(&px); let _ = UpdateLayeredWindow(c.h, None, Some(&p), Some(&SIZE { cx: r[2], cy: r[3] }), Some(dc), Some(&POINT::default()), COLORREF(0), Some(&BLENDFUNCTION { BlendOp: 0, BlendFlags: 0, SourceConstantAlpha: op, AlphaFormat: 1 }), ULW_ALPHA); SelectObject(dc, ob); let _ = DeleteObject(bm.into()); let _ = DeleteDC(dc); c.sig = sig; } } }
+            else { let mut a = RECT::default(); let _ = GetWindowRect(c.h, &mut a); if (a.left, a.top) != (p.x, p.y) { let _ = SetWindowPos(c.h, None, p.x, p.y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE); } if op != c.op { let _ = UpdateLayeredWindow(c.h, None, None, None, None, None, COLORREF(0), Some(&BLENDFUNCTION { BlendOp: 0, BlendFlags: 0, SourceConstantAlpha: op, AlphaFormat: 1 }), ULW_ALPHA); } }
+            c.op = op;
             c.r = r; if !IsWindowVisible(c.h).as_bool() { let _ = ShowWindow(c.h, SW_SHOWNOACTIVATE); }
         } }
         m.retain(|_, c| { if c.vu { return true } if voit { let _ = DestroyWindow(c.h); return false } let _ = ShowWindow(c.h, SW_HIDE); true })
