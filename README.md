@@ -2,7 +2,7 @@
 
 <p align="center"><i>Souffle is French for a breath of air, a breeze: something light, to sail the waves of the internet.</i></p>
 
-<p align="center">A light web browser for Windows with a neumorphic interface,<br>a built-in firewall and an encrypted password vault.</p>
+<p align="center">A light web browser for Windows with an interface inspired by the wind,<br>a built-in firewall and an encrypted password vault.</p>
 
 <p align="center"><a href="https://github.com/Quageel-source/souffle/releases/latest/download/Installer-Souffle.exe"><b>Download for Windows</b></a> &nbsp;|&nbsp; <a href="https://github.com/Quageel-source/souffle/releases">All versions</a> &nbsp;|&nbsp; <a href="#what-it-does">Features</a> &nbsp;|&nbsp; <a href="#limits">Limits</a></p>
 

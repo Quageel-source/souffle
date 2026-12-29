@@ -1,4 +1,4 @@
-//! Neumorphic drawing on the CPU: shapes, reliefs, strokes and images, by bands, keeping nothing in memory.
+//! Drawing on the CPU: shapes, reliefs, strokes and images, by bands, keeping nothing in memory.
 use std::rc::Rc;
 
 pub type Rect = [f32; 4]; // x, y, width, height
