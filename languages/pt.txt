@@ -939,3 +939,33 @@ Onglets sur plusieurs lignes	Separadores em várias linhas
 Onglets précédents	Separadores anteriores
 Onglets suivants	Separadores seguintes
 Un clic droit dessus la change aussi	Um clique direito nele também a altera
+Vidéo légère	Vídeo leve
+YouTube en 720p au plus, et moins dans une petite fenêtre. La qualité choisie à la main est gardée.	YouTube a 720p no máximo, e menos numa janela pequena. A qualidade escolhida à mão é mantida.
+Pause en arrière-plan	Pausa em segundo plano
+Dans un autre programme, les animations sans fin et les GIF s’arrêtent. Souffle caché, la page n’est plus dessinée.	Enquanto usas outro programa, as animações sem fim e os GIF param. Com o Souffle escondido, a página deixa de ser desenhada.
+Stockage	Armazenamento
+Cookies	Cookies
+Stockage local	Armazenamento local
+Stockage de session	Armazenamento de sessão
+Bases de données	Bases de dados
+Cache de la page	Cache da página
+Relire	Reler
+Tout effacer	Apagar tudo
+Ce site ne garde rien sur ton ordinateur pour cette page.	Este site não guarda nada no teu computador para esta página.
+Copier la valeur	Copiar o valor
+Valeur copiée	Valor copiado
+Oublié à la fermeture	Esquecido ao fechar
+Caché aux scripts de la page	Escondido dos scripts da página
+Peut circuler sans chiffrement	Pode circular sem cifra
+Expire aujourd’hui	Expira hoje
+Expire dans 1 jour	Expira em 1 dia
+Expire dans {#} jours	Expira em {} dias
+Effacer les données de {} ?	Apagar os dados de {}?
+Tu y seras peut-être déconnecté, et les réglages gardés par ce site seront perdus.	Poderás ficar com a sessão terminada, e as definições guardadas por este site perder-se-ão.
+Données effacées. Recharge la page pour repartir de zéro.	Dados apagados. Recarrega a página para começar do zero.
+Voir la page comme sur un téléphone	Ver a página como num telemóvel
+Quitter la vue mobile	Sair da vista móvel
+Téléphone	Telemóvel
+Petit téléphone	Telemóvel pequeno
+Tablette	Tablet
+Tourner l’écran	Rodar o ecrã

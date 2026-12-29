@@ -4,9 +4,13 @@
 use super::*; use super::plus::{cdp, Ev}; use super::ui::*; use crate::peint::{Cote::*, Police::*, *};
 use serde_json::{json, Value}; use std::cell::Cell; use std::collections::HashMap;
 
-pub enum EvI { Evt(usize, Value), Arbre(Option<Value>), Dit(Option<Value>), Style(i64, Option<Value>), Boite(i64, Option<Value>), Corps(String, Option<Value>), Vise(i64), Choisi(i64), Sans(usize), Copie(Option<String>, &'static str), Refait }
+pub enum EvI { Evt(usize, Value), Arbre(Option<Value>), Dit(Option<Value>), Style(i64, Option<Value>), Boite(i64, Option<Value>), Corps(String, Option<Value>), Vise(i64), Choisi(i64), Sans(usize), Copie(Option<String>, &'static str), Refait, Garde(u8, Option<Value>) }
 const EVTS: [&str; 19] = ["Runtime.consoleAPICalled", "Runtime.exceptionThrown", "Log.entryAdded", "Network.requestWillBeSent", "Network.responseReceived", "Network.loadingFinished", "Network.loadingFailed", "Network.requestServedFromCache", "DOM.documentUpdated", "DOM.setChildNodes", "DOM.childNodeInserted", "DOM.childNodeRemoved", "DOM.childNodeCountUpdated", "DOM.attributeModified", "DOM.attributeRemoved", "DOM.characterDataModified", "Overlay.inspectNodeRequested", "CSS.styleSheetAdded", "DOM.shadowRootPushed"];
 pub const FILTRES: [(&str, &str); 6] = [("", "Tout"), ("Bloque", "Bloqué"), ("Script", "Scripts"), ("Stylesheet", "Styles"), ("Image", "Images"), ("XHR", "Données")];
+/// Screens the page can be shown on: name, size, pixels per point.
+pub const ECRANS: [(&str, f32, f32, f32); 3] = [("Téléphone", 390.0, 844.0, 3.0), ("Petit téléphone", 360.0, 640.0, 2.0), ("Tablette", 820.0, 1180.0, 2.0)];
+/// What a site keeps on the computer, in the order it is listed.
+const SORTES: [&str; 5] = ["Cookies", "Stockage local", "Stockage de session", "Bases de données", "Cache de la page"];
 const RANG: f32 = 22.0; const TETE: f32 = 54.0;
 
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Ton { Dit, Info, Alerte, Erreur, Entre, Sort, Trait, Pare }
@@ -16,15 +20,20 @@ pub struct Req { id: String, url: String, meth: String, genre: String, code: i64
 #[derive(Default)] pub struct Noeud { parent: i64, genre: i64, nom: String, val: String, attrs: Vec<(String, String)>, enfants: Option<Vec<i64>>, nb: i64, ouvert: bool }
 #[derive(Clone, Default, PartialEq, Debug)] pub struct Prop { nom: String, val: String, imp: bool, off: bool, ecrit: bool, barre: bool }
 #[derive(Default)] pub struct Regle { titre: String, ou: String, feuille: String, place: Value, props: Vec<Prop>, de: Option<String> }
+#[derive(Clone)] pub struct Donnee { sorte: u8, nom: String, val: String, dit: Vec<String>, v: Value }
 #[derive(Clone, Copy, PartialEq)] pub enum But { Souris, Point(i32, i32) }
 
 pub struct Insp {
-    pub tab: u64, n: u64, web: ICoreWebView2, oreilles: Vec<(ICoreWebView2DevToolsProtocolEventReceiver, i64)>, pub vue: usize, pub part: f32, pub tire: bool, attend: bool, absent: [bool; 3],
+    pub tab: u64, n: u64, web: ICoreWebView2, oreilles: Vec<(ICoreWebView2DevToolsProtocolEventReceiver, i64)>, pub vue: usize, pub part: f32, pub tire: bool, attend: bool, absent: [bool; 4],
     lignes: Vec<Ligne>, passe: Vec<String>, rang: usize, brouillon: String, erreurs: u32,
     reqs: Vec<Req>, filtre: usize, choisie: Option<String>,
     arbre: bool, but: Option<But>, vise: bool, racine: i64, noeuds: HashMap<i64, Noeud>, sel: i64, regles: Vec<Regle>, boite: String, feuilles: HashMap<String, String>, edite: Option<(usize, Option<usize>)>, montre: Cell<bool>,
-    /// Scrolling and height of the content: tree, console, requests, styles, details.
-    y: [Cell<f32>; 5], haut: [Cell<(f32, f32)>; 5], colle: Cell<bool>, zones: [Cell<Rect>; 5],
+    /// What the site keeps here, the line unfolded, and the space it takes.
+    gardes: Vec<Donnee>, ouverte: Option<usize>, poids: i64,
+    /// Shown as on a phone: which screen, and whether it lies on its side.
+    pub ecran: Option<(usize, bool)>, cale: Cell<f32>, cale_e: Cell<Option<(usize, bool)>>,
+    /// Scrolling and height of the content: tree, console, requests, styles, details, storage.
+    y: [Cell<f32>; 6], haut: [Cell<(f32, f32)>; 6], colle: Cell<bool>, zones: [Cell<Rect>; 6],
 }
 
 // --- Texts: everything that comes from the page is cleaned, then drawn as is, never translated nor interpreted
@@ -100,6 +109,16 @@ impl Insp {
         let sur = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_alphanumeric() || matches!(c, '-' | '_')) && !s.starts_with(|c: char| c.is_ascii_digit()); let mut v = vec![]; let mut i = id;
         while let Some(n) = self.noeuds.get(&i).filter(|n| n.genre == 1) { if let Some(a) = n.attrs.iter().find(|a| a.0 == "id" && sur(&a.1)) { v.push(format!("#{}", a.1)); break } let freres: Vec<i64> = self.noeuds.get(&n.parent).and_then(|p| p.enfants.as_ref()).map(|e| e.iter().copied().filter(|e| self.noeuds.get(e).is_some_and(|e| e.nom == n.nom)).collect()).unwrap_or_default(); v.push(if freres.len() > 1 { format!("{}:nth-of-type({})", n.nom, freres.iter().position(|f| *f == i).unwrap_or(0) + 1) } else { n.nom.clone() }); i = n.parent } v.reverse(); v.join(" > ")
     }
+    /// One kind of stored data has been read: it replaces what was listed.
+    fn recoit(&mut self, s: u8, v: Option<Value>) {
+        if s == 9 { self.poids = v.and_then(|v| v["usage"].as_f64()).unwrap_or(0.0) as i64; return } let Some(v) = v else { if s == 0 { self.absent[3] = true } return }; let d = |nom: String, val: String, dit: Vec<String>, v: Value| Donnee { sorte: s, nom, val, dit, v };
+        let mut l: Vec<Donnee> = match s {
+            0 => v["cookies"].as_array().into_iter().flatten().map(|c| { let mut x = vec![brut(&net(&format!("{}{}", tx(&c["domain"]), tx(&c["path"]))))]; x.push(if c["session"] == true { "Oublié à la fermeture".into() } else { jour(c["expires"].as_f64().unwrap_or(0.0)) }); if c["httpOnly"] == true { x.push("Caché aux scripts de la page".into()) } if c["secure"] != true { x.push("Peut circuler sans chiffrement".into()) } d(tx(&c["name"]), tx(&c["value"]), x, c.clone()) }).collect(),
+            1 | 2 => v["entries"].as_array().into_iter().flatten().map(|e| d(tx(&e[0]), tx(&e[1]).chars().take(20_000).collect(), vec![], Value::Null)).collect(),
+            3 => v["databaseNames"].as_array().into_iter().flatten().map(|n| d(tx(n), String::new(), vec![], Value::Null)).collect(),
+            _ => v["caches"].as_array().into_iter().flatten().map(|c| d(tx(&c["cacheName"]), String::new(), vec![], c["cacheId"].clone())).collect() };
+        l.sort_by(|a, b| a.nom.cmp(&b.nom)); l.truncate(500); let garde = self.ouverte.and_then(|k| self.gardes.get(k)).map(|d| (d.sorte, d.nom.clone())); self.gardes.retain(|d| d.sorte != s); self.gardes.extend(l); self.gardes.sort_by_key(|d| d.sorte); self.ouverte = garde.and_then(|g| self.gardes.iter().position(|d| (d.sorte, &d.nom) == (g.0, &g.1)));
+    }
     fn req(&mut self, id: &Value) -> Option<&mut Req> { let i = id.as_str()?; self.reqs.iter_mut().rev().find(|r| r.id == i) }
     fn vues(&self) -> Vec<usize> { let f = FILTRES[self.filtre].0; self.reqs.iter().enumerate().filter(|(_, r)| match f { "" => true, "Bloque" => r.sort == Sort::Bloque, "XHR" => matches!(r.genre.as_str(), "XHR" | "Fetch" | "EventSource" | "WebSocket"), g => r.genre == g }).map(|x| x.0).collect() }
 }
@@ -119,21 +138,49 @@ impl App {
     pub fn insp_ouvre(&mut self, vue: usize, but: Option<But>) {
         let id = self.act; if interne(&self.cur().url) { return self.dire("Ouvre d’abord une page web") } if self.plein { self.plein_ecran(false) } let Some(web) = self.web_de(id) else { return };
         if self.insp_la().is_none() { self.insp_ferme(); thread_local! { static N: Cell<u64> = const { Cell::new(0) }; } let n = N.get() + 1; N.set(n);
-            let mut i = Insp { tab: id, n, web: web.clone(), oreilles: vec![], vue, part: if self.insp_bas(self.scene.trou[2]) { 0.46 } else { 0.42 }, tire: false, attend: false, absent: [false; 3], lignes: vec![], passe: vec![], rang: 0, brouillon: String::new(), erreurs: 0, reqs: vec![], filtre: 0, choisie: None, arbre: false, but: None, vise: false, racine: 0, noeuds: HashMap::new(), sel: 0, regles: vec![], boite: String::new(), feuilles: HashMap::new(), edite: None, montre: Cell::new(false), y: Default::default(), haut: Default::default(), colle: Cell::new(true), zones: Default::default() };
+            let mut i = Insp { tab: id, n, web: web.clone(), oreilles: vec![], vue, part: if self.insp_bas(self.scene.trou[2]) { 0.46 } else { 0.42 }, tire: false, attend: false, absent: [false; 4], lignes: vec![], passe: vec![], rang: 0, brouillon: String::new(), erreurs: 0, reqs: vec![], filtre: 0, choisie: None, arbre: false, but: None, vise: false, racine: 0, noeuds: HashMap::new(), sel: 0, regles: vec![], boite: String::new(), feuilles: HashMap::new(), edite: None, gardes: vec![], ouverte: None, poids: 0, ecran: None, cale: Cell::new(0.0), cale_e: Cell::new(None), montre: Cell::new(false), y: Default::default(), haut: Default::default(), colle: Cell::new(true), zones: Default::default() };
             for (k, nom) in EVTS.iter().enumerate() { unsafe { let Ok(r) = web.GetDevToolsProtocolEventReceiver(&w(nom)) else { continue }; let e = i.envoi(); let mut j = 0i64; if r.add_DevToolsProtocolEventReceived(&DevToolsProtocolEventReceivedEventHandler::create(Box::new(move |_, a| { if let Some(a) = a { let s = lis!(|p: &mut PWSTR| a.ParameterObjectAsJson(p)); if s.len() < 4 << 20 { if let Ok(v) = serde_json::from_str(&s) { e(EvI::Evt(k, v)) } } } Ok(()) })), &mut j).is_ok() { i.oreilles.push((r, j)) } } }
             i.faut(1, "Runtime.enable", json!({})); i.va("Log.enable", json!({})); i.faut(2, "Network.enable", json!({ "maxTotalBufferSize": 24 << 20, "maxResourceBufferSize": 6 << 20 })); self.pf.borrow_mut().suivi = Some((id, Default::default())); self.x.insp = Some(i) }
-        if let Some(i) = &mut self.x.insp { i.vue = vue; if but.is_some() { i.but = but } } if vue == 0 { self.insp_arbre() } self.sale = true
+        if let Some(i) = &mut self.x.insp { i.vue = vue; if but.is_some() { i.but = but } } if vue == 0 { self.insp_arbre() } if vue == 3 { self.insp_gardes() } self.sale = true
     }
     /// Closes it and stops listening; the page goes back to its usual state.
     pub fn insp_ferme(&mut self) { let Some(i) = self.x.insp.take() else { return }; if self.edite == Edite::Invite && self.inv == Inv::Insp { self.ferme_champ() } self.pf.borrow_mut().suivi = None;
-        for m in ["Overlay.hideHighlight", "Overlay.disable", "CSS.disable", "DOM.disable", "Network.disable", "Log.disable", "Runtime.disable"] { i.va(m, json!({})) } let t = i.tab; drop(i); self.garde_refait(t); self.sale = true }
+        for m in ["Overlay.hideHighlight", "Overlay.disable", "CSS.disable", "DOM.disable", "Network.disable", "Log.disable", "Runtime.disable"] { i.va(m, json!({})) } if i.ecran.is_some() { emule(&i.web, None, 1.0); let z = self.zoom_de(i.tab); if let Some(v) = self.t(i.tab).and_then(|t| t.vue.as_ref()) { unsafe { let _ = v.ctl.SetZoomFactor(z as f64 / 100.0); } } i.va("Page.reload", json!({})) } let t = i.tab; drop(i); self.garde_refait(t); self.sale = true }
     pub fn insp_perd(&mut self, id: u64) { if self.x.insp.as_ref().is_some_and(|i| i.tab == id) { self.x.insp = None; self.pf.borrow_mut().suivi = None; if self.edite == Edite::Invite && self.inv == Inv::Insp { self.ferme_champ() } self.sale = true } }
     /// The page goes elsewhere: its requests are forgotten, its messages stay.
     pub fn insp_page(&mut self, id: u64, u: &str) { let Some(i) = self.x.insp.as_mut().filter(|i| i.tab == id) else { return }; i.reqs.clear(); i.choisie = None; i.erreurs = 0; if !i.lignes.is_empty() && i.lignes.last().is_none_or(|l| l.ton != Ton::Trait) { i.ajoute(Ton::Trait, court(u, 200), String::new()) } if let Some(s) = &mut self.pf.borrow_mut().suivi { s.1.clear() } self.insp_neuf() }
+    /// Origin of the page, the one its data belongs to.
+    fn insp_origine(&self) -> Option<String> { let i = self.x.insp.as_ref()?; let u = Url::parse(&unsafe { lis!(|p: &mut PWSTR| i.web.Source(p)) }).ok()?; matches!(u.scheme(), "http" | "https").then(|| u.origin().ascii_serialization()) }
+    /// Reads what the site keeps here.
+    pub fn insp_gardes(&mut self) {
+        let Some(o) = self.insp_origine() else { return }; let Some(i) = &mut self.x.insp else { return }; let i = &*i; let lit = |s: u8, m: &str, p: Value| { let e = i.envoi(); cdp(&i.web, m, p, Box::new(move |v| e(EvI::Garde(s, v)))) };
+        lit(0, "Network.getCookies", json!({})); for (s, l) in [(1, true), (2, false)] { lit(s, "DOMStorage.getDOMStorageItems", json!({ "storageId": { "securityOrigin": o, "isLocalStorage": l } })) } lit(3, "IndexedDB.requestDatabaseNames", json!({ "securityOrigin": o })); lit(4, "CacheStorage.requestCacheNames", json!({ "securityOrigin": o })); lit(9, "Storage.getUsageAndQuota", json!({ "origin": o }));
+    }
+    /// The page has finished loading.
+    pub fn insp_fini(&mut self, id: u64) { if self.x.insp.as_ref().is_some_and(|i| i.tab == id && i.vue == 3) { self.insp_gardes() } }
+    /// Erases one line, or everything after asking.
+    fn insp_efface(&mut self, n: i64) {
+        let Some(o) = self.insp_origine() else { return }; if n < 0 && !self.confirme(&format!("Effacer les données de {} ?\n\nTu y seras peut-être déconnecté, et les réglages gardés par ce site seront perdus.", hote(&o))) { return } let Some(i) = &self.x.insp else { return }; if self.insp_origine().as_ref() != Some(&o) { return }
+        let ote = |d: &Donnee| match d.sorte { 0 => { let mut p = json!({ "name": d.v["name"], "domain": d.v["domain"], "path": d.v["path"] }); if !d.v["partitionKey"].is_null() { p["partitionKey"] = d.v["partitionKey"].clone() } i.va("Network.deleteCookies", p) } 1 | 2 => i.va("DOMStorage.removeDOMStorageItem", json!({ "storageId": { "securityOrigin": o, "isLocalStorage": d.sorte == 1 }, "key": d.nom })), 3 => i.va("IndexedDB.deleteDatabase", json!({ "securityOrigin": o, "databaseName": d.nom })), _ => i.va("CacheStorage.deleteCache", json!({ "cacheId": d.v })) };
+        if n < 0 { for d in &i.gardes { ote(d) } i.va("Storage.clearDataForOrigin", json!({ "origin": o, "storageTypes": "all" })); self.dire("Données effacées. Recharge la page pour repartir de zéro.") } else if let Some(d) = i.gardes.get(n as usize) { ote(d) } self.insp_gardes()
+    }
+    /// Emulated screen inside the space left to the page, and its scale.
+    pub fn insp_ecran(&self) -> Option<(Rect, f32)> { self.insp_ecran_dans(self.scene.trou) }
+    fn insp_ecran_dans(&self, t: Rect) -> Option<(Rect, f32)> { let (n, tourne) = self.insp_la()?.ecran?; let (l, h) = taille(n, tourne); let (a, b) = (t[2] - 44.0, t[3] - 104.0); let s = (a / l).min(b / h).clamp(0.2, 1.0); let (w_, e) = ((l * s).round(), (h * s).round()); Some(([t[0] + ((t[2] - w_) / 2.0).round(), t[1] + 60.0 + ((b - e) / 2.0).max(0.0).round(), w_, e], s)) }
+    /// Page shown as on a phone: `ecran:0` turns it on or off, `ecran:n` picks a screen.
+    fn insp_mobile(&mut self, o: &str, n: i64) {
+        let Some(i) = &mut self.x.insp else { return }; let av = i.ecran; i.ecran = match (o, av) { ("tourne", Some((k, t))) => Some((k, !t)), (_, None) => Some(((n.max(1) as usize - 1).min(ECRANS.len() - 1), false)), (_, Some(_)) if n == 0 => None, (_, Some((_, t))) => Some(((n as usize - 1).min(ECRANS.len() - 1), t)) };
+        let (web, tab, ap) = (i.web.clone(), i.tab, i.ecran); if av.is_some() == ap.is_some() { self.refait(None); self.insp_cale(); return self.place() }
+        let z = if ap.is_some() { 100 } else { self.zoom_de(tab) }; if let Some(v) = self.t(tab).and_then(|t| t.vue.as_ref()) { unsafe { let _ = v.ctl.SetZoomFactor(z as f64 / 100.0); } }
+        if ap.is_some() { let nom = unsafe { web.Settings().and_then(|s| s.cast::<ICoreWebView2Settings2>()).map(|s| lis!(|p: &mut PWSTR| s.UserAgent(p))).unwrap_or_default() }; let w2 = web.clone(); if !nom.is_empty() { cdp(&web, "Emulation.setUserAgentOverride", json!({ "userAgent": nom_mobile(&nom), "platform": "Linux armv81", "userAgentMetadata": { "platform": "Android", "platformVersion": "10", "architecture": "", "model": "", "mobile": true } }), Box::new(|_| {})) } for (m, p) in [("Emulation.setTouchEmulationEnabled", json!({ "enabled": true, "maxTouchPoints": 5 })), ("Emulation.setEmitTouchEventsForMouse", json!({ "enabled": true, "configuration": "mobile" }))] { cdp(&w2, m, p, Box::new(|_| {})) } } else { emule(&web, None, 1.0) }
+        self.refait(None); self.insp_cale(); self.place(); cdp(&web, "Page.reload", json!({}), Box::new(|_| {})); self.sale = true
+    }
+    /// The space changed: the emulated screen follows.
+    pub fn insp_cale(&self) { if let (Some((_, s)), Some(i)) = (self.insp_ecran(), self.insp_la()) { if (i.cale.replace(s) - s).abs() > 0.001 || i.cale_e.replace(i.ecran) != i.ecran { emule(&i.web, i.ecran, s) } } }
     fn insp_arbre(&mut self) { let Some(i) = &mut self.x.insp else { return }; if std::mem::replace(&mut i.arbre, true) { return self.insp_but() } i.va("DOM.enable", json!({})); i.va("Overlay.enable", json!({})); /* Styles are only answered once the engine has read every sheet: what was asked meanwhile is asked again */ let e = i.envoi(); cdp(&i.web, "CSS.enable", json!({}), Box::new(move |_| e(EvI::Refait))); self.insp_document() }
     fn insp_document(&mut self) { let Some(i) = &self.x.insp else { return }; let e = i.envoi(); cdp(&i.web, "DOM.getDocument", json!({ "depth": 4, "pierce": true }), Box::new(move |v| e(EvI::Arbre(v)))) }
     /// Does what was asked for before the tree was there.
-    fn insp_but(&mut self) { let k = self.k(); let zoom = self.zoom_de(self.act) as f32 / 100.0; let Some(i) = self.x.insp.as_mut().filter(|i| i.racine > 0) else { return }; match i.but.take() { Some(But::Souris) => { i.vise = true; i.va("Overlay.setInspectMode", json!({ "mode": "searchForNode", "highlightConfig": eclaire() })) }
+    fn insp_but(&mut self) { let k = self.k(); let zoom = if let Some((_, s)) = self.insp_ecran() { s } else { self.zoom_de(self.act) as f32 / 100.0 }; let Some(i) = self.x.insp.as_mut().filter(|i| i.racine > 0) else { return }; match i.but.take() { Some(But::Souris) => { i.vise = true; i.va("Overlay.setInspectMode", json!({ "mode": "searchForNode", "highlightConfig": eclaire() })) }
         Some(But::Point(x, y)) => { let e = i.envoi(); cdp(&i.web, "DOM.getNodeForLocation", json!({ "x": (x as f32 / k / zoom) as i32, "y": (y as f32 / k / zoom) as i32, "ignorePointerEventsNone": true }), Box::new(move |v| if let Some(b) = v.and_then(|v| v["backendNodeId"].as_i64()) { e(EvI::Vise(b)) })) } None => {} } }
     /// New content: drawn again soon, ten times a second at most.
     fn insp_neuf(&mut self) { let la = self.insp_la().is_some(); let h = self.h; if let Some(i) = &mut self.x.insp { if la && !std::mem::replace(&mut i.attend, true) { unsafe { SetTimer(Some(h), 8, 100, None); } } } }
@@ -169,7 +216,7 @@ impl App {
             EvI::Style(n, v) => if i.sel == n { i.regles = v.map(|v| regles(&v, &i.feuilles)).unwrap_or_default() },
             EvI::Boite(n, v) => if i.sel == n { i.boite = v.map(|v| { let m = &v["model"]; format!("{} × {}", m["width"], m["height"]) }).unwrap_or_default() },
             EvI::Corps(id, v) => if let Some(q) = i.reqs.iter_mut().rev().find(|r| r.id == id) { q.corps = Some(match v { Some(v) if v["base64Encoded"] == true => String::new(), Some(v) => tx(&v["body"]).chars().take(60_000).collect(), None => String::new() }) },
-            EvI::Sans(k) => i.absent[k] = true, EvI::Copie(s, m) => { if let Some(s) = s { copie(self.h, &s); self.dire(m) } } EvI::Refait => { let n = i.sel; if n > 0 { self.insp_styles(n) } }
+            EvI::Sans(k) => i.absent[k] = true, EvI::Garde(s, v) => i.recoit(s, v), EvI::Copie(s, m) => { if let Some(s) = s { copie(self.h, &s); self.dire(m) } } EvI::Refait => { let n = i.sel; if n > 0 { self.insp_styles(n) } }
         } self.insp_neuf()
     }
     fn insp_styles(&mut self, n: i64) { let Some(i) = &self.x.insp else { return }; let (a, b) = (i.envoi(), i.envoi()); cdp(&i.web, "CSS.getMatchedStylesForNode", json!({ "nodeId": n }), Box::new(move |v| a(EvI::Style(n, v)))); cdp(&i.web, "DOM.getBoxModel", json!({ "nodeId": n }), Box::new(move |v| b(EvI::Boite(n, v)))) }
@@ -177,12 +224,16 @@ impl App {
     fn insp_choisit(&mut self, n: i64) { let Some(i) = &mut self.x.insp else { return }; let Some(mut p) = i.noeuds.get(&n).map(|x| x.parent) else { return }; while let Some(x) = i.noeuds.get_mut(&p) { x.ouvert = true; p = x.parent } if i.sel != n { i.regles.clear(); i.boite.clear(); i.y[3].set(0.0) } i.sel = n; i.edite = None; i.montre.set(true); if i.noeuds.get(&n).is_some_and(|x| x.genre == 1) { self.insp_styles(n) } self.insp_dessus() }
     /// Mouse over a line of the tree: the element lights up in the page.
     pub fn insp_survol(&mut self) { let Some(i) = self.x.insp.as_ref().filter(|i| i.arbre && !i.vise) else { return }; if let Some(n) = self.sur.strip_prefix("insp\tnoeud:").and_then(|n| n.parse::<i64>().ok()) { i.va("Overlay.highlightNode", json!({ "highlightConfig": eclaire(), "nodeId": n })) } else { i.va("Overlay.hideHighlight", json!({})) } }
-    pub fn insp_roue(&mut self, x: f32, y: f32, n: f32) -> bool { let Some(i) = self.insp_la() else { return false }; if !dedans(&self.scene.insp, x, y) { return false } for k in 0..5 { let r = i.zones[k].get(); if r[2] > 0.0 && dedans(&r, x, y) { let (h, v) = i.haut[k].get(); let m = (h - v).max(0.0); let a = (i.y[k].get() + n).clamp(0.0, m); i.y[k].set(a); if k == 1 { i.colle.set(a >= m - 2.0) } break } } self.insp_dessus(); true }
+    pub fn insp_roue(&mut self, x: f32, y: f32, n: f32) -> bool { let Some(i) = self.insp_la() else { return false }; if !dedans(&self.scene.insp, x, y) { return false } for k in 0..6 { let r = i.zones[k].get(); if r[2] > 0.0 && dedans(&r, x, y) { let (h, v) = i.haut[k].get(); let m = (h - v).max(0.0); let a = (i.y[k].get() + n).clamp(0.0, m); i.y[k].set(a); if k == 1 { i.colle.set(a >= m - 2.0) } break } } self.insp_dessus(); true }
     pub fn insp_tire(&mut self, x: f32, y: f32) { let (a, b) = (self.scene.trou, self.scene.insp); let bas = b[1] > a[1] + 1.0; if let Some(i) = &mut self.x.insp { i.part = if bas { (b[1] + b[3] - y - 6.0) / (b[1] + b[3] - a[1]) } else { (b[0] + b[2] - x - 6.0) / (b[0] + b[2] - a[0]) }.clamp(0.15, 0.85) } self.refait(None) }
 
     pub fn insp_ordre(&mut self, a: &str) {
-        let (o, v) = a.split_once(':').unwrap_or((a, "")); let n: i64 = v.parse().unwrap_or(0); match o { "ferme" => return self.insp_ferme(), "vue" => { if n == 0 { self.insp_arbre() } if let Some(i) = &mut self.x.insp { i.vue = n as usize; i.edite = None } self.sale = true; if n == 1 { self.insp_saisie("") } return } "cote" => { self.st.set.insp_cote = if self.insp_bas(self.insp_large()) { "droite" } else { "bas" }.into(); self.st.save_settings(); self.sale = true; return } "edge" => { if let Some(x) = self.web_de(self.act) { unsafe { let _ = x.OpenDevToolsWindow(); } } return } "saisir" => { let b = self.x.insp.as_ref().map(|i| i.brouillon.clone()).unwrap_or_default(); return self.insp_saisie(&b) } _ => {} }
+        let (o, v) = a.split_once(':').unwrap_or((a, "")); let n: i64 = v.parse().unwrap_or(0); match o { "ferme" => return self.insp_ferme(), "vue" => { if n == 0 { self.insp_arbre() } if n == 3 { self.insp_gardes() } if let Some(i) = &mut self.x.insp { i.vue = n as usize; i.edite = None } self.sale = true; if n == 1 { self.insp_saisie("") } return } "cote" => { self.st.set.insp_cote = if self.insp_bas(self.insp_large()) { "droite" } else { "bas" }.into(); self.st.save_settings(); self.sale = true; return } "edge" => { if let Some(x) = self.web_de(self.act) { unsafe { let _ = x.OpenDevToolsWindow(); } } return } "saisir" => { let b = self.x.insp.as_ref().map(|i| i.brouillon.clone()).unwrap_or_default(); return self.insp_saisie(&b) } _ => {} }
+        if matches!(o, "ecran" | "tourne") { return self.insp_mobile(o, n) } if o == "efface" { return self.insp_efface(n) }
         let Some(i) = &mut self.x.insp else { return }; match o {
+            "relire" => return self.insp_gardes(),
+            "garde" => { let k = n as usize; i.ouverte = if i.ouverte == Some(k) { None } else { Some(k) } }
+            "garde-copie" => if let Some(d) = i.gardes.get(n as usize) { let e = i.envoi(); e(EvI::Copie(Some(d.val.clone()), "Valeur copiée")) },
             "vise" => { let on = i.vise; i.vue = 0; if on { i.vise = false; i.va("Overlay.setInspectMode", json!({ "mode": "none", "highlightConfig": eclaire() })) } else { i.but = Some(But::Souris); self.insp_arbre() } self.sale = true }
             "vider" => { if i.vue == 1 { i.lignes.clear(); i.erreurs = 0 } else { i.reqs.clear(); i.choisie = None } }
             "ligne" => if let Some(l) = i.lignes.get(n as usize) { let s = l.s.clone(); envoie(Msg::Plus(Ev::Insp(i.tab, i.n, EvI::Copie(Some(s), "Message copié")))) },
@@ -216,6 +267,16 @@ impl App {
             Some((r, p)) => { let Some(x) = i.regles.get_mut(r) else { return }; match (p, lit_prop(&q)) { (Some(p), None) if q.is_empty() && p < x.props.len() => { x.props.remove(p); } (Some(p), Some(n)) if p < x.props.len() => x.props[p] = n, (None, Some(n)) => x.props.push(n), (_, None) if q.is_empty() => return, _ => return self.dire("Écris un style complet, par exemple color: red") } self.insp_pose(r) } None => {} } self.sale = true
     }
 }
+/// Size of an emulated screen, in points.
+fn taille(n: usize, tourne: bool) -> (f32, f32) { let e = ECRANS[n.min(ECRANS.len() - 1)]; if tourne { (e.2, e.1) } else { (e.1, e.2) } }
+/// Gives the page the screen, the touch and the name of a phone, or takes them back.
+fn emule(web: &ICoreWebView2, e: Option<(usize, bool)>, s: f32) {
+    let va = |m: &str, p: Value| cdp(web, m, p, Box::new(|_| {})); let Some((n, tourne)) = e else { for (m, p) in [("Emulation.clearDeviceMetricsOverride", json!({})), ("Emulation.setTouchEmulationEnabled", json!({ "enabled": false })), ("Emulation.setEmitTouchEventsForMouse", json!({ "enabled": false })), ("Emulation.setUserAgentOverride", json!({ "userAgent": "" }))] { va(m, p) } return };
+    let (l, h) = taille(n, tourne); va("Emulation.setDeviceMetricsOverride", json!({ "width": l as i32, "height": h as i32, "screenWidth": l as i32, "screenHeight": h as i32, "deviceScaleFactor": ECRANS[n].3, "mobile": true, "scale": s, "screenOrientation": { "type": if tourne { "landscapePrimary" } else { "portraitPrimary" }, "angle": if tourne { 90 } else { 0 } } }));
+}
+/// The engine's own name, as its phone version says it.
+fn nom_mobile(u: &str) -> String { let u = match (u.find('('), u.find(')')) { (Some(a), Some(b)) if a < b => format!("{}(Linux; Android 10; K){}", &u[..a], &u[b + 1..]), _ => u.into() }; u.replace(" Safari/", " Mobile Safari/") }
+fn jour(s: f64) -> String { let j = ((s - crate::store::now() as f64) / 86400.0).round() as i64; if j <= 0 { "Expire aujourd’hui".into() } else if j == 1 { "Expire dans 1 jour".into() } else { format!("Expire dans {j} jours") } }
 /// `attributeRemoved` carries no value.
 fn k_attr(v: &Value) -> usize { if v["value"].is_null() { 14 } else { 13 } }
 fn dedans(r: &Rect, x: f32, y: f32) -> bool { x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3] }
@@ -238,11 +299,11 @@ impl App {
         // Grip between the page and the inspector
         let g = if bas { [r[0], r[1] - 12.0, r[2], 12.0] } else { [r[0] - 12.0, r[1], 12.0, r[3]] }; let b = if bas { [g[0] + g[2] / 2.0 - 26.0, g[1] + 3.0, 52.0, 6.0] } else { [g[0] + 3.0, g[1] + g[3] / 2.0 - 26.0, 6.0, 52.0] }; p.presse(b, 3.0, "ui:insp-tire", i.tire, 1.6); p.zone(g, "ui:insp-tire", 0, "");
         // Views on the left, tools on the right
-        let (x, l) = (r[0] + 8.0, r[2] - 18.0); let mut d = x + l; let cy = r[1] + 11.0; let outils = [("stop", "ferme", "Fermer l’inspecteur"), ("code", "edge", "Outils complets d’Edge, dans leur fenêtre"), ("side", "cote", if bas { "Placer à droite" } else { "Placer en bas" }), ("poubelle", "vider", "Vider la liste"), ("cible", "vise", "Désigner un élément dans la page")];
-        for (ic, a, dit) in outils { if a == "vider" && i.vue == 0 || a == "cote" && self.insp_large() < 800.0 { continue } d -= 30.0; p.bouton([d, cy + 1.0, 28.0, 28.0], ic, &format!("insp\t{a}"), dit, a == "vise" && i.vise, false); d -= 5.0 }
-        let noms = ["Éléments", "Console", "Réseau"]; let large = noms.iter().map(|n| (p.m)(n, Texte) + 34.0).sum::<f32>() < d - x; let mut vx = x; for (k, n) in noms.iter().enumerate() { let a = format!("insp\tvue:{k}"); if large { vx += p.puce(vx, cy - 1.0, n, &a, i.vue == k) + 8.0 } else { p.bouton([vx, cy, 30.0, 30.0], ["dossier", "code", "globe"][k], &a, n, i.vue == k, false); vx += 36.0 } if k == 1 && i.erreurs > 0 { p.s.d.push(D::Rond([vx - 14.0, cy, 7.0, 7.0], 3.5, rouge)) } }
+        let (x, l) = (r[0] + 8.0, r[2] - 18.0); let mut d = x + l; let cy = r[1] + 11.0; let outils = [("stop", "ferme", "Fermer l’inspecteur"), ("code", "edge", "Outils complets d’Edge, dans leur fenêtre"), ("side", "cote", if bas { "Placer à droite" } else { "Placer en bas" }), ("poubelle", "vider", "Vider la liste"), ("cible", "vise", "Désigner un élément dans la page"), ("mobile", "ecran", if i.ecran.is_some() { "Quitter la vue mobile" } else { "Voir la page comme sur un téléphone" })];
+        for (ic, a, dit) in outils { if a == "vider" && matches!(i.vue, 0 | 3) || a == "cote" && self.insp_large() < 800.0 { continue } d -= 30.0; p.bouton([d, cy + 1.0, 28.0, 28.0], ic, &format!("insp\t{a}"), dit, a == "vise" && i.vise || a == "ecran" && i.ecran.is_some(), false); d -= 5.0 }
+        let noms = ["Éléments", "Console", "Réseau", "Stockage"]; let large = noms.iter().map(|n| (p.m)(n, Texte) + 34.0).sum::<f32>() < d - x; let mut vx = x; for (k, n) in noms.iter().enumerate() { let a = format!("insp\tvue:{k}"); if large || i.vue == k && (p.m)(n, Texte) + 34.0 + 36.0 * 3.0 < d - x { vx += p.puce(vx, cy - 1.0, n, &a, i.vue == k) + 8.0 } else { p.bouton([vx, cy, 30.0, 30.0], ["dossier", "code", "globe", "ram"][k], &a, n, i.vue == k, false); vx += 36.0 } if k == 1 && i.erreurs > 0 { p.s.d.push(D::Rond([vx - 14.0, cy, 7.0, 7.0], 3.5, rouge)) } }
         let c = [x, r[1] + TETE, l, r[3] - TETE - 8.0]; if i.absent[i.vue] { let h = p.para(c[0] + 8.0, c[1] + 12.0, c[2] - 16.0, "Cette partie n’est pas disponible avec cette version du moteur. Les outils complets d’Edge restent accessibles.", Texte, t.mu); p.puce(c[0] + 8.0, c[1] + h + 24.0, "Ouvrir les outils d’Edge", "insp\tedge", false); return }
-        let mut q = Trait_ { p, cw }; match i.vue { 0 => self.insp_elements(&mut q, i, c, bas), 1 => self.insp_console(&mut q, i, c, rouge), _ => self.insp_reseau(&mut q, i, c, rouge) }
+        let mut q = Trait_ { p, cw }; match i.vue { 0 => self.insp_elements(&mut q, i, c, bas), 1 => self.insp_console(&mut q, i, c, rouge), 2 => self.insp_reseau(&mut q, i, c, rouge), _ => self.insp_stock(&mut q, i, c) }
     }
     /// Line to write in, at the bottom.
     fn insp_ligne(&self, q: &mut Trait_, c: Rect, vide: &str) { let t = q.p.t; let r = [c[0], c[1] + c[3] - 38.0, c[2], 38.0]; q.p.relief(r, 15.0, true, 2.6); q.p.ico("fwd", r[0] + 11.0, r[1] + 12.0, 14.0, t.ac); q.p.s.champ_i = [r[0] + 32.0, r[1] + 7.0, r[2] - 48.0, 24.0]; if self.edite != Edite::Invite || self.inv != Inv::Insp { let b = self.x.insp.as_ref().map_or("", |i| i.brouillon.as_str()); let z = [r[0] + 32.0, r[1], r[2] - 44.0, 38.0]; if b.is_empty() || vide.is_empty() { q.p.txt(z, vide, Texte, t.mu, G) } else { q.p.txt(z, brut(&net(b)), Code, t.tx, G) } q.p.zone(r, "insp\tsaisir", 0, "") } }
@@ -267,6 +328,21 @@ impl App {
         q.ferme(i, 2); if v.is_empty() { q.p.para(c[0] + 8.0, z[1] + 10.0, c[2] - 20.0, if i.reqs.is_empty() { "Les requêtes de la page apparaîtront ici. Recharge-la pour tout voir depuis le début." } else { "Aucune requête de ce genre" }, Texte, t.mu); }
         q.p.txt([c[0] + 4.0, pied, c[2] - 12.0, 24.0], if v.len() == 1 { format!("1 requête, {}", tr(&poids(somme))) } else { format!("{} requêtes, {}", v.len(), tr(&poids(somme))) }, Petit, t.mu, G); if bl > 0 { q.p.txt([c[0] + 4.0, pied, c[2] - 16.0, 24.0], if bl == 1 { "1 bloquée par Souffle".to_string() } else { format!("{bl} bloquées par Souffle") }, Petit, t.ac, Dr) }
     }
+    /// What the site keeps on this computer. A line opens on its value.
+    fn insp_stock(&self, q: &mut Trait_, i: &Insp, c: Rect) {
+        let t = q.p.t; let mut x = c[0]; for (n, a) in [("Relire", "relire"), ("Tout effacer", "efface:-1")] { if a != "relire" && i.gardes.is_empty() { continue } x += q.p.puce(x, c[1], n, &format!("insp\t{a}"), false) + 6.0 } if i.poids > 0 { q.p.txt([x + 4.0, c[1], (c[0] + c[2] - x - 14.0).max(10.0), 32.0], poids(i.poids), Petit, t.mu, Dr) }
+        let z = [c[0], c[1] + 44.0, c[2], c[3] - 48.0]; if i.gardes.is_empty() { q.p.para(c[0] + 8.0, z[1] + 6.0, c[2] - 20.0, "Ce site ne garde rien sur ton ordinateur pour cette page.", Texte, t.mu); return } let n = ((c[2] - 44.0) / q.cw) as usize;
+        let ouvre = |k: usize| if i.ouverte == Some(k) { coupe(&i.gardes[k].val, n, 40) } else { vec![] }; let haut = |k: usize, l: &[String]| 30.0 + if i.ouverte == Some(k) { l.len() as f32 * 17.0 + i.gardes[k].dit.len() as f32 * 19.0 + 46.0 } else { 0.0 }; let tetes = |k: usize| k == 0 || i.gardes[k - 1].sorte != i.gardes[k].sorte;
+        let l: Vec<(Vec<String>, f32)> = (0..i.gardes.len()).map(|k| { let v = ouvre(k); let h = haut(k, &v); (v, h) }).collect(); let mut y = q.ouvre(i, 5, z, l.iter().enumerate().map(|(k, l)| l.1 + if tetes(k) { 34.0 } else { 0.0 }).sum::<f32>() + 8.0);
+        for (k, (v, h)) in l.iter().enumerate() { let d = &i.gardes[k]; if tetes(k) { if y + 34.0 >= z[1] && y <= z[1] + z[3] { q.p.txt([c[0] + 4.0, y + 8.0, c[2] - 60.0, 22.0], SORTES[d.sorte as usize], Fort, t.ac, G); q.p.txt([c[0] + 4.0, y + 8.0, c[2] - 18.0, 22.0], i.gardes.iter().filter(|x| x.sorte == d.sorte).count().to_string(), Petit, t.mu, Dr) } y += 34.0 }
+            if y + h >= z[1] && y <= z[1] + z[3] { let a = format!("insp\tgarde:{k}"); let sur = q.p.sur == a; let la = i.ouverte == Some(k); if la || sur { q.p.relief([c[0] + 2.0, y + 2.0, c[2] - 14.0, h - 4.0], 11.0, la, 1.4) } let droite = c[0] + c[2] - 42.0; let ln = (d.nom.chars().count() as f32 * q.cw + 10.0).min((droite - c[0]) * if la || d.val.is_empty() { 0.96 } else { 0.55 }); let cw = q.cw; let max = |l: f32| (l / cw).max(1.0) as usize;
+                q.code(c[0] + 12.0, y + 4.0, &court(&net(&d.nom), max(ln)), if sur || la { t.ac } else { t.tx }); if !la { q.code(c[0] + 18.0 + ln, y + 4.0, &court(&net(&d.val.chars().take(300).collect::<String>()), max(droite - c[0] - ln - 24.0)), t.mu); } q.p.zone([c[0], y, c[2] - 44.0, 30.0], a, 0, ""); q.p.bouton([droite, y + 3.0, 24.0, 24.0], "poubelle", &format!("insp\tefface:{k}"), "Effacer", false, false);
+                if la { let mut y = y + 32.0; for s in v { q.code(c[0] + 14.0, y - 2.0, s, t.tx); y += 17.0 } y += 5.0; for s in &d.dit { q.p.txt([c[0] + 14.0, y, c[2] - 40.0, 19.0], s.clone(), Petit, t.mu, G); y += 19.0 } if d.v["httpOnly"] != true && !d.val.is_empty() { q.p.puce(c[0] + 12.0, y + 2.0, "Copier la valeur", &format!("insp\tgarde-copie:{k}"), false); } } } y += h } q.ferme(i, 5)
+    }
+    /// Above the emulated screen: which one, and on which side it lies.
+    pub fn insp_barre(&self, p: &mut P, t: Rect) { let Some((e, s)) = self.insp_ecran_dans(t) else { return }; let Some((n, tourne)) = self.insp_la().and_then(|i| i.ecran) else { return }; let noms: Vec<f32> = ECRANS.iter().map(|x| (p.m)(x.0, Texte) + 26.0).collect(); let tout = noms.iter().sum::<f32>() + 12.0 + 40.0; let large = tout < t[2] - 20.0; let mut x = t[0] + if large { (t[2] - tout) / 2.0 } else { 12.0 }; let y = t[1] + 10.0;
+        for (k, m) in ECRANS.iter().enumerate() { if large { x += p.puce(x, y, m.0, &format!("insp\tecran:{}", k + 1), k == n) + 6.0 } else { p.bouton([x, y, 32.0, 32.0], "mobile", &format!("insp\tecran:{}", k + 1), m.0, k == n, false); x += 38.0 } } p.bouton([x, y, 32.0, 32.0], "reload", "insp\ttourne", "Tourner l’écran", tourne, false);
+        p.relief([e[0] - 9.0, e[1] - 9.0, e[2] + 18.0, e[3] + 18.0], 30.0, false, 4.0); let (l, h) = taille(n, tourne); p.txt([t[0], e[1] + e[3] + 11.0, t[2], 20.0], brut(&format!("{l} × {h}   {} %", (s * 100.0).round())), Petit, p.t.mu, C) }
     fn insp_detail(&self, q: &mut Trait_, i: &Insp, r: &Req, c: Rect, rouge: u32) {
         let t = q.p.t; q.p.bouton([c[0], c[1], 30.0, 30.0], "back", "insp\tretour", "Revenir à la liste", false, false); q.p.txt([c[0] + 40.0, c[1], c[2] - 44.0, 30.0], brut(&net(&bout(&r.url))), Fort, t.tx, G); let mut x = c[0]; x += q.p.puce(x, c[1] + 38.0, "Copier l’adresse", "insp\turl", false) + 8.0; if r.sort != Sort::Bloque && r.sort != Sort::Cours && r.corps.is_none() { q.p.puce(x, c[1] + 38.0, "Voir la réponse", "insp\tcorps", false); }
         // Titles are ours, contents belong to the page
@@ -296,6 +372,7 @@ impl App {
 
 #[cfg(test)] mod tests { use super::*;
     #[test] fn valeurs() { assert_eq!(dit(&json!({ "type": "string", "value": "a" }), true), "\"a\""); assert_eq!(dit(&json!({ "type": "number", "value": 4 }), false), "4"); assert_eq!(dit(&json!({ "type": "number", "unserializableValue": "NaN" }), false), "NaN"); assert_eq!(dit(&json!({ "type": "undefined" }), false), "undefined"); assert_eq!(dit(&json!({ "type": "object", "preview": { "description": "Object", "overflow": true, "properties": [{ "name": "a", "type": "number", "value": "1" }, { "name": "b", "type": "string", "value": "x" }] } }), false), "{a: 1, b: \"x\", …}"); assert_eq!(dit(&json!({ "type": "object", "preview": { "subtype": "array", "description": "Array(2)", "properties": [{ "name": "0", "type": "number", "value": "1" }, { "name": "1", "type": "number", "value": "2" }] } }), false), "Array(2) [1, 2]") }
+    #[test] fn mobile() { assert_eq!(nom_mobile("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"), "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"); assert_eq!(taille(0, true), (844.0, 390.0)) }
     #[test] fn phrases() { let s = |v: &str| json!({ "type": "string", "value": v }); assert_eq!(phrase(&[s("%cStop%s %d%%"), s("color:red"), s("!"), json!({ "type": "number", "value": 5 }), s("fin")]), "Stop! 5% fin"); assert_eq!(phrase(&[s("100%"), s("a")]), "100% a"); assert_eq!(phrase(&[]), "") }
     #[test] fn propre() { assert_eq!(net("a\u{202e}b\nc"), "a·b c"); assert_eq!(coupe("abcdefghij\nk", 8, 9), ["abcdefgh", "ij", "k"]); assert_eq!(coupe(&"x\n".repeat(50), 8, 3).len(), 3); assert_eq!(bout("https://a.fr/x/y.js?v=1"), "y.js"); assert_eq!(court("éééé", 3), "éé…") }
     #[test] fn styles() { let l = vec![lit_prop("color: red !important").unwrap(), Prop { off: true, ..lit_prop("margin: 0 4px;").unwrap() }, Prop { ecrit: false, ..lit_prop("top: 1px").unwrap() }]; assert_eq!(texte_css(&l), "color: red !important; /* margin: 0 4px; */"); assert!(lit_prop("color").is_none() && lit_prop("color: red } body { a: b").is_none() && lit_prop(": x").is_none());

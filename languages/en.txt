@@ -939,3 +939,33 @@ Onglets sur plusieurs lignes	Tabs on several lines
 Onglets précédents	Previous tabs
 Onglets suivants	Next tabs
 Un clic droit dessus la change aussi	A right click on it changes it too
+Vidéo légère	Lighter video
+YouTube en 720p au plus, et moins dans une petite fenêtre. La qualité choisie à la main est gardée.	YouTube at 720p at most, and lower in a small window. A quality you pick yourself is kept.
+Pause en arrière-plan	Pause in the background
+Dans un autre programme, les animations sans fin et les GIF s’arrêtent. Souffle caché, la page n’est plus dessinée.	While you use another program, endless animations and GIFs stop. When Souffle is hidden, the page is no longer drawn.
+Stockage	Storage
+Cookies	Cookies
+Stockage local	Local storage
+Stockage de session	Session storage
+Bases de données	Databases
+Cache de la page	Page cache
+Relire	Read again
+Tout effacer	Erase all
+Ce site ne garde rien sur ton ordinateur pour cette page.	This site keeps nothing on your computer for this page.
+Copier la valeur	Copy the value
+Valeur copiée	Value copied
+Oublié à la fermeture	Forgotten on closing
+Caché aux scripts de la page	Hidden from the page’s scripts
+Peut circuler sans chiffrement	May travel unencrypted
+Expire aujourd’hui	Expires today
+Expire dans 1 jour	Expires in 1 day
+Expire dans {#} jours	Expires in {} days
+Effacer les données de {} ?	Erase the data of {}?
+Tu y seras peut-être déconnecté, et les réglages gardés par ce site seront perdus.	You may be signed out, and the settings kept by this site will be lost.
+Données effacées. Recharge la page pour repartir de zéro.	Data erased. Reload the page to start afresh.
+Voir la page comme sur un téléphone	See the page as on a phone
+Quitter la vue mobile	Leave the mobile view
+Téléphone	Phone
+Petit téléphone	Small phone
+Tablette	Tablet
+Tourner l’écran	Turn the screen

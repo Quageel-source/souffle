@@ -939,3 +939,33 @@ Onglets sur plusieurs lignes	Schede su più righe
 Onglets précédents	Schede precedenti
 Onglets suivants	Schede successive
 Un clic droit dessus la change aussi	Si cambia anche con un clic destro sopra
+Vidéo légère	Video leggero
+YouTube en 720p au plus, et moins dans une petite fenêtre. La qualité choisie à la main est gardée.	YouTube al massimo a 720p, e meno in una finestra piccola. La qualità scelta a mano resta.
+Pause en arrière-plan	Pausa in secondo piano
+Dans un autre programme, les animations sans fin et les GIF s’arrêtent. Souffle caché, la page n’est plus dessinée.	Mentre usi un altro programma, le animazioni senza fine e le GIF si fermano. Con Souffle nascosto, la pagina non viene più disegnata.
+Stockage	Archivio
+Cookies	Cookie
+Stockage local	Archivio locale
+Stockage de session	Archivio di sessione
+Bases de données	Database
+Cache de la page	Cache della pagina
+Relire	Rileggi
+Tout effacer	Cancella tutto
+Ce site ne garde rien sur ton ordinateur pour cette page.	Questo sito non conserva nulla sul tuo computer per questa pagina.
+Copier la valeur	Copia il valore
+Valeur copiée	Valore copiato
+Oublié à la fermeture	Dimenticato alla chiusura
+Caché aux scripts de la page	Nascosto agli script della pagina
+Peut circuler sans chiffrement	Può viaggiare senza cifratura
+Expire aujourd’hui	Scade oggi
+Expire dans 1 jour	Scade tra 1 giorno
+Expire dans {#} jours	Scade tra {} giorni
+Effacer les données de {} ?	Cancellare i dati di {}?
+Tu y seras peut-être déconnecté, et les réglages gardés par ce site seront perdus.	Potresti essere disconnesso, e le impostazioni conservate da questo sito andranno perse.
+Données effacées. Recharge la page pour repartir de zéro.	Dati cancellati. Ricarica la pagina per ripartire da zero.
+Voir la page comme sur un téléphone	Vedi la pagina come su un telefono
+Quitter la vue mobile	Esci dalla vista mobile
+Téléphone	Telefono
+Petit téléphone	Telefono piccolo
+Tablette	Tablet
+Tourner l’écran	Ruota lo schermo

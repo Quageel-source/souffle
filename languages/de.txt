@@ -940,3 +940,33 @@ Onglets sur plusieurs lignes	Tabs in mehreren Zeilen
 Onglets précédents	Vorherige Tabs
 Onglets suivants	Nächste Tabs
 Un clic droit dessus la change aussi	Ein Rechtsklick darauf ändert sie auch
+Vidéo légère	Leichtes Video
+YouTube en 720p au plus, et moins dans une petite fenêtre. La qualité choisie à la main est gardée.	YouTube mit höchstens 720p, in einem kleinen Fenster weniger. Eine selbst gewählte Qualität bleibt.
+Pause en arrière-plan	Pause im Hintergrund
+Dans un autre programme, les animations sans fin et les GIF s’arrêtent. Souffle caché, la page n’est plus dessinée.	In einem anderen Programm halten endlose Animationen und GIFs an. Ist Souffle verdeckt, wird die Seite nicht mehr gezeichnet.
+Stockage	Speicher
+Cookies	Cookies
+Stockage local	Lokaler Speicher
+Stockage de session	Sitzungsspeicher
+Bases de données	Datenbanken
+Cache de la page	Seiten-Cache
+Relire	Neu lesen
+Tout effacer	Alles löschen
+Ce site ne garde rien sur ton ordinateur pour cette page.	Diese Website speichert für diese Seite nichts auf deinem Computer.
+Copier la valeur	Wert kopieren
+Valeur copiée	Wert kopiert
+Oublié à la fermeture	Wird beim Schließen vergessen
+Caché aux scripts de la page	Für Skripte der Seite unsichtbar
+Peut circuler sans chiffrement	Kann unverschlüsselt übertragen werden
+Expire aujourd’hui	Läuft heute ab
+Expire dans 1 jour	Läuft in 1 Tag ab
+Expire dans {#} jours	Läuft in {} Tagen ab
+Effacer les données de {} ?	Daten von {} löschen?
+Tu y seras peut-être déconnecté, et les réglages gardés par ce site seront perdus.	Du wirst dort vielleicht abgemeldet, und die Einstellungen dieser Website gehen verloren.
+Données effacées. Recharge la page pour repartir de zéro.	Daten gelöscht. Lade die Seite neu, um von vorn zu beginnen.
+Voir la page comme sur un téléphone	Seite wie auf einem Telefon ansehen
+Quitter la vue mobile	Mobile Ansicht verlassen
+Téléphone	Telefon
+Petit téléphone	Kleines Telefon
+Tablette	Tablet
+Tourner l’écran	Bildschirm drehen
