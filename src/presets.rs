@@ -1,7 +1,7 @@
 //! Ready-made layouts. Each one is worked out again for the size of the window; moving an element by hand turns it into the user's own.
 use crate::store::Place; use std::{collections::BTreeMap, f32::consts::{PI, TAU}};
 /// Order, name, and side of the tabs each one starts from.
-pub const DISPOSITIONS: [(&str, &str, &str); 7] = [("bandeau", "Bandeau", "haut"), ("colonne", "Colonne", "gauche"), ("moderne", "Moderne", "haut"), ("dock", "Dock", "bas"), ("atypique", "Atypique", "droite"), ("vague", "Vague", "gauche"), ("rosace", "Rosace", "haut")];
+pub const DISPOSITIONS: [(&str, &str, &str); 9] = [("classique", "Classique", "haut"), ("classique-v", "Classique vertical", "gauche"), ("bandeau", "Bandeau", "haut"), ("colonne", "Colonne", "gauche"), ("moderne", "Moderne", "haut"), ("dock", "Dock", "bas"), ("atypique", "Atypique", "droite"), ("vague", "Vague", "gauche"), ("rosace", "Rosace", "haut")];
 /// Buttons there are to place, by the name of their action.
 #[derive(Default)] pub struct Boutons { pub outils: Vec<String>, pub nav: Vec<String>, pub actions: Vec<String> }
 /// Layouts where each button stands alone.
@@ -44,6 +44,6 @@ pub fn places(nom: &str, l: f32, h: f32, b: &Boutons) -> BTreeMap<String, Place>
 }
 #[cfg(test)] mod tests { use super::*;
     #[test] fn dedans() { let s = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>(); let b = Boutons { outils: s(&["new", "prive", "home", "down", "clock", "gear"]), nav: s(&["back", "fwd", "reload"]), actions: s(&["ui:menu", "agencer", "shield", "ui:ext", "reader"]) };
-        for d in DISPOSITIONS { for l in (500..3000).step_by(130) { for h in (420..1700).step_by(110) { let v = places(d.0, l as f32, h as f32, &b); assert!(v.contains_key("adresse")); for (n, p) in &v { assert!((0.0..=1.0).contains(&p.x) && (0.0..=1.0).contains(&p.y) && p.w <= l as f32 && p.h <= h as f32, "{} {n} {l} {h} {p:?}", d.0) } } } }
+        for d in DISPOSITIONS.iter().filter(|d| !d.0.starts_with("classique")) { for l in (500..3000).step_by(130) { for h in (420..1700).step_by(110) { let v = places(d.0, l as f32, h as f32, &b); assert!(v.contains_key("adresse")); for (n, p) in &v { assert!((0.0..=1.0).contains(&p.x) && (0.0..=1.0).contains(&p.y) && p.w <= l as f32 && p.h <= h as f32, "{} {n} {l} {h} {p:?}", d.0) } } } }
         assert_eq!(places("vague", 1240.0, 780.0, &b).keys().filter(|k| k.starts_with("b:")).count(), 17); assert_eq!(places("rosace", 1240.0, 780.0, &b).keys().filter(|k| k.starts_with("b:")).count(), 17) }
 }

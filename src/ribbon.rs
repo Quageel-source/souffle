@@ -3,7 +3,7 @@ use super::*; use super::ui::{Ic, P, mele, titre_vu}; use crate::peint::{Cote::*
 impl App {
     pub fn bandeau(&self) -> bool { self.st.set.ong_style == "bandeau" }
     /// Least room a page takes: its icon and a little air.
-    fn cellule(&self) -> f32 { let g = self.og(); if g < 24.0 { 19.0 } else if g < 30.0 { 21.0 } else { 24.0 } }
+    pub fn cellule(&self) -> f32 { let g = self.og(); if g < 24.0 { 19.0 } else if g < 30.0 { 21.0 } else { 24.0 } }
     /// Width of a column of icons: more columns when there are many pages, so that all stay in sight.
     pub fn bandeau_large(&self) -> f32 { let c = self.cellule(); let n = self.ong.iter().filter(|t| t.esp == self.esp).count() as f32; let h = (self.taille().1 - 270.0).max(120.0); let k = (n * c / h).ceil().clamp(2.0, 5.0); (k * c + 10.0).max(super::ui::VOLET) }
     /// One page: nothing but its icon, until the mouse or the choice lights its place.
@@ -17,11 +17,11 @@ impl App {
         self.marque(p, o, q); p.zone(r, format!("go\t{}", o.id), o.id, ""); if x { self.croix(p, r[0] + l - 19.0, cy - 8.0, o.id) }
     }
     /// Label of a group: its name, or how many pages it holds; one click folds and unfolds it.
-    fn etiquette(&self, p: &mut P, f: &[&Onglet], r: Rect, nom: &str) {
+    pub fn etiquette(&self, p: &mut P, f: &[&Onglet], r: Rect, nom: &str) {
         let t = p.t; let fil = f[0].fil; let gc = self.groupe(fil, t.bg).1; let a = format!("plier\t{fil}"); let sur = p.sur == a; let plie = !self.deplie(f); let act = plie && f.iter().any(|o| o.id == self.act); let fond = gc.unwrap_or(mele(t.bg, t.mu, 0.5)); if p.hors(r) { return }
         p.s.d.push(D::Rond(r, r[3] * 0.36, if act { t.ac } else if sur { mele(fond, t.tx, 0.18) } else { fond })); if f.iter().any(|o| self.depose_sur(o.id) == Some(1)) { p.s.d.push(D::Rond(r, r[3] * 0.36, t.ac)) } p.txt([r[0] + 4.0, r[1], r[2] - 8.0, r[3]], brut(nom), if r[3] < 20.0 { Petit } else { Fort }, t.bg, C); p.zone(r, a, f.iter().max_by_key(|o| o.vu).unwrap().id, &if plie { self.sites(f) } else { "Replier le groupe".into() })
     }
-    fn nom_court(&self, f: &[&Onglet]) -> String { let n = self.groupe(f[0].fil, 0).0; if n.is_empty() { f.len().to_string() } else if self.deplie(f) { n.into() } else { format!("{n} {}", f.len()) } }
+    pub fn nom_court(&self, f: &[&Onglet]) -> String { let n = self.groupe(f[0].fil, 0).0; if n.is_empty() { f.len().to_string() } else if self.deplie(f) { n.into() } else { format!("{n} {}", f.len()) } }
     /// Along a line: everything fits as long as an icon does; beyond, the line glides.
     pub fn bandeau_h(&self, p: &mut P, c: Rect) {
         let t = p.t; let cy = c[1] + c[3] / 2.0; let bh = self.og() + 6.0; let (yb, h) = (cy - bh / 2.0, bh - 4.0); let y = yb + 2.0; let cel = self.cellule(); p.s.couche = true; p.s.axe = true; p.s.plateau = c; let ep: Vec<&Onglet> = self.ong.iter().filter(|t| t.ep && t.esp == self.esp).collect(); let fils = self.fils();

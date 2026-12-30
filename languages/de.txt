@@ -1043,3 +1043,5 @@ Séparés	Einzeln
 En bandeau	Als Band
 Onglets séparés	Einzelne Tabs
 Onglets en bandeau	Tabs als Band
+Classique vertical	Klassisch senkrecht
+Ici la barre est fixe : choisis un autre style de disposition pour déplacer les éléments	Hier ist die Leiste fest: Wähle einen anderen Anordnungsstil, um Elemente zu verschieben

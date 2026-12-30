@@ -1042,3 +1042,5 @@ Séparés	Separadas
 En bandeau	Em faixa
 Onglets séparés	Abas separadas
 Onglets en bandeau	Abas em faixa
+Classique vertical	Clássico vertical
+Ici la barre est fixe : choisis un autre style de disposition pour déplacer les éléments	Aqui a barra é fixa: escolha outro estilo de layout para mover os elementos

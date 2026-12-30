@@ -1042,3 +1042,5 @@ Séparés	Separate
 En bandeau	Ribbon
 Onglets séparés	Separate tabs
 Onglets en bandeau	Tabs as a ribbon
+Classique vertical	Classic vertical
+Ici la barre est fixe : choisis un autre style de disposition pour déplacer les éléments	The bar is fixed here: pick another layout style to move the elements
