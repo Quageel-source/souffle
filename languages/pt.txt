@@ -1034,3 +1034,11 @@ Large	Larga
 Onglets compacts	Abas compactas
 Onglets confortables	Abas confortáveis
 Montrer les titres	Mostrar os títulos
+Bandeau	Faixa
+Colonne	Coluna
+Style des onglets	Estilo das abas
+En bandeau : des icônes nues, serrées les unes contre les autres	Em faixa: ícones simples, lado a lado
+Séparés	Separadas
+En bandeau	Em faixa
+Onglets séparés	Abas separadas
+Onglets en bandeau	Abas em faixa

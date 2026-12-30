@@ -1034,3 +1034,11 @@ Large	Wide
 Onglets compacts	Compact tabs
 Onglets confortables	Comfortable tabs
 Montrer les titres	Show titles
+Bandeau	Ribbon
+Colonne	Column
+Style des onglets	Tab style
+En bandeau : des icônes nues, serrées les unes contre les autres	Ribbon: bare icons, shoulder to shoulder
+Séparés	Separate
+En bandeau	Ribbon
+Onglets séparés	Separate tabs
+Onglets en bandeau	Tabs as a ribbon

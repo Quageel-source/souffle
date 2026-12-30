@@ -1035,3 +1035,11 @@ Large	Breit
 Onglets compacts	Kompakte Tabs
 Onglets confortables	Bequeme Tabs
 Montrer les titres	Titel anzeigen
+Bandeau	Band
+Colonne	Spalte
+Style des onglets	Stil der Tabs
+En bandeau : des icônes nues, serrées les unes contre les autres	Als Band: schlichte Symbole, dicht an dicht
+Séparés	Einzeln
+En bandeau	Als Band
+Onglets séparés	Einzelne Tabs
+Onglets en bandeau	Tabs als Band

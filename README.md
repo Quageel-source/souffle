@@ -34,6 +34,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Spaces**: personal, work, games… each with its own pages, groups, colors and background. Switch with one click or Ctrl+Alt+→. Spaces share the same cookies and history: they tidy, they do not isolate.
 - **One line of tabs, where you want it**: left, right, top or bottom. It glides under the wheel, fades at both ends, keeps pinned pages in place and always brings the visible page back into view. At the top or bottom, several lines remain possible.
 - **Tabs as small as you like**: comfortable, compact or tiny; every title, only the page on screen, or icons alone; narrow or wide titles. It works on all four sides, and the bar gets thinner with them.
+- **Ribbon and Column**: bare icons shoulder to shoulder on one soft band, along the top or down the side. Titles stay as long as they can be read, groups become labels, and the column widens by itself so that more than a hundred pages stay in sight.
 - **Made for hundreds of tabs** (each part optional, off by default): an overview of every page to sort, tick, close, group or move; one click to close duplicates; and pages not seen for 7, 30 or 90 days set aside in a list, never lost.
 - **Your tabs survive**: safety copies at each start and every two hours, encrypted with your Windows account; a damaged session is rebuilt from the latest one.
 - **An address bar you can trust**: it always names the document on screen, never the one a page pretends to open. Invalid certificates are refused, with no way through.
@@ -61,7 +62,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Printing**: real preview, page selection, two-sided printing, PDF.
 - **Out of the way**: on websites the whole interface folds into two thin edges, and comes back when the mouse touches them. You can also fold only the tabs, or nothing at all.
 - **Fits any size**: move and stretch the elements as you like; when the window shrinks, groups of buttons lay themselves out again and nothing overlaps.
-- **Five layouts beyond left and right**: Modern, Dock, Unusual, Wave and Rosette, where the buttons circle the dial. Each one is worked out again for the size of the window.
+- **Seven layouts beyond left and right**: Ribbon, Column, Modern, Dock, Unusual, Wave and Rosette, where the buttons circle the dial. Each one is worked out again for the size of the window.
 - **Yours to arrange**: unlock the interface with the padlock, then drag its elements anywhere over the page and stretch them by their corner; choose the panel's buttons and dial, compose the home page, pick one of ten landscapes for its background, one of twelve ready-made moods (or let the colors follow the seasons), or any color of your own with the built-in picker; the layout adapts to the window.
 - **Updates**: offered from the versions published here, checked by SHA-256 fingerprint, installed only if you accept.
 - **Languages**: English, French, Spanish, German, Italian and Portuguese.

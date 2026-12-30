@@ -1034,3 +1034,11 @@ Large	Larga
 Onglets compacts	Schede compatte
 Onglets confortables	Schede comode
 Montrer les titres	Mostra i titoli
+Bandeau	Nastro
+Colonne	Colonna
+Style des onglets	Stile delle schede
+En bandeau : des icônes nues, serrées les unes contre les autres	A nastro: icone semplici, una accanto all’altra
+Séparés	Separate
+En bandeau	A nastro
+Onglets séparés	Schede separate
+Onglets en bandeau	Schede a nastro

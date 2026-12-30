@@ -1,7 +1,7 @@
 //! Ready-made layouts. Each one is worked out again for the size of the window; moving an element by hand turns it into the user's own.
 use crate::store::Place; use std::{collections::BTreeMap, f32::consts::{PI, TAU}};
 /// Order, name, and side of the tabs each one starts from.
-pub const DISPOSITIONS: [(&str, &str, &str); 5] = [("moderne", "Moderne", "haut"), ("dock", "Dock", "bas"), ("atypique", "Atypique", "droite"), ("vague", "Vague", "gauche"), ("rosace", "Rosace", "haut")];
+pub const DISPOSITIONS: [(&str, &str, &str); 7] = [("bandeau", "Bandeau", "haut"), ("colonne", "Colonne", "gauche"), ("moderne", "Moderne", "haut"), ("dock", "Dock", "bas"), ("atypique", "Atypique", "droite"), ("vague", "Vague", "gauche"), ("rosace", "Rosace", "haut")];
 /// Buttons there are to place, by the name of their action.
 #[derive(Default)] pub struct Boutons { pub outils: Vec<String>, pub nav: Vec<String>, pub actions: Vec<String> }
 /// Layouts where each button stands alone.
@@ -17,6 +17,11 @@ pub fn places(nom: &str, l: f32, h: f32, b: &Boutons) -> BTreeMap<String, Place>
         // Everything on the middle line: tabs above, address below, the tools standing on the right
         "moderne" => { let (wt, wa) = ((l - 340.0).clamp(220.0, 780.0), (l * 0.42).clamp(220.0, 600.0)); au("logo", M, 5.0, 42.0, 42.0, (0.0, 0.0)); au("fenetre", l - M - 98.0, 12.0, 98.0, 26.0, (0.0, 0.0)); au("onglets", milieu(wt), 5.0, wt, 40.0, (wt, 0.0)); let x = milieu(wa); let y = h - M - 40.0;
             au("adresse", x, y, wa, 40.0, (wa, 0.0)); au("nav", x - 14.0 - nn, y + 3.0, nn, T, (0.0, 0.0)); au("actions", x + wa + 14.0, y + 3.0, na, T, (na, T)); au("outils", l - M - T, (h - no) / 2.0, T, no, (T, no)); au("cadran", M, h - M - 50.0, 50.0, 50.0, (0.0, 0.0)) }
+        // Two lines at the top: the ribbon of tabs, then the address between the buttons
+        "bandeau" => { au("logo", M, 5.0, 40.0, 40.0, (0.0, 0.0)); au("fenetre", l - M - 98.0, 11.0, 98.0, 26.0, (0.0, 0.0)); let wt = (l - 182.0).max(200.0); au("onglets", 58.0, 4.0, wt, 40.0, (wt, 0.0)); let y = 50.0; let place = l > 820.0; let droite = na + 14.0 + if place { no + 14.0 + 48.0 } else { 0.0 }; let x = M + nn + 12.0; let wa = (l - x - droite - M).max(180.0);
+            au("nav", M, y + 3.0, nn, T, (0.0, 0.0)); au("adresse", x, y, wa, 40.0, (wa, 0.0)); let mut d = x + wa + 14.0; au("actions", d, y + 3.0, na, T, (na, T)); d += na + 14.0; if place { au("outils", d, y + 3.0, no, T, (no, T)); au("cadran", l - M - 40.0, y - 2.0, 44.0, 44.0, (0.0, 0.0)) } }
+        // The ribbon stands on the left; the address takes the first line
+        "colonne" => { au("logo", M, 5.0, 42.0, 42.0, (0.0, 0.0)); au("fenetre", l - M - 98.0, 12.0, 98.0, 26.0, (0.0, 0.0)); let x = 66.0 + nn + 12.0; let wa = (l - x - na - 14.0 - 98.0 - 28.0).max(180.0); au("nav", 66.0, 8.0, nn, T, (0.0, 0.0)); au("adresse", x, 5.0, wa, 40.0, (wa, 0.0)); au("actions", x + wa + 14.0, 8.0, na, T, (na, T)); let ht = (h - 56.0 - 160.0).max(120.0); au("onglets", 2.0, 56.0, 56.0, ht, (0.0, ht)) }
         // Two floors at the bottom, like a dock: the address on the tabs
         "dock" => { let wt = (l - no - 150.0).clamp(200.0, 620.0); let wa = (wt * 0.62).clamp(200.0, 400.0); let tout = no + 14.0 + wt + 14.0 + 50.0; let x = milieu(tout).max(M); let y = h - 100.0; let xa = milieu(wa);
             au("logo", M, 5.0, 42.0, 42.0, (0.0, 0.0)); au("fenetre", l - M - 98.0, 12.0, 98.0, 26.0, (0.0, 0.0)); au("outils", x, bas - 2.0, no, T, (no, T)); au("onglets", x + no + 14.0, h - M - 41.0, wt, 40.0, (wt, 0.0)); au("cadran", x + no + 28.0 + wt, h - M - 48.0, 50.0, 50.0, (0.0, 0.0));

@@ -1034,3 +1034,11 @@ Large	Ancho
 Onglets compacts	Pestañas compactas
 Onglets confortables	Pestañas cómodas
 Montrer les titres	Mostrar los títulos
+Bandeau	Banda
+Colonne	Columna
+Style des onglets	Estilo de las pestañas
+En bandeau : des icônes nues, serrées les unes contre les autres	En banda: iconos sin adornos, muy juntos
+Séparés	Separadas
+En bandeau	En banda
+Onglets séparés	Pestañas separadas
+Onglets en bandeau	Pestañas en banda
