@@ -8,7 +8,9 @@ pub struct Entree { pub t: u64, pub page: String, pub dest: String, pub why: &'s
 #[derive(Default)]
 pub struct PareFeu { pub mode: String, pub pubs: bool, pub images: bool, pub permis: HashSet<String>, pub bloque: HashSet<String>, pub http_ok: HashSet<String>, pub quarantaine: HashSet<String>, /// Sites whose certificate is not valid: their padlock stays open.
     pub faux: HashSet<String>, pub journal: VecDeque<Entree>, pages: HashMap<u64, Page>, vers: HashMap<u64, Url>, pub listes: Option<crate::listes::Listes>, /// Page the inspector is watching, and why each of its addresses was refused.
-    pub suivi: Option<(u64, HashMap<String, &'static str>)> }
+    pub suivi: Option<(u64, HashMap<String, &'static str>)>, /// Why each quarantined site is there: the last fault, and the address it aimed at.
+    pub causes: HashMap<String, (&'static str, String)>, /// Pages held back by the quarantine since the last call to `retenues`: page, then site.
+    avis: Vec<(u64, String)> }
 struct Page { url: Url, refus: u32, fautes: u32, vides: Vec<String> }
 
 pub fn hote(u: &Url) -> String { u.host_str().unwrap_or("").trim_end_matches('.').to_ascii_lowercase() }
@@ -58,7 +60,7 @@ impl PareFeu {
         let port = u.port_or_known_default().unwrap_or(0);
         let (why, grave) = if self.mode == "coupe" { ("Réseau coupé", false) }
             else if liste(&self.bloque, &h) { ("Domaine bloqué par toi", false) }
-            else if liste(&self.quarantaine, &h) || liste(&self.quarantaine, &hp) { ("Site en quarantaine", false) }
+            else if liste(&self.quarantaine, &h) || liste(&self.quarantaine, &hp) { if let Some(p) = self.pages.get(&id) { let a = (id, site(&p.url)); if self.quarantaine.contains(&a.1) && !self.avis.contains(&a) { self.avis.push(a) } } ("Site en quarantaine", false) }
             else if public && !hp.is_empty() && local(&u) { ("Accès au réseau local", true) }
             else if tiers && matches!(port, 1..=79 | 110 | 111 | 135..=139 | 143 | 389 | 445 | 465 | 514 | 587 | 993 | 995 | 3306 | 3389 | 5432 | 5900 | 6379 | 6667 | 27017) { ("Port inhabituel", true) }
             else if liste(&self.permis, &h) || liste(&self.permis, &hp) { return Ok(()) }
@@ -69,13 +71,17 @@ impl PareFeu {
             else { return Ok(()) };
         if matches!(g, IMAGE | CADRE) { if let Some(p) = self.pages.get_mut(&id).filter(|p| p.vides.len() < 200) { p.vides.push(u.to_string()) } } if let Some(s) = self.suivi.as_mut().filter(|s| s.0 == id && s.1.len() < 3000) { let mut v = u.clone(); v.set_fragment(None); s.1.insert(v.into(), why); } self.note(Some(id), &h, why, grave); Err(why)
     }
+    /// Pages held back by the quarantine since the last call.
+    pub fn retenues(&mut self) -> Vec<(u64, String)> { std::mem::take(&mut self.avis) }
+    /// Out of quarantine, but not above suspicion: its faults are counted again from zero, and three more bring it back.
+    pub fn libere(&mut self, s: &str) { self.quarantaine.remove(s); self.causes.remove(s); self.avis.retain(|a| a.1 != s); for p in self.pages.values_mut().filter(|p| site(&p.url) == s) { p.fautes = 0 } }
     /// Three serious faults put the site in quarantine until Souffle closes.
     fn note(&mut self, id: Option<u64>, dest: &str, why: &'static str, grave: bool) {
         let mut page = String::new(); let mut mise = None;
         if let Some(p) = id.and_then(|i| self.pages.get_mut(&i)) { page = hote(&p.url); p.refus += 1; if grave { p.fautes += 1; if p.fautes == 3 { mise = Some(site(&p.url)) } } }
         if let Some(e) = self.journal.iter_mut().rev().take(60).find(|e| e.page == page && e.dest == dest && e.why == why) { e.n += 1; e.t = store::now() }
         else { self.journal.push_back(Entree { t: store::now(), page, dest: dest.into(), why, n: 1, grave }); if self.journal.len() > 300 { self.journal.pop_front(); } }
-        if let Some(s) = mise.filter(|s| !liste(&self.permis, s)) { self.quarantaine.insert(s.clone()); self.journal.push_back(Entree { t: store::now(), page: s.clone(), dest: s, why: "Site mis en quarantaine", n: 1, grave: true }) }
+        if let Some(s) = mise.filter(|s| !liste(&self.permis, s)) { self.quarantaine.insert(s.clone()); self.causes.insert(s.clone(), (why, dest.into())); if let Some(i) = id { self.avis.push((i, s.clone())) } self.journal.push_back(Entree { t: store::now(), page: s.clone(), dest: s, why: "Site mis en quarantaine", n: 1, grave: true }) }
     }
 }
 
@@ -90,6 +96,14 @@ mod essais {
         assert_eq!(p.demande(1, "http://[::1]/", SCRIPT), Err("Accès au réseau local"));
         assert_eq!(p.demande(1, "https://8.8.8.8/", SCRIPT), Err("Adresse IP brute"));
         assert_eq!(p.demande(1, "https://cdn.exemple.fr/a.js", SCRIPT), Err("Site en quarantaine")); assert_eq!(p.refus(1), 5);
+    }
+    #[test] fn release() {
+        let mut p = pf(); let tape = |p: &mut PareFeu| for i in 1..4 { assert!(p.demande(1, &format!("http://192.168.1.{i}/"), SCRIPT).is_err()) }; assert!(p.retenues().is_empty()); tape(&mut p);
+        // Told once, with the reason; another page of the same site is told in its turn, a page of another site is not
+        assert_eq!(p.retenues(), vec![(1, "exemple.fr".to_string())]); assert_eq!(p.causes["exemple.fr"], ("Accès au réseau local", "192.168.1.3".to_string()));
+        p.page(2, "https://m.exemple.fr/"); p.page(3, "https://autre.com/"); for i in 2..4 { for _ in 0..2 { assert!(p.demande(i, "https://m.exemple.fr/a.js", SCRIPT).is_err()) } } assert_eq!(p.retenues(), vec![(2, "exemple.fr".to_string())]);
+        // Released: it works again, still cannot reach the local network, and three new faults bring the quarantine back
+        p.libere("exemple.fr"); assert!(p.demande(1, "https://cdn.exemple.fr/a.js", SCRIPT).is_ok()); assert!(p.causes.is_empty()); tape(&mut p); assert_eq!(p.demande(1, "https://cdn.exemple.fr/a.js", SCRIPT), Err("Site en quarantaine"));
     }
     #[test] fn pending() {
         // A page that starts going to a local address, without ever arriving, gains no right over the local network

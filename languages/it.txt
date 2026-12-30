@@ -995,3 +995,5 @@ Dock	Dock
 Atypique	Insolito
 Vague	Onda
 Rosace	Rosone
+Site bloqué par le pare-feu	Sito bloccato dal firewall
+Garder bloqué	Tieni bloccato

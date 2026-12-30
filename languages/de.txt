@@ -996,3 +996,5 @@ Dock	Dock
 Atypique	Ausgefallen
 Vague	Welle
 Rosace	Rosette
+Site bloqué par le pare-feu	Website von der Firewall blockiert
+Garder bloqué	Blockiert lassen
