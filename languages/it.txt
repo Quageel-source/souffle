@@ -1044,3 +1044,4 @@ Onglets séparés	Schede separate
 Onglets en bandeau	Schede a nastro
 Classique vertical	Classico verticale
 Ici la barre est fixe : choisis un autre style de disposition pour déplacer les éléments	Qui la barra è fissa: scegli un altro stile di disposizione per spostare gli elementi
+Rechercher un onglet	Cerca una scheda

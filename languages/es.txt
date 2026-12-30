@@ -1044,3 +1044,4 @@ Onglets séparés	Pestañas separadas
 Onglets en bandeau	Pestañas en banda
 Classique vertical	Clásico vertical
 Ici la barre est fixe : choisis un autre style de disposition pour déplacer les éléments	Aquí la barra es fija: elige otro estilo de disposición para mover los elementos
+Rechercher un onglet	Buscar una pestaña

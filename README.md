@@ -62,7 +62,7 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Printing**: real preview, page selection, two-sided printing, PDF.
 - **Out of the way**: on websites the whole interface folds into two thin edges, and comes back when the mouse touches them. You can also fold only the tabs, or nothing at all.
 - **Fits any size**: move and stretch the elements as you like; when the window shrinks, groups of buttons lay themselves out again and nothing overlaps.
-- **Classic, if you prefer**: tabs joined to a toolbar, the address between its buttons, the page right under them, and a bar that is always visible and never covers the page. Tabs can also stand in a column on the left.
+- **Classic, if you prefer**: tabs joined to a toolbar, the address between its buttons, the page right under them, and a bar that is always visible and never covers the page. Tabs can also stand in a column on the left. A magnifier searches your open tabs.
 - **Seven more layouts**: Ribbon, Column, Modern, Dock, Unusual, Wave and Rosette, where the buttons circle the dial. Each one is worked out again for the size of the window.
 - **Yours to arrange**: unlock the interface with the padlock, then drag its elements anywhere over the page and stretch them by their corner; choose the panel's buttons and dial, compose the home page, pick one of ten landscapes for its background, one of twelve ready-made moods (or let the colors follow the seasons), or any color of your own with the built-in picker; the layout adapts to the window.
 - **Updates**: offered from the versions published here, checked by SHA-256 fingerprint, installed only if you accept.
