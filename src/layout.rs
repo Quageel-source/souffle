@@ -137,7 +137,7 @@ impl App {
     pub fn agence_bascule(&mut self) { self.agence ^= true; self.bloc_tire = None; self.bloc_choisi.clear(); self.ferme_pan(); self.ferme_champ(); if !self.agence { self.st.save_settings() } self.sale = true; self.refait(None); self.place() }
     /// Ready-made layout: worked out again when the window or the buttons change.
     pub fn dispose(&mut self) {
-        let d = self.st.set.disposition.clone(); if d.is_empty() { return } let o = self.cur_ref(); let (l, h) = self.taille(); let web = !super::interne(&o.url); let s = |v: &str| v.replace('\t', "-"); let mut nav = vec![]; if self.st.set.blocs_seuls { if o.bk { nav.push(s("back")) } if o.fw { nav.push(s("fwd")) } } else if o.bk || o.fw { nav.extend([s("back"), s("fwd")]) } nav.push(s("reload"));
+        let d = self.st.set.disposition.clone(); if d.is_empty() || self.app() { return } let o = self.cur_ref(); let (l, h) = self.taille(); let web = !super::interne(&o.url); let s = |v: &str| v.replace('\t', "-"); let mut nav = vec![]; if self.st.set.blocs_seuls { if o.bk { nav.push(s("back")) } if o.fw { nav.push(s("fwd")) } } else if o.bk || o.fw { nav.extend([s("back"), s("fwd")]) } nav.push(s("reload"));
         let mut actions = vec![]; if web && o.url.starts_with("http") { actions.push(s("reader")) } if !o.prive { actions.push(s("ui:ext")) } actions.extend([s("shield"), s("agencer"), s("ui:menu")]); let b = super::dispositions::Boutons { outils: self.outils_noms(), nav, actions };
         let cle = format!("{d} {l} {h} {:?} {:?} {:?}", b.outils, b.nav, b.actions); if self.x.dispo_vue == cle { return } self.x.dispo_vue = cle; self.st.set.blocs = super::dispositions::places(&d, l, h, &b);
     }

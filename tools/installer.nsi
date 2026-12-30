@@ -87,7 +87,9 @@ Function attendMaj
   StrCmp $0 0 0 patiente
   ClearErrors
   Delete "$INSTDIR\Souffle.exe"
-  IfErrors patiente fini
+  IfErrors 0 fini
+  ; Ten seconds later, only a window driven by an AI can still be using it: it is set aside further on
+  IntCmp $1 40 0 patiente fini
   patiente:
   IntOp $1 $1 + 1
   IntCmp $1 120 abandonne
@@ -97,6 +99,20 @@ Function attendMaj
   Quit
   fini:
 FunctionEnd
+; A running program cannot be replaced, but it can be renamed: the assistant that uses it goes on until it stops
+Function ecarte
+  Delete "$INSTDIR\Souffle.ancien.exe"
+  Delete "$INSTDIR\WebView2Loader.ancien.dll"
+  ClearErrors
+  Delete "$INSTDIR\Souffle.exe"
+  IfErrors 0 +2
+  Rename "$INSTDIR\Souffle.exe" "$INSTDIR\Souffle.ancien.exe"
+  ClearErrors
+  Delete "$INSTDIR\WebView2Loader.dll"
+  IfErrors 0 +2
+  Rename "$INSTDIR\WebView2Loader.dll" "$INSTDIR\WebView2Loader.ancien.dll"
+  ClearErrors
+FunctionEnd
 Section "Souffle"
   SectionIn RO
   StrCmp $Maj 1 0 +3
@@ -104,6 +120,7 @@ Section "Souffle"
   Goto +2
   Call attendFermeture
   SetOutPath "$INSTDIR"
+  Call ecarte
   StrCpy $2 1
   ${If} ${SurArm}
     File "${ARM}/Souffle.exe"
@@ -148,6 +165,8 @@ Section "un.Souffle"
   Call un.attendFermeture
   ExecWait '"$INSTDIR\Souffle.exe" --oublie'
   Delete "$INSTDIR\Souffle.exe"
+  Delete "$INSTDIR\Souffle.ancien.exe"
+  Delete "$INSTDIR\WebView2Loader.ancien.dll"
   Delete "$INSTDIR\WebView2Loader.dll"
   Delete "$INSTDIR\LICENCE.txt"
   Delete "$INSTDIR\LICENCES-TIERS.txt"

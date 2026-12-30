@@ -997,3 +997,23 @@ Vague	Onda
 Rosace	Rosácea
 Site bloqué par le pare-feu	Site bloqueado pela firewall
 Garder bloqué	Manter bloqueado
+Nouvelle fenêtre	Nova janela
+Ouvrir ce site comme une application	Abrir este site como aplicativo
+Ouvrir comme une application	Abrir como aplicativo
+Ouvrir dans Souffle	Abrir no Souffle
+Ouvre d’abord un site web	Abra primeiro um site
+Les espaces sont dans la première fenêtre	Os espaços estão na primeira janela
+Configuration copiée : colle-la dans les réglages MCP de ton assistant	Configuração copiada: cole-a nas configurações MCP do seu assistente
+Téléchargement refusé : une IA pilote cette fenêtre	Download recusado: uma IA controla esta janela
+L’IA te demande :	A IA pede a você:
+L’IA veut ouvrir une adresse de ton réseau : {}	A IA quer abrir um endereço da sua rede: {}
+Pilotée par une IA	Controlada por uma IA
+IA en pause	IA em pausa
+Pause	Pausa
+C’est fait	Pronto
+Assistant IA	Assistente de IA
+Mode IA	Modo IA
+Ton assistant pilote une fenêtre à part, sous tes yeux. Il ne voit ni tes pages, ni tes mots de passe.	Seu assistente controla uma janela separada, diante dos seus olhos. Ele não vê suas páginas nem suas senhas.
+Brancher un assistant	Conectar um assistente
+Tout assistant compatible MCP : Claude et d’autres	Qualquer assistente compatível com MCP: Claude e outros
+Copier la configuration	Copiar a configuração

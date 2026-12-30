@@ -997,3 +997,23 @@ Vague	Wave
 Rosace	Rosette
 Site bloqué par le pare-feu	Site blocked by the firewall
 Garder bloqué	Keep blocked
+Nouvelle fenêtre	New window
+Ouvrir ce site comme une application	Open this site as an app
+Ouvrir comme une application	Open as an app
+Ouvrir dans Souffle	Open in Souffle
+Ouvre d’abord un site web	Open a website first
+Les espaces sont dans la première fenêtre	Spaces are in the first window
+Configuration copiée : colle-la dans les réglages MCP de ton assistant	Configuration copied: paste it into the MCP settings of your assistant
+Téléchargement refusé : une IA pilote cette fenêtre	Download refused: an AI is driving this window
+L’IA te demande :	The AI asks you:
+L’IA veut ouvrir une adresse de ton réseau : {}	The AI wants to open an address on your network: {}
+Pilotée par une IA	Driven by an AI
+IA en pause	AI paused
+Pause	Pause
+C’est fait	Done
+Assistant IA	AI assistant
+Mode IA	AI mode
+Ton assistant pilote une fenêtre à part, sous tes yeux. Il ne voit ni tes pages, ni tes mots de passe.	Your assistant drives a separate window, before your eyes. It sees neither your pages nor your passwords.
+Brancher un assistant	Connect an assistant
+Tout assistant compatible MCP : Claude et d’autres	Any assistant that supports MCP: Claude and others
+Copier la configuration	Copy the configuration

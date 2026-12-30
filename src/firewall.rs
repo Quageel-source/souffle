@@ -9,6 +9,8 @@ pub struct Entree { pub t: u64, pub page: String, pub dest: String, pub why: &'s
 pub struct PareFeu { pub mode: String, pub pubs: bool, pub images: bool, pub permis: HashSet<String>, pub bloque: HashSet<String>, pub http_ok: HashSet<String>, pub quarantaine: HashSet<String>, /// Sites whose certificate is not valid: their padlock stays open.
     pub faux: HashSet<String>, pub journal: VecDeque<Entree>, pages: HashMap<u64, Page>, vers: HashMap<u64, Url>, pub listes: Option<crate::listes::Listes>, /// Page the inspector is watching, and why each of its addresses was refused.
     pub suivi: Option<(u64, HashMap<String, &'static str>)>, /// Why each quarantined site is there: the last fault, and the address it aimed at.
+    /// Window driven by an AI: private addresses the user agreed to.
+    pub ia: bool, pub proches: HashSet<String>,
     pub causes: HashMap<String, (&'static str, String)>, /// Pages held back by the quarantine since the last call to `retenues`: page, then site.
     avis: Vec<(u64, String)> }
 struct Page { url: Url, refus: u32, fautes: u32, vides: Vec<String> }
@@ -47,7 +49,7 @@ impl PareFeu {
     pub fn refus(&self, id: u64) -> u32 { self.pages.get(&id).map_or(0, |p| p.refus) }
     /// Main navigation: only the user's choices and the quarantine count.
     pub fn navigue(&mut self, u: &Url) -> Result<(), &'static str> {
-        let h = hote(u); let r = if self.mode == "coupe" { "Réseau coupé" } else if liste(&self.bloque, &h) { "Domaine bloqué par toi" } else if liste(&self.quarantaine, &h) { "Site en quarantaine" } else { return Ok(()) };
+        let h = hote(u); let r = if self.mode == "coupe" { "Réseau coupé" } else if liste(&self.bloque, &h) { "Domaine bloqué par toi" } else if liste(&self.quarantaine, &h) { "Site en quarantaine" } else if self.ia && local(u) && !self.proches.contains(&h) { "Accès au réseau local" } else { return Ok(()) };
         self.note(None, &h, r, false); Err(r)
     }
     /// Request from a page. `g`: its kind, among those of the lists.
@@ -71,6 +73,8 @@ impl PareFeu {
             else { return Ok(()) };
         if matches!(g, IMAGE | CADRE) { if let Some(p) = self.pages.get_mut(&id).filter(|p| p.vides.len() < 200) { p.vides.push(u.to_string()) } } if let Some(s) = self.suivi.as_mut().filter(|s| s.0 == id && s.1.len() < 3000) { let mut v = u.clone(); v.set_fragment(None); s.1.insert(v.into(), why); } self.note(Some(id), &h, why, grave); Err(why)
     }
+    /// Quarantine decided in another window.
+    pub fn isole(&mut self, s: &str, why: &'static str, dest: &str) { if !liste(&self.permis, s) && self.quarantaine.insert(s.into()) { self.causes.insert(s.into(), (why, dest.into())); } }
     /// Pages held back by the quarantine since the last call.
     pub fn retenues(&mut self) -> Vec<(u64, String)> { std::mem::take(&mut self.avis) }
     /// Out of quarantine, but not above suspicion: its faults are counted again from zero, and three more bring it back.
@@ -96,6 +100,10 @@ mod essais {
         assert_eq!(p.demande(1, "http://[::1]/", SCRIPT), Err("Accès au réseau local"));
         assert_eq!(p.demande(1, "https://8.8.8.8/", SCRIPT), Err("Adresse IP brute"));
         assert_eq!(p.demande(1, "https://cdn.exemple.fr/a.js", SCRIPT), Err("Site en quarantaine")); assert_eq!(p.refus(1), 5);
+    }
+    #[test] fn driven() {
+        // An AI never reaches the local network by itself, not even through a redirection
+        let mut p = pf(); let u = |s: &str| Url::parse(s).unwrap(); assert!(p.navigue(&u("http://192.168.1.1/")).is_ok()); p.ia = true; for s in ["http://192.168.1.1/", "http://localhost:3000/", "http://[::1]/", "http://routeur.lan/"] { assert!(p.navigue(&u(s)).is_err(), "{s}") } assert!(p.navigue(&u("https://exemple.fr/")).is_ok()); p.proches.insert("localhost".into()); assert!(p.navigue(&u("http://localhost:3000/")).is_ok() && p.navigue(&u("http://192.168.1.1/")).is_err());
     }
     #[test] fn release() {
         let mut p = pf(); let tape = |p: &mut PareFeu| for i in 1..4 { assert!(p.demande(1, &format!("http://192.168.1.{i}/"), SCRIPT).is_err()) }; assert!(p.retenues().is_empty()); tape(&mut p);

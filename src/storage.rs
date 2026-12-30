@@ -58,6 +58,8 @@ pub struct Settings {
     pub disposition: String,
     /// Endless animations and GIFs stop while another program is in front.
     pub pause: bool,
+    /// An assistant may drive a window of its own.
+    pub ia: bool,
     pub maj_vue: u64,
     pub anim: bool,
     pub outils: Vec<String>,
@@ -89,7 +91,7 @@ impl Default for Settings {
         Settings {
             dark: false, accent: "#3e547d".into(), ton: "brume".into(), rev: 3, volet: "gauche".into(), volet_l: 236.0, volet_h: 108.0, rangs: false, engine: "duckduckgo".into(), home: "neo://accueil".into(),
             restore: true, adblock: true, scripts: true, live_max: 3, images: true, keep_history: true,
-            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), insp_cote: String::new(), maj_auto: true, video_auto: false, video_legere: false, pause: true, disposition: String::new(), vides: "dessous".into(), blocs: Default::default(), blocs_seuls: false, cache: "tout".into(), doublons: false, oubli_jours: 0, vue: false, vue_tri: "espace".into(), maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), ambiance: String::new(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
+            ram_limit: 450, sleep_min: 2, decorations: false, zoom: HashMap::new(), js_off: vec![], pare_feu: "normal".into(), allow: vec![], block: vec![], wipe: false, langue: "auto".into(), insp_cote: String::new(), maj_auto: true, video_auto: false, video_legere: false, pause: true, ia: false, disposition: String::new(), vides: "dessous".into(), blocs: Default::default(), blocs_seuls: false, cache: "tout".into(), doublons: false, oubli_jours: 0, vue: false, vue_tri: "espace".into(), maj_vue: 0, anim: true, outils: outils_defaut(), cadran: "memoire".into(), accueilli: false, acc_titre: "Où va-t-on ?".into(), acc_fond: "vagues".into(), ambiance: String::new(), acc_tuiles: "moyennes".into(), acc_logo: true, acc_favoris: true, acc_recents: true, acc_recherche: true, acc_cadran: true, acc_reprendre: true, acc_etat: true, listes: true, listes_vue: 0, retenir: true, mdp_jamais: vec![], droits_non: vec![], fav_ouverts: vec![], extensions: false, ext_vue: 0,
         }
     }
 }
@@ -179,6 +181,15 @@ pub fn download_dir() -> PathBuf {
     for n in ["Downloads", "Téléchargements"] { if h.join(n).is_dir() { return h.join(n); } }
     let d = h.join("Downloads"); let _ = std::fs::create_dir_all(&d); d
 }
+/// Pages of several windows as one session: the groups of each keep numbers of their own.
+pub fn reunit<'a>(l: impl Iterator<Item = (&'a [SavedTab], &'a HashMap<u64, Groupe>)>) -> (Vec<SavedTab>, HashMap<u64, Groupe>) {
+    let (mut v, mut g): (Vec<SavedTab>, HashMap<u64, Groupe>) = Default::default(); let mut base = 0;
+    for (p, q) in l { let mut max = base; for t in p { let mut t = t.clone(); t.thread += base; max = max.max(t.thread); v.push(t) } for (f, x) in q { max = max.max(f + base); g.insert(f + base, x.clone()); } base = max + 1 } (v, g)
+}
+/// Told when a file is written, and when a page is visited: other windows may hold a copy.
+pub static ECHO: std::sync::OnceLock<(fn(&str), fn(&Visit))> = std::sync::OnceLock::new();
+fn echo(f: &str) { if let Some(e) = ECHO.get() { e.0(f) } }
+static PLUME: std::sync::Mutex<()> = std::sync::Mutex::new(());
 impl Store {
     pub fn open() -> Self {
         let dir = env("SOUFFLE_PROFIL")
@@ -207,7 +218,7 @@ impl Store {
     pub fn write<T: Serialize>(&self, f: &str, v: &T) {
         let Ok(b) = serde_json::to_vec(v) else { return }; let e = crate::listes::empreinte(&String::from_utf8_lossy(&b)); let c = self.dir.join(f); if self.ecrits.borrow().get(f) == Some(&e) && c.exists() { return }
         if AVANT.contains(&f) && self.read::<serde_json::Value>(f).is_some() { let _ = std::fs::copy(&c, self.dir.join(format!("{f}.avant"))); }
-        if pose(&c, &crate::sec::seal(b)) { self.ecrits.borrow_mut().insert(f.into(), e); }
+        let ok = { let _p = PLUME.lock().unwrap_or_else(|e| e.into_inner()); pose(&c, &crate::sec::seal(b)) }; if ok { self.ecrits.borrow_mut().insert(f.into(), e); echo(f) }
     }
     pub fn save_settings(&self) { self.write("reglages.json", &self.set) }
     pub fn save_marks(&self) { self.write("favoris.json", &self.marks) }
@@ -216,17 +227,26 @@ impl Store {
     }
     pub fn visit(&mut self, url: &str, title: &str) {
         if !self.set.keep_history || !url.starts_with("http") { return }
-        self.hist.retain(|v| v.url != url);
-        self.hist.push(Visit { url: url.into(), title: title.into(), t: now() });
-        if self.hist.len() > 5000 { self.hist.drain(..500); }
-        self.hist_dirty = true;
+        let v = Visit { url: url.into(), title: title.into(), t: now() }; if let Some(e) = ECHO.get() { e.1(&v) } self.note_visite(v); self.hist_dirty = true;
     }
-    pub fn oublie(&mut self, u: &str) { self.hist.retain(|v| v.url != u); self.hist_dirty = true; self.flush() }
-    pub fn range_historique(&mut self) { self.hist.sort_by_key(|h| h.t); let n = self.hist.len().saturating_sub(4000); self.hist.drain(..n); self.hist_dirty = true; self.flush() }
-    pub fn clear_history(&mut self) { self.hist.clear(); self.hist_dirty = true; self.flush() }
+    /// A visit, made here or in another window.
+    pub fn note_visite(&mut self, v: Visit) { self.hist.retain(|x| x.url != v.url); self.hist.push(v); if self.hist.len() > 5000 { self.hist.drain(..500); } }
+    /// Another window has written this file: what we last wrote there no longer says what it holds.
+    pub fn change_ailleurs(&self, f: &str) { self.ecrits.borrow_mut().remove(f.trim_end_matches('!')); if f == "historique!" { self.ecrits.borrow_mut().remove("historique.json"); } }
+    pub fn relit_historique(&mut self) { self.hist = self.read("historique.json").unwrap_or_default(); self.hist_dirty = false }
+    /// History cut short on purpose: written at once, and the others must not bring back what was removed.
+    fn coupe_historique(&mut self) { self.hist_dirty = true; self.flush(); echo("historique!") }
+    pub fn oublie(&mut self, u: &str) { self.hist.retain(|v| v.url != u); self.coupe_historique() }
+    pub fn range_historique(&mut self) { self.hist.sort_by_key(|h| h.t); let n = self.hist.len().saturating_sub(4000); self.hist.drain(..n); self.coupe_historique() }
+    pub fn clear_history(&mut self) { self.hist.clear(); self.coupe_historique() }
     /// Bookmark folders, in alphabetical order, parents included.
     pub fn dossiers(&self) -> Vec<String> { let mut v = std::collections::BTreeSet::new(); for m in &self.marks { let mut c = String::new(); for p in m.dossier.split(crate::import::SEP).filter(|p| !p.is_empty()) { c = crate::import::sous(&c, p); v.insert(c.clone()); } } let mut v: Vec<String> = v.into_iter().collect(); v.sort_by_key(|d| d.to_lowercase()); v }
     pub fn is_marked(&self, url: &str) -> bool { self.marks.iter().any(|b| b.url == url) }
 }
 
-#[cfg(test)] mod tests { use super::*; #[test] fn accueil_moteur() { let mut s = Settings::default(); assert_eq!(s.accueil(), "neo://accueil"); assert!(!s.est_accueil("https://duckduckgo.com/")); s.home = "moteur".into(); s.engine = "google".into(); assert_eq!(s.accueil(), "https://www.google.com/"); assert!(s.est_accueil("https://www.google.com/?gws_rd=ssl")); assert!(!s.est_accueil("https://www.google.com/search?q=vin")); s.engine = "qwant".into(); assert!(s.est_accueil("https://www.qwant.com/")); assert!(!s.est_accueil("https://www.qwant.com/?q=vin&t=web")); } }
+#[cfg(test)] mod tests { use super::*; #[test] fn windows_together() {
+    let t = |u: &str, f: u64| SavedTab { url: u.into(), title: String::new(), thread: f, pinned: false, espace: 0, vu: 0 }; let g = |n: &str| Groupe { nom: n.into(), ..Default::default() };
+    let (a, b) = (vec![t("a", 1), t("b", 7), t("c", 7)], vec![t("d", 7), t("e", 1)]); let (ga, gb) = (HashMap::from([(7, g("un"))]), HashMap::from([(7, g("deux"))]));
+    let (v, q) = reunit([(&a[..], &ga), (&[][..], &HashMap::new()), (&b[..], &gb)].into_iter()); let f: Vec<u64> = v.iter().map(|t| t.thread).collect();
+    assert_eq!(&f[..3], [1, 7, 7]); assert!(f[3] > 7 && f[4] > 7 && f[3] != f[4]); assert_eq!(q[&7].nom, "un"); assert_eq!(q[&f[3]].nom, "deux"); assert_eq!(q.len(), 2);
+    let (v, _) = reunit([(&a[..], &ga)].into_iter()); assert_eq!(v.iter().map(|t| t.thread).collect::<Vec<_>>(), [1, 7, 7]) } #[test] fn accueil_moteur() { let mut s = Settings::default(); assert_eq!(s.accueil(), "neo://accueil"); assert!(!s.est_accueil("https://duckduckgo.com/")); s.home = "moteur".into(); s.engine = "google".into(); assert_eq!(s.accueil(), "https://www.google.com/"); assert!(s.est_accueil("https://www.google.com/?gws_rd=ssl")); assert!(!s.est_accueil("https://www.google.com/search?q=vin")); s.engine = "qwant".into(); assert!(s.est_accueil("https://www.qwant.com/")); assert!(!s.est_accueil("https://www.qwant.com/?q=vin&t=web")); } }

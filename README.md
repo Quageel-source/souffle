@@ -43,6 +43,9 @@ The file is not signed, so Windows may show a warning the first time you start i
 - **Inspector** (F12): page elements with styles you can edit live, console, and network requests, including what Souffle blocked and why, plus what the site stores on your PC (cookies, storage, databases), which you can erase item by item. A mobile view shows the page as on a phone or a tablet. It sits beside or below the page and listens to nothing while closed. Ctrl+Shift+C picks an element with the mouse. Edge's full tools stay one click away.
 - **Firewall**: ads, trackers, local network access and unusual ports are refused, site by site or in strict mode.
 - **Public blocking lists**: EasyList, EasyPrivacy and Liste FR, refreshed every four days. Ad networks, ad addresses and the frames they leave behind are all handled.
+- **Several windows**: Ctrl+N opens another one. They share one engine, so each costs little, and a setting changed in one follows in the others.
+- **Sites as apps**: `Souffle.exe --app=https://example.com`, or "Open as an app" in the menu, gives a site its own window, without tabs or address, and its own taskbar button. Away from its site, the address shows again.
+- **AI mode** (off by default): your assistant drives a separate window that you can see and pause. [More below](#ai-mode).
 - **Side by side**: two pages in the same window, with a handle to share the space.
 - **Permissions**: camera, microphone, location, notifications and others are asked for in Souffle's own panel, once or for good, and can be reviewed at any time.
 - **Passwords**: a single vault encrypted by Windows. It offers to keep new logins, creates strong passwords, points out weak or reused ones, and can be filled from a CSV export.
@@ -67,6 +70,36 @@ The file is not signed, so Windows may show a warning the first time you start i
 ![Home page, dark theme](docs/home-dark.png)
 
 ![First-run tour](docs/tour.png)
+
+## AI mode
+
+Any assistant that speaks [MCP](https://modelcontextprotocol.io) can use Souffle to read and use the web. Turn on *AI mode* in the settings, click *Copy the configuration*, and paste it into your assistant. By hand:
+
+```json
+{ "mcpServers": { "souffle": { "command": "C:\\path\\to\\Souffle.exe", "args": ["--mcp"] } } }
+```
+
+Pages come back as short text where `[12]` marks what can be clicked or filled, so the assistant needs neither pictures nor code. Eleven tools: `open`, `read`, `click`, `type`, `choose`, `press`, `scroll`, `back`, `wait`, `screenshot`, `ask_user`.
+
+What keeps you in charge:
+
+- The window starts blank and forgets everything when it closes. It has no access to your pages, passwords, history or sessions.
+- It always says that an AI is driving, and *Pause* stops it at once.
+- Password and card fields, file choices and downloads are refused to the AI. It has to ask you, and you do it in the window.
+- Your local network, `localhost` included, needs your yes.
+- Sites are told that the browser is automated, through the standard `navigator.webdriver` signal. Souffle does not get around robot checks: those are for you.
+- Nothing listens on the network: only the program that started this Souffle can talk to it.
+
+A page can still try to mislead an assistant with its text. Souffle leaves out what is invisible to you and marks the rest as data, but keep an eye on what your assistant does.
+
+## Command line
+
+| Command | What it does |
+|---|---|
+| `Souffle.exe https://example.com` | opens a page |
+| `Souffle.exe --new-window [address]` | opens a new window |
+| `Souffle.exe --app=address` | opens a site as an app |
+| `Souffle.exe --mcp` | serves an AI assistant, if AI mode is on |
 
 ## Limits
 

@@ -16,7 +16,8 @@ pub fn droit(q: &str) -> &'static (&'static str, COREWEBVIEW2_PERMISSION_KIND, &
 
 pub enum Ev { Page(u64), Monde(u64, i64), Foyer(u64), Lien(String), Listes(bool), Droit(u64, String, COREWEBVIEW2_PERMISSION_KIND, Demande), Secret(u64, String), Langue(u64, Option<(i64, String)>), Modeles(usize), Ne(u64, HWND, Option<ICoreWebView2Controller>), Mot(String), Blocs(u64, Option<Vec<usize>>), Textes(u64, Option<Vec<String>>), Posee(u64, bool), Ext(Vec<ICoreWebView2BrowserExtension>, ICoreWebView2Profile7), ExtMise(String, Option<String>), Magasin, Bulle(super::ext::EvB), Clic(u64, ICoreWebView2ContextMenuRequestedEventArgs, ICoreWebView2Deferral), Video(u64, String, bool), Insp(u64, u64, super::inspecteur::EvI), Legere(u64, String), Fige(u64, i64), Bords(u64, Option<Vec<i64>>), #[cfg(feature = "essai")] Compte(i64) }
 pub struct Trad { n: u64, pub tab: u64, ctx: i64, de: String, vers: String, attend: bool, vue: Option<Vue>, reste: std::collections::VecDeque<Vec<usize>>, cours: Vec<usize>, pub total: usize, pub faits: usize }
-#[derive(Default)] pub struct Plus { pub questions: VecDeque<Question>, /// Quarantined sites the user chose to keep blocked: not asked about again.
+#[derive(Default)] pub struct Plus { pub ia: super::ia::Ia, pub questions: VecDeque<Question>, /// Tries left to put the new blocking lists in place.
+    pub listes_pose: u8, /// Quarantined sites the user chose to keep blocked: not asked about again.
     gardes_q: std::collections::HashSet<String>, vue_q: u64, vu: Option<Instant>, pub droits: Vec<Droit>, fois: std::collections::HashSet<(u64, String, &'static str)>, nom_vu: Option<(String, String)>, pub trad: Option<Trad>, pub traduites: std::collections::HashMap<u64, i64>, langue_de: Option<(u64, i64)>, pub ext: Vec<Extension>, pub defaut: bool, purge: bool, pub ext_vu: bool, pub e: super::ext::Etat, dit: bool, n: u64, gardes: Vec<(u64, ICoreWebView2DevToolsProtocolEventReceiver)>, pub listes_cours: bool, mondes: std::collections::HashMap<u64, i64>, pub page_vue: (u64, String), pub deux: Option<(u64, u64)>, pub part: f32, pub couture: bool, pub phrase: Phrase, pub insp: Option<super::inspecteur::Insp>, /// Seconds since the window was left, and how light the page was made: 0 as usual, 1 lighter, 2 no longer drawn.
     pub absence: u32, pub leger: u8, /// Script of the lighter video in each tab; pages whose animations are stopped, with the world where that was done.
     pub legeres: std::collections::HashMap<u64, String>, pub fige: bool, pub figees: Vec<(u64, i64)>, /// Color of each page along its sides, and the page last asked.
@@ -42,21 +43,21 @@ pub fn ecoute_droits(id: u64, web: &ICoreWebView2) -> R<()> { unsafe { let mut j
 
 impl App {
     pub fn web_de(&self, id: u64) -> Option<ICoreWebView2> { self.ong.iter().find(|t| t.id == id)?.vue.as_ref().map(|v| v.web.clone()) }
-    pub fn plus_ouvre(&mut self) { self.x.droits = self.st.read("droits.json").unwrap_or_default(); self.x.ext = self.st.read("extensions.json").unwrap_or_default(); self.ext_prete(); self.x.defaut = lien::choisi(); self.listes_charge() }
+    pub fn plus_ouvre(&mut self, premier: bool) { self.x.droits = self.st.read("droits.json").unwrap_or_default(); self.x.ext = self.st.read("extensions.json").unwrap_or_default(); if premier { self.ext_prete() } self.x.defaut = lien::choisi(); self.listes_charge() }
     pub fn plus_ferme(&mut self) { self.x.trad = None; self.x.e.bulle = None; self.x.e.clic = None; self.x.questions.clear() }
     /// Page `id` closes, or goes elsewhere.
     pub fn plus_oublie(&mut self, id: u64, ailleurs: bool) { self.x.traduites.remove(&id); if self.x.trad.as_ref().is_some_and(|t| t.tab == id) { self.x.trad = None } if ailleurs { self.x.fois.retain(|f| f.0 != id) } self.x.questions.retain(|q| q.tab != id || matches!(q.q, Quoi::Garde(..) | Quoi::Quarantaine(..))) }
     pub fn plus_perd(&mut self, id: u64) { self.insp_perd(id); self.plus_oublie(id, false); self.x.questions.retain(|q| q.tab != id); self.x.fois.retain(|f| f.0 != id); self.x.gardes.retain(|g| g.0 != id); self.x.mondes.remove(&id); self.x.legeres.remove(&id); self.x.bords.remove(&id); if self.x.deux.is_some_and(|d| d.0 == id || d.1 == id) { self.x.deux = None } }
     /// A web page was just created.
     pub fn plus_nee(&mut self, id: u64, web: &ICoreWebView2, prive: bool) {
-        self.x.gardes.retain(|g| g.0 != id); if let Some(r) = garde(id, web) { self.x.gardes.push((id, r)) } if prive { return }
+        self.x.gardes.retain(|g| g.0 != id); if super::ia::ici() { return } if let Some(r) = garde(id, web) { self.x.gardes.push((id, r)) } if prive { return }
         // Before 0.12 the engine kept permissions by itself: they now go through Souffle
         if !std::mem::replace(&mut self.x.purge, true) { if let Ok(p) = unsafe { web.cast::<ICoreWebView2_13>().and_then(|x| x.Profile()) }.and_then(|p| p.cast::<ICoreWebView2Profile4>()) { let q = p.clone(); unsafe { let _ = p.GetNonDefaultPermissionSettings(&GetNonDefaultPermissionSettingsCompletedHandler::create(Box::new(move |_, l| { if let Some(l) = l { let mut n = 0; let _ = l.Count(&mut n); for i in 0..n { if let Ok(s) = l.GetValueAtIndex(i) { let mut k = COREWEBVIEW2_PERMISSION_KIND::default(); let _ = s.PermissionKind(&mut k); let o = lis!(|p: &mut PWSTR| s.PermissionOrigin(p)); let _ = q.SetPermissionState(k, &w(&o), COREWEBVIEW2_PERMISSION_STATE_DEFAULT, &SetPermissionStateCompletedHandler::create(Box::new(|_| Ok(())))); } } } Ok(()) }))); } } }
         if self.st.set.extensions && !std::mem::replace(&mut self.x.ext_vu, true) { self.ext_accorde(web) }
     }
     pub fn plus(&mut self, e: Ev) { self.sale = true; match e {
-        Ev::Lien(u) => { let c = self.cur(); if c.url == "neo://accueil" && !c.prive { let id = self.act; self.va(id, &u) } else { self.ouvre(&u, None, false, true); } unsafe { if IsIconic(self.h).as_bool() { let _ = ShowWindow(self.h, SW_RESTORE); } let _ = SetForegroundWindow(self.h); } }
-        Ev::Listes(ok) => { self.x.listes_cours = false; let d = std::mem::take(&mut self.x.dit); let b = boite(); if ok { self.pf.borrow_mut().listes = None; let _ = std::fs::rename(b.join("listes.tmp"), b.join("listes.bin")); self.listes_charge() } else { let _ = std::fs::remove_file(b.join("listes.tmp")); } self.note(&format!("listes {ok}")); if d { self.dire(if ok { "Listes du bloqueur à jour" } else { "Les listes n’ont pas pu être relues : les anciennes restent actives" }) } }
+        Ev::Lien(u) => { if self.app() { return fenetres::pleine(Mot::Lien(u)) } let c = self.cur(); if c.url == "neo://accueil" && !c.prive { let id = self.act; self.va(id, &u) } else { self.ouvre(&u, None, false, true); } unsafe { if IsIconic(self.h).as_bool() { let _ = ShowWindow(self.h, SW_RESTORE); } let _ = SetForegroundWindow(self.h); } }
+        Ev::Listes(ok) => { self.x.listes_cours = false; let d = std::mem::take(&mut self.x.dit); let b = boite(); if ok { self.pf.borrow_mut().listes = None; if !fenetres::seule(self.h, false) { fenetres::dit(self.h, Mot::Lache) } self.x.listes_pose = 20; self.listes_place() } else { let _ = std::fs::remove_file(b.join("listes.tmp")); } self.note(&format!("listes {ok}")); if d { self.dire(if ok { "Listes du bloqueur à jour" } else { "Les listes n’ont pas pu être relues : les anciennes restent actives" }) } }
         Ev::Video(i, s, m) => self.video_dit(i, &s, m), Ev::Legere(i, n) => self.legere_notee(i, n), Ev::Fige(i, c) => self.figee(i, c), Ev::Bords(i, l) => self.bords_dit(i, l), #[cfg(feature = "essai")] Ev::Compte(n) => self.note(&format!("arretees {n}")), Ev::Page(i) => self.monde_ouvre(i), Ev::Monde(i, c) => self.monde_pret(i, c), Ev::Foyer(i) => if i != self.act && self.montree(i) && !self.plein { self.act = i; self.montre_act = true; if let Some(t) = self.t(i) { t.vu = Instant::now() } if self.cherche { self.find_stop() } }
         Ev::Droit(i, u, k, d) => self.droit_demande(i, u, k, d), Ev::Secret(i, s) => self.secret_vu(i, s),
         Ev::Langue(i, r) => self.trad_langue(i, r), Ev::Modeles(r) => match r { 1 => self.trad_demarre(), r => if self.x.trad.take().is_some() { self.dire(if r == 2 { "Aucune traduction disponible pour cette langue" } else { "Le téléchargement a échoué. Réessaie plus tard." }) } },
@@ -71,14 +72,17 @@ impl App {
     pub fn couleur_libre(&mut self, ton: bool) { let Some(v) = self.palette(ton) else { return }; let s = &mut self.st.set; if ton { s.ton = v } else { s.accent = v } s.ambiance.clear(); self.regle() }
 
     // --- Blocker lists
-    fn listes_charge(&mut self) { self.pf.borrow_mut().listes = listes::Listes::ouvre(&boite().join("listes.bin")); }
+    /// Puts the new lists in place, as soon as no window reads the old ones any more.
+    fn listes_place(&mut self) { if self.x.listes_pose == 0 { return } self.x.listes_pose -= 1; let b = boite(); if std::fs::rename(b.join("listes.tmp"), b.join("listes.bin")).is_ok() { self.x.listes_pose = 0 } if self.x.listes_pose == 0 { self.listes_charge(); fenetres::dit(self.h, Mot::Listes) } }
+    pub fn libere(&mut self, s: &str) { self.pf.borrow_mut().libere(s); fenetres::dit(self.h, Mot::Libere(s.into())) }
+    pub fn listes_charge(&mut self) { self.pf.borrow_mut().listes = listes::Listes::ouvre(&if super::ia::ici() { let c = boite().join("IA-listes.bin"); let _ = std::fs::copy(boite().join("listes.bin"), &c); c } else { boite().join("listes.bin") }); }
     pub fn listes_cherche(&mut self, dit: bool) { if self.x.listes_cours { return } if self.st.set.pare_feu == "coupe" { return self.dire("Réseau coupé") } self.x.listes_cours = true; self.x.dit = dit; self.st.set.listes_vue = store::now(); self.st.save_settings(); let _ = std::fs::create_dir_all(boite()); listes::recupere(self.h.0 as isize, LISTES, boite().join("listes.tmp")); self.sale = true }
     pub fn plus_tic(&mut self, n: u32) {
         self.ext_tic(n);
-        let s = &self.st.set; let m = store::now(); if n % 600 == 40 && s.adblock && s.listes && s.accueilli && s.pare_feu != "coupe" && m.saturating_sub(s.listes_vue) > if self.pf.borrow().listes.is_some() { 6 * 3600 } else { 600 } && self.pf.borrow().listes.as_ref().is_none_or(|l| m.saturating_sub(l.date) > 4 * 86_400) { self.listes_cherche(false) }
+        let s = &self.st.set; let m = store::now(); if n % 600 == 40 && !super::ia::ici() && fenetres::mene(self.h, false) && s.adblock && s.listes && s.accueilli && s.pare_feu != "coupe" && m.saturating_sub(s.listes_vue) > if self.pf.borrow().listes.is_some() { 6 * 3600 } else { 600 } && self.pf.borrow().listes.as_ref().is_none_or(|l| m.saturating_sub(l.date) > 4 * 86_400) { self.listes_cherche(false) }
         if n % 2 == 0 && self.cur().url == "neo://reglages" { let d = lien::choisi(); if d != self.x.defaut { self.x.defaut = d; self.sale = true } }
         for i in self.ong.iter().map(|t| t.id).filter(|i| self.montree(*i) && self.x.mondes.contains_key(i)).collect::<Vec<_>>() { let v = self.pf.borrow_mut().vides(i); if !v.is_empty() { if let (Some(w), Some(c)) = (self.web_de(i), self.x.mondes.get(&i)) { calcule(&w, *c, format!("globalThis.souffleVide?.({})", json!(v)), Box::new(|_| {})) } } }
-        self.quarantaine_dit();
+        self.quarantaine_dit(); self.listes_place();
         let q = self.x.questions.len(); self.x.questions.retain(|q| matches!(q.q, Quoi::Droit(..)) || q.t.elapsed().as_secs() < 90); if q != self.x.questions.len() { self.sale = true }
     }
 
@@ -93,20 +97,21 @@ impl App {
     }
     /// A quarantine is never silent: the page it holds back says so, with the reason. Not seen yet (hidden page, full screen), the message waits.
     fn quarantaine_dit(&mut self) {
-        let l = self.pf.borrow_mut().retenues(); for (id, s) in l { if self.x.gardes_q.contains(&s) || self.t(id).is_none() || self.x.questions.iter().any(|q| q.tab == id && matches!(q.q, Quoi::Quarantaine(..))) { continue } let Some((why, dest)) = self.pf.borrow().causes.get(&s).cloned() else { continue }; self.demande(id, s, Quoi::Quarantaine(why, dest)); self.sale = true }
+        let l = self.pf.borrow_mut().retenues(); for (id, s) in l { if let Some((w, d)) = self.pf.borrow().causes.get(&s).cloned() { fenetres::dit(self.h, Mot::Quarantaine(s.clone(), w, d)) } if self.x.gardes_q.contains(&s) || self.t(id).is_none() || self.x.questions.iter().any(|q| q.tab == id && matches!(q.q, Quoi::Quarantaine(..))) { continue } let Some((why, dest)) = self.pf.borrow().causes.get(&s).cloned() else { continue }; self.demande(id, s, Quoi::Quarantaine(why, dest)); self.sale = true }
         let (act, plein) = (self.act, self.plein); let pf = self.pf.clone(); let pf = pf.borrow(); let n = self.x.questions.len(); self.x.questions.retain_mut(|q| { if !matches!(q.q, Quoi::Quarantaine(..)) { return true } if q.tab != act || plein { q.t = Instant::now() } pf.quarantaine.contains(&q.site) && !self.x.gardes_q.contains(&q.site) }); if n != self.x.questions.len() { self.sale = true }
     }
     pub fn question_repond(&mut self, a: &str) {
         // A click already under way when the panel appears answers nothing
         if self.x.vu.is_none_or(|v| v.elapsed() < Duration::from_millis(500)) { return } let Some(i) = self.x.questions.iter().position(|q| q.tab == self.act) else { return }; let Some(q) = self.x.questions.remove(i) else { return }; let prive = self.cur().prive;
         match q.q { Quoi::Droit(d, mut x) => { x.rend(a != "non"); if a == "fois" { self.x.fois.insert((q.tab, q.site, d)); } else if !prive { self.droit_pose(&q.site, d, Some(a == "oui")) } }
-            Quoi::Quarantaine(..) => if a == "liberer" { self.pf.borrow_mut().libere(&q.site); if let Some(w) = self.web_de(q.tab) { unsafe { let _ = w.Reload(); } } } else { self.x.gardes_q.insert(q.site); },
+            Quoi::Quarantaine(..) => if a == "liberer" { self.libere(&q.site); if let Some(w) = self.web_de(q.tab) { unsafe { let _ = w.Reload(); } } } else { self.x.gardes_q.insert(q.site); },
             Quoi::Neuf(n) => if a == "oui" { let mut m = Secret { url: String::new(), nom: String::new(), mdp: neuf(n) }; if m.mdp.is_empty() { return self.dire("Windows n’a pas fourni de hasard") } if let (Some(w), Some(c)) = (self.web_de(q.tab), self.x.mondes.get(&q.tab)) { calcule(&w, *c, format!("souffleRemplit({})", json!(m.mdp)), Box::new(|v| envoie(Msg::Dire(if v.and_then(|v| v.as_u64()).unwrap_or(0) > 0 { "Mot de passe rempli. Souffle proposera de le garder à l’envoi." } else { "Aucun champ à remplir" }.into())))) } m.nom.clear() },
             Quoi::Garde(s, _) => match a { "oui" => { let mut v = self.coffre(); let h = hote(&s.url); match v.iter_mut().find(|x| hote(&x.url) == h && x.nom == s.nom) { Some(x) => *x = s, None => v.push(s) } if self.range(&v) { self.dire("Mot de passe gardé dans le coffre") } drop(v); if !self.secrets.is_empty() { self.lit_coffre() } } "jamais" => { let h = hote(&s.url); if !self.st.set.mdp_jamais.contains(&h) { self.st.set.mdp_jamais.push(h); self.st.save_settings() } } _ => {} } }
     }
 
     // --- Permissions
     fn droit_demande(&mut self, id: u64, u: String, k: COREWEBVIEW2_PERMISSION_KIND, mut d: Demande) {
+        if super::ia::ici() { return }
         let Some(q) = DROITS.iter().find(|d| d.1 == k).map(|d| d.0) else { return }; let site = hote(&u); let Some(prive) = self.t(id).map(|t| t.prive) else { return }; let sur = Url::parse(&u).is_ok_and(|x| x.scheme() == "https" || parefeu::local(&x)); if site.is_empty() || !sur || self.st.set.droits_non.iter().any(|x| x == q) { return }
         if self.x.fois.contains(&(id, site.clone(), q)) { return d.rend(true) } if !prive { if let Some(r) = self.x.droits.iter().find(|x| x.site == site && x.quoi == q) { return d.rend(r.oui) } }
         if self.x.questions.iter().filter(|x| x.tab == id).count() >= 4 || self.x.questions.iter().any(|x| x.tab == id && x.site == site && matches!(x.q, Quoi::Droit(y, _) if y == q)) { return } self.demande(id, site, Quoi::Droit(q, d))
@@ -153,6 +158,7 @@ impl App {
     }
     /// Window left for another program: the visible page gives back what it can. Minimized, it is no longer drawn either. A page that plays sound is left alone.
     pub fn absence_tic(&mut self) {
+        if super::ia::ici() { return }
         #[cfg(feature = "essai")] if self.x.main { return }
         let (devant, reduite) = unsafe { let mut p = 0; GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut p)); (p == GetCurrentProcessId(), IsIconic(self.h).as_bool()) }; if devant && !reduite { self.x.absence = 0; return self.revient() } self.x.absence += 1; let reduite = reduite || !self.plein && self.x.absence >= 5 && self.couverte();
         // No longer hidden, without being clicked: drawn again
@@ -189,7 +195,7 @@ impl App {
     fn restaure(&mut self, b: &[u8], phrase: &str) {
         let Some(t) = crate::sec::rouvre(b, phrase).map(Clair) else { return self.dire("Phrase incorrecte, ou fichier abîmé") }; let lu = (|| { let n = u64::from_le_bytes(t.0.get(..8)?.try_into().ok()?) as usize; let j: Value = serde_json::from_slice(t.0.get(8..8usize.checked_add(n)?)?).ok()?; let s: Vec<Secret> = serde_json::from_slice(t.0.get(8 + n..)?).ok()?; Some((j, s)) })(); let Some((mut j, s)) = lu else { return self.dire("Ce fichier n’est pas une sauvegarde de Souffle") };
         if !self.confirme("Restaurer cette sauvegarde ?\n\nLes réglages sont remplacés. Les favoris, les mots de passe et les autorisations s’ajoutent à ceux de ce PC.") { return }
-        if let Ok(mut r) = serde_json::from_value::<Settings>(j["reglages"].take()) { r.accueilli = true; r.extensions = self.st.set.extensions; r.maj_vue = self.st.set.maj_vue; r.listes_vue = self.st.set.listes_vue; self.st.set = r; langue::choisit(&self.st.set.langue) }
+        if let Ok(mut r) = serde_json::from_value::<Settings>(j["reglages"].take()) { r.accueilli = true; r.extensions = self.st.set.extensions; r.ia = self.st.set.ia; r.maj_vue = self.st.set.maj_vue; r.listes_vue = self.st.set.listes_vue; self.st.set = r; langue::choisit(&self.st.set.langue) }
         let mut nf = 0; for m in serde_json::from_value::<Vec<Bookmark>>(j["favoris"].take()).unwrap_or_default() { if (m.url.starts_with("http://") || m.url.starts_with("https://")) && !self.st.is_marked(&m.url) { self.st.marks.push(m); nf += 1 } } self.st.save_marks();
         for d in serde_json::from_value::<Vec<Droit>>(j["droits"].take()).unwrap_or_default() { if DROITS.iter().any(|x| x.0 == d.quoi) && !self.x.droits.iter().any(|x| x.site == d.site && x.quoi == d.quoi) { self.x.droits.push(d) } } self.st.write("droits.json", &self.x.droits);
         let mut v = self.coffre(); let mut ns = 0; for s in s { let h = hote(&s.url); if !v.iter().any(|x| hote(&x.url) == h && x.nom == s.nom) { v.push(s); ns += 1 } } if ns > 0 && !self.range(&v) { return } drop(v); self.regle(); self.dire(&format!("Restauré : {nf} favoris, {ns} mots de passe"))

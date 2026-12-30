@@ -9,6 +9,7 @@
 #[cfg(windows)] mod signature;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "lists.rs"] mod listes;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "update.rs"] mod maj;
+#[cfg_attr(not(windows), allow(dead_code))] mod mcp;
 #[cfg_attr(not(windows), allow(dead_code))] mod pages;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "package.rs"] mod paquet;
 #[cfg_attr(not(windows), allow(dead_code))] #[path = "firewall.rs"] mod parefeu;
