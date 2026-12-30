@@ -1017,3 +1017,20 @@ Ton assistant pilote une fenêtre à part, sous tes yeux. Il ne voit ni tes page
 Brancher un assistant	Collega un assistente
 Tout assistant compatible MCP : Claude et d’autres	Qualsiasi assistente compatibile con MCP: Claude e altri
 Copier la configuration	Copia la configurazione
+Taille des onglets	Dimensione delle schede
+Plus petits, ils laissent plus de place à la page	Più piccole, lasciano più spazio alla pagina
+Confortables	Comode
+Compacts	Compatte
+Mini	Mini
+Titres	Titoli
+Sans titre, seule l’icône du site reste. Le nom s’affiche sous la souris.	Senza titolo resta solo l’icona del sito. Il nome appare sotto il mouse.
+Sans titre, le volet devient une fine colonne d’icônes	Senza titoli, il pannello diventa una sottile colonna di icone
+Page affichée	Pagina visibile
+Icônes seules	Solo icone
+Largeur des titres	Larghezza dei titoli
+Quand les onglets sont en haut ou en bas	Quando le schede sono in alto o in basso
+Étroite	Stretta
+Large	Larga
+Onglets compacts	Schede compatte
+Onglets confortables	Schede comode
+Montrer les titres	Mostra i titoli

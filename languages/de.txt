@@ -1018,3 +1018,20 @@ Ton assistant pilote une fenêtre à part, sous tes yeux. Il ne voit ni tes page
 Brancher un assistant	Einen Assistenten verbinden
 Tout assistant compatible MCP : Claude et d’autres	Jeder MCP-fähige Assistent: Claude und andere
 Copier la configuration	Konfiguration kopieren
+Taille des onglets	Größe der Tabs
+Plus petits, ils laissent plus de place à la page	Kleinere lassen der Seite mehr Platz
+Confortables	Bequem
+Compacts	Kompakt
+Mini	Mini
+Titres	Titel
+Sans titre, seule l’icône du site reste. Le nom s’affiche sous la souris.	Ohne Titel bleibt nur das Symbol der Website. Der Name erscheint unter der Maus.
+Sans titre, le volet devient une fine colonne d’icônes	Ohne Titel wird die Leiste zu einer schmalen Symbolspalte
+Page affichée	Angezeigte Seite
+Icônes seules	Nur Symbole
+Largeur des titres	Breite der Titel
+Quand les onglets sont en haut ou en bas	Wenn die Tabs oben oder unten sind
+Étroite	Schmal
+Large	Breit
+Onglets compacts	Kompakte Tabs
+Onglets confortables	Bequeme Tabs
+Montrer les titres	Titel anzeigen

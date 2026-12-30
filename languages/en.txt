@@ -1017,3 +1017,20 @@ Ton assistant pilote une fenêtre à part, sous tes yeux. Il ne voit ni tes page
 Brancher un assistant	Connect an assistant
 Tout assistant compatible MCP : Claude et d’autres	Any assistant that supports MCP: Claude and others
 Copier la configuration	Copy the configuration
+Taille des onglets	Tab size
+Plus petits, ils laissent plus de place à la page	Smaller ones leave more room for the page
+Confortables	Comfortable
+Compacts	Compact
+Mini	Tiny
+Titres	Titles
+Sans titre, seule l’icône du site reste. Le nom s’affiche sous la souris.	Without titles, only the site icon stays. The name shows under the mouse.
+Sans titre, le volet devient une fine colonne d’icônes	Without titles, the panel becomes a thin column of icons
+Page affichée	Page on screen
+Icônes seules	Icons only
+Largeur des titres	Title width
+Quand les onglets sont en haut ou en bas	When tabs are at the top or bottom
+Étroite	Narrow
+Large	Wide
+Onglets compacts	Compact tabs
+Onglets confortables	Comfortable tabs
+Montrer les titres	Show titles
